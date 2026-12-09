@@ -17,8 +17,25 @@
     <img src="../assets/logo.png" alt="Igreja Conectar com Deus" width="200">
     <h1>Igreja <b>conectar</b> com Deus</h1>
     <p>Sistema de Gestão da Igreja</p>
-    <div class="aviso">Protótipo: os dados ficam salvos só neste navegador. Escolha um perfil para ver o que cada um acessa.</div>
-    <div id="perfis" class="perfis"></div>
+    <div id="login-demo" hidden>
+      <div class="aviso">Modo demonstração: os dados ficam salvos só neste navegador. Escolha um perfil para ver o que cada um acessa.</div>
+      <div id="perfis" class="perfis"></div>
+    </div>
+    <form id="login-nuvem" class="login-form" hidden>
+      <label>E-mail<input type="email" id="lg-email" autocomplete="username" required></label>
+      <label id="lg-nome-l" hidden>Seu nome<input id="lg-nome" autocomplete="name"></label>
+      <label id="lg-senha-l">Senha<input type="password" id="lg-senha" autocomplete="current-password" minlength="8" required></label>
+      <button class="btn" id="lg-botao" type="submit">Entrar</button>
+      <p class="lg-msg" id="lg-msg" role="status"></p>
+      <p class="lg-links">
+        <button type="button" class="link" id="lg-trocar">Primeiro acesso? Criar conta</button>
+        <button type="button" class="link" id="lg-esqueci">Esqueci a senha</button>
+      </p>
+    </form>
+    <div id="login-espera" hidden>
+      <div class="aviso">Sua conta foi criada, mas ainda não tem acesso. Peça ao pastor para liberar o seu perfil em <b>Configurações → Usuários</b>.</div>
+      <button class="btn sec" type="button" onclick="sair()">Sair</button>
+    </div>
     <a href="../index.html" class="voltar">← Voltar ao site</a>
   </div>
 </section>
@@ -33,7 +50,7 @@
     <header class="barra">
       <button class="icone" id="btn-menu" aria-label="Menu">☰</button>
       <h2 id="titulo">Painel</h2>
-      <div class="usuario"><span id="perfil-atual"></span><button class="link" onclick="sair()">Sair</button></div>
+      <div class="usuario"><small id="nuvem-status"></small><span id="perfil-atual"></span><button class="link" onclick="sair()">Sair</button></div>
     </header>
     <main id="conteudo" class="conteudo"></main>
   </div>
@@ -55,7 +72,10 @@
   <div class="dlg-acoes"><button type="button" class="btn sec" onclick="document.getElementById('ficha').close()">Fechar</button></div>
 </dialog>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
 <script src="../assets/dados.js"></script>
+<script src="nuvem.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

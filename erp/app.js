@@ -8,8 +8,10 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const brl = v => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dataBR = d => d ? d.split('-').reverse().join('/') : '';
 const mesAtual = () => hojeISO().slice(0, 7);
-let db = dbLer();
-const salvar = () => dbSalvar(db);
+/* Com a nuvem ligada (config.js), `db` vem do Supabase e nada fica no navegador.
+   Sem a chave, funciona como protótipo, salvando no navegador. */
+let db = Nuvem.ativa ? {} : dbLer();
+const salvar = () => Nuvem.ativa ? Nuvem.salvar(db) : dbSalvar(db);
 const tabela = k => (db[k] = db[k] || []);
 
 /* ---------- Perfis de acesso ---------- */
@@ -24,7 +26,8 @@ const PERFIS = {
   gc:         { nome: 'Líder de GC', icone: '🏠', desc: 'Seu Grupo de Conexão e relatórios',
                 mods: ['painel','gcs','relatoriosGc','visitantes','trilha','oracao'] }
 };
-let perfil = sessionStorage.getItem('conectar_perfil');
+let perfil = Nuvem.ativa ? null : sessionStorage.getItem('conectar_perfil');
+let usuario = null; // na nuvem: { user_id, email, nome, papel, gc }
 const pode = m => perfil && (PERFIS[perfil].mods === '*' || PERFIS[perfil].mods.includes(m));
 
 /* ---------- Opções reutilizadas ---------- */
@@ -439,6 +442,7 @@ MOD.pastoral.so = 'pastor';
 /* ---------- Dados iniciais ---------- */
 function semear() {
   if (db._semeado) return;
+  if (Nuvem.ativa && !['pastor', 'secretaria'].includes(perfil)) return; // só quem cadastra tudo monta a base inicial
   db.ministerios = MINISTERIOS_BASE.map(m => ({ id: novoId(), nome: m.nome, icone: m.icone, desc: m.desc, status: m.apoio ? 'Em formação' : 'Ativo' }));
   const idMin = n => db.ministerios.find(m => m.nome === n).id;
   const pastor = { id: novoId(), nome: 'William R. Bica Naiff', tipo: 'Membro', status: 'Ativo', sexo: 'Masculino', nascimento: '', batizado: 'Sim', ministerios: [idMin('Apostólico'), idMin('Pastoral')], obs: 'Pastor. Preencher a data de nascimento.' };
@@ -457,6 +461,7 @@ function semear() {
 /* Migração v1 → v2: vínculos gravados pelo nome passam a ser gravados pelo ID */
 function migrar() {
   if (!db._semeado || db._v >= 2) return;
+  if (Nuvem.ativa && !['pastor', 'secretaria'].includes(perfil)) return;
   const porNome = ref => Object.fromEntries(tabela(ref).map(r => [REF[ref].rot(r), r.id]));
   // rótulo antigo das turmas usava o nome do professor, antes de migrar
   const turmasAntigas = Object.fromEntries(tabela('turmas').map(t =>
@@ -476,17 +481,93 @@ function migrar() {
 
 /* ---------- Login ---------- */
 function montarLogin() {
-  $('#perfis').innerHTML = Object.entries(PERFIS).map(([k, p]) =>
-    `<button onclick="entrar('${k}')"><span>${p.icone}</span><div><b>${p.nome}</b><small>${p.desc}</small></div></button>`).join('');
+  $('#login-demo').hidden = Nuvem.ativa;
+  $('#login-nuvem').hidden = !Nuvem.ativa;
+  if (!Nuvem.ativa) {
+    $('#perfis').innerHTML = Object.entries(PERFIS).map(([k, p]) =>
+      `<button onclick="entrar('${k}')"><span>${p.icone}</span><div><b>${p.nome}</b><small>${p.desc}</small></div></button>`).join('');
+    return;
+  }
+  let criando = false;
+  const msg = (t, ok) => { $('#lg-msg').textContent = t; $('#lg-msg').classList.toggle('ok', !!ok); };
+  $('#lg-trocar').onclick = () => {
+    criando = !criando; msg('');
+    $('#lg-nome-l').hidden = !criando;
+    $('#lg-senha').autocomplete = criando ? 'new-password' : 'current-password';
+    $('#lg-botao').textContent = criando ? 'Criar conta' : 'Entrar';
+    $('#lg-trocar').textContent = criando ? 'Já tenho conta: entrar' : 'Primeiro acesso? Criar conta';
+  };
+  $('#lg-esqueci').onclick = async () => {
+    const email = $('#lg-email').value.trim();
+    if (!email) return msg('Digite o seu e-mail acima e clique de novo em "Esqueci a senha".');
+    const { error } = await Nuvem.sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    msg(error ? 'Não foi possível enviar: ' + error.message : 'Enviamos um link para o seu e-mail para criar uma nova senha.', !error);
+  };
+  $('#login-nuvem').onsubmit = async e => {
+    e.preventDefault();
+    const email = $('#lg-email').value.trim(), senha = $('#lg-senha').value;
+    $('#lg-botao').disabled = true; msg(criando ? 'Criando conta…' : 'Entrando…', true);
+    try {
+      if (criando) {
+        const { data, error } = await Nuvem.sb.auth.signUp({ email, password: senha,
+          options: { data: { nome: $('#lg-nome').value.trim() }, emailRedirectTo: location.origin + location.pathname } });
+        if (error) throw error;
+        if (!data.session) return msg('Conta criada! Abra o e-mail que enviamos e clique no link para confirmar. Depois é só entrar.', true);
+      } else {
+        const { error } = await Nuvem.sb.auth.signInWithPassword({ email, password: senha });
+        if (error) throw error;
+      }
+      msg(''); await entrarNuvem();
+    } catch (err) {
+      msg(/invalid login/i.test(err.message) ? 'E-mail ou senha incorretos.'
+        : /not confirmed/i.test(err.message) ? 'Confirme o seu e-mail antes de entrar (veja a caixa de entrada e o spam).'
+        : /already registered/i.test(err.message) ? 'Este e-mail já tem conta. Use "Entrar" ou "Esqueci a senha".'
+        : err.message);
+    } finally { $('#lg-botao').disabled = false; }
+  };
 }
 function entrar(k) { perfil = k; sessionStorage.setItem('conectar_perfil', k); iniciar(); }
-function sair() { sessionStorage.removeItem('conectar_perfil'); perfil = null; location.hash = ''; $('#app').hidden = true; $('#login').hidden = false; }
+
+/* Login na nuvem: busca o perfil do usuário e os dados que ele pode ver */
+async function entrarNuvem() {
+  const { data: { user } } = await Nuvem.sb.auth.getUser();
+  if (!user) return;
+  const { data: u, error } = await Nuvem.sb.from('erp_usuarios').select('*').eq('user_id', user.id).maybeSingle();
+  if (error) { alert('Não foi possível ler o seu perfil: ' + error.message); return; }
+  if (!u?.papel || !PERFIS[u.papel]) { $('#login-nuvem').hidden = true; $('#login-espera').hidden = false; return; }
+  usuario = u; perfil = u.papel;
+  $('#conteudo').innerHTML = '<p class="desc-mod">Carregando os dados…</p>';
+  try { db = await Nuvem.carregar(); }
+  catch (e) { alert('Não foi possível carregar os dados: ' + e.message); return; }
+  iniciar();
+}
+async function recarregarNuvem() {
+  if (!Nuvem.ativa || !perfil || Nuvem.ocupada()) return;
+  try { db = await Nuvem.carregar(); montarMenu(); rota(); } catch (e) { console.error(e); }
+}
+window.addEventListener('nuvem-recarregar', recarregarNuvem);
+/* Ao voltar para a aba depois de um tempo, traz o que os outros lançaram */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && Nuvem.ativa && Nuvem.idadeMin() > 2 && !$('#dlg').open) recarregarNuvem();
+});
+
+async function sair() {
+  if (Nuvem.ativa) {
+    if (Nuvem.ocupada() && !confirm('Ainda há alterações sendo salvas. Sair mesmo assim?')) return;
+    await Nuvem.sb.auth.signOut();
+    db = {}; usuario = null;
+    $('#login-espera').hidden = true; $('#login-nuvem').hidden = false; $('#lg-senha').value = '';
+  }
+  sessionStorage.removeItem('conectar_perfil'); perfil = null; location.hash = '';
+  $('#conteudo').innerHTML = ''; $('#app').hidden = true; $('#login').hidden = false;
+}
 
 function iniciar() {
   semear();
   migrar();
   $('#login').hidden = true; $('#app').hidden = false;
-  $('#perfil-atual').textContent = PERFIS[perfil].icone + ' ' + PERFIS[perfil].nome;
+  $('#perfil-atual').textContent = PERFIS[perfil].icone + ' ' + (usuario?.nome || PERFIS[perfil].nome);
+  $('#perfil-atual').title = PERFIS[perfil].nome + (usuario?.email ? ' · ' + usuario.email : '');
   montarMenu();
   rota();
 }
@@ -508,7 +589,7 @@ function montarMenu() {
 /* ---------- Roteamento ---------- */
 function rota() {
   if (!perfil) return;
-  db = dbLer();
+  if (!Nuvem.ativa) db = dbLer();
   let id = location.hash.slice(1) || 'painel';
   if (!MOD[id] || !visivel(MOD[id])) id = 'painel';
   const m = MOD[id];
@@ -1642,21 +1723,53 @@ function renderConfig() {
     <div class="paineis">
       <div class="painel"><h3>Perfis de acesso</h3><ul class="lista-p">
         ${Object.values(PERFIS).map(p => `<li><span>${p.icone} <b>${p.nome}</b><br><small style="color:var(--muted)">${p.desc}</small></span></li>`).join('')}</ul></div>
+      ${Nuvem.ativa ? `<div class="painel" style="grid-column:1/-1"><h3>👤 Usuários do sistema</h3>
+        <p class="desc-mod">Cada líder cria a própria conta em "Primeiro acesso" na tela de entrada. Depois, escolha aqui o perfil dele. Sem perfil, a pessoa não vê nada.</p>
+        <div id="usuarios">Carregando…</div></div>` : ''}
       <div class="painel"><h3>Backup dos dados</h3>
-        <p class="desc-mod">No protótipo os dados ficam só neste navegador. Faça backup com frequência.</p>
+        <p class="desc-mod">${Nuvem.ativa ? 'Os dados ficam no banco da igreja (Supabase, São Paulo). O plano gratuito não faz backup automático: baixe uma cópia toda semana e guarde no Drive da igreja.'
+          : 'No protótipo os dados ficam só neste navegador. Faça backup com frequência.'}</p>
         <p><button class="btn" onclick="backup()">⬇ Baixar backup (JSON)</button></p>
-        <p><label class="btn sec" style="display:inline-block">⬆ Restaurar backup<input type="file" accept=".json" hidden onchange="restaurar(this)"></label></p>
+        <p><label class="btn sec" style="display:inline-block">⬆ ${Nuvem.ativa ? 'Importar backup para a nuvem' : 'Restaurar backup'}<input type="file" accept=".json" hidden onchange="restaurar(this)"></label></p>
         <p><button class="btn perigo" onclick="zerar()">Apagar todos os dados</button></p></div>
       <div class="painel"><h3>📱 QR Code para as lives</h3>
         <p class="desc-mod">QR Codes e faixas prontas para colocar na transmissão: quem assiste de casa abre o cadastro ou o pedido de oração direto no celular.</p>
         <p><a class="btn" href="../qr-live.html" target="_blank" rel="noopener">Abrir QR Codes</a></p></div>
-      <div class="painel"><h3>Próximos passos (versão online)</h3><ul class="lista-p">
-        <li>Login com e-mail e senha para cada líder</li><li>Banco de dados na nuvem (todos veem os mesmos dados)</li>
-        <li>Contribuição online via PIX com recibo</li><li>Área do membro e envio por WhatsApp</li></ul></div>
     </div>`;
+  if (Nuvem.ativa) listarUsuarios();
+}
+async function listarUsuarios() {
+  const { data, error } = await Nuvem.sb.from('erp_usuarios').select('*').order('criado_em');
+  const el = $('#usuarios'); if (!el) return;
+  if (error) { el.textContent = 'Erro ao ler usuários: ' + error.message; return; }
+  const gcs = tabela('gcs').slice().sort((a, b) => a.nome.localeCompare(b.nome));
+  el.innerHTML = `<div class="tabela-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>GC (só líder de GC)</th><th></th></tr></thead><tbody>
+    ${data.map(u => `<tr data-u="${u.user_id}">
+      <td><input class="u-nome" value="${esc(u.nome || '')}" placeholder="Nome"></td>
+      <td>${esc(u.email || '')}</td>
+      <td><select class="u-papel"><option value="">⛔ Sem acesso</option>${Object.entries(PERFIS).map(([k, p]) => `<option value="${k}" ${u.papel === k ? 'selected' : ''}>${p.icone} ${p.nome}</option>`).join('')}</select></td>
+      <td><select class="u-gc"><option value="">—</option>${gcs.map(g => `<option value="${g.id}" ${u.gc === g.id ? 'selected' : ''}>${esc(g.nome)}</option>`).join('')}</select></td>
+      <td style="white-space:nowrap"><button class="btn peq" onclick="salvarUsuario('${u.user_id}')">Salvar</button>
+        ${u.user_id === usuario.user_id ? '' : `<button class="btn peq perigo" onclick="removerUsuario('${u.user_id}')">Remover</button>`}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+async function salvarUsuario(id) {
+  const tr = document.querySelector(`tr[data-u="${id}"]`);
+  const papel = tr.querySelector('.u-papel').value || null, gc = tr.querySelector('.u-gc').value || null;
+  if (papel === 'gc' && !gc) return alert('Escolha o GC que este líder vai acompanhar.');
+  const { error } = await Nuvem.sb.from('erp_usuarios').update({ nome: tr.querySelector('.u-nome').value.trim(), papel, gc: papel === 'gc' ? gc : null }).eq('user_id', id);
+  if (error) return alert('Não foi possível salvar: ' + error.message);
+  alert('Usuário atualizado. A mudança vale a partir do próximo login dele.');
+  listarUsuarios();
+}
+async function removerUsuario(id) {
+  if (!confirm('Remover o acesso desta pessoa ao sistema? A conta de login continua existindo, mas sem perfil.')) return;
+  const { error } = await Nuvem.sb.from('erp_usuarios').update({ papel: null, gc: null }).eq('user_id', id);
+  if (error) return alert('Não foi possível remover: ' + error.message);
+  listarUsuarios();
 }
 function backup() {
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify(dbLer(), null, 2)], { type: 'application/json' })), download: `conectar-backup-${hojeISO()}.json` });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify(Nuvem.ativa ? db : dbLer(), null, 2)], { type: 'application/json' })), download: `conectar-backup-${hojeISO()}.json` });
   a.click();
 }
 function restaurar(inp) {
@@ -1674,10 +1787,24 @@ function restaurar(inp) {
   inp.value = '';
 }
 function zerar() {
+  if (Nuvem.ativa) {
+    if (prompt('Isto apaga TODOS os dados da igreja no banco, para todos os usuários. Baixe um backup antes.\nPara confirmar, digite APAGAR:') !== 'APAGAR') return;
+    db = {}; semear(); salvar(); montarMenu(); rota(); return;
+  }
   if (!confirm('Apagar TODOS os dados do sistema neste navegador? Faça um backup antes. Esta ação não pode ser desfeita.')) return;
   localStorage.removeItem(DB_KEY); db = {}; semear(); montarMenu(); rota();
 }
 
 /* ---------- Início ---------- */
 montarLogin();
-if (perfil && PERFIS[perfil]) iniciar();
+if (Nuvem.ativa) {
+  // link de "Esqueci a senha": o Supabase abre a página já logado para trocar a senha
+  Nuvem.sb.auth.onAuthStateChange(async ev => {
+    if (ev !== 'PASSWORD_RECOVERY') return;
+    const nova = prompt('Digite a nova senha (mínimo 8 caracteres):');
+    if (!nova || nova.length < 8) return alert('Senha não alterada: use pelo menos 8 caracteres.');
+    const { error } = await Nuvem.sb.auth.updateUser({ password: nova });
+    alert(error ? 'Não foi possível trocar a senha: ' + error.message : 'Senha alterada!');
+  });
+  Nuvem.sb.auth.getSession().then(({ data }) => { if (data.session) entrarNuvem(); });
+} else if (perfil && PERFIS[perfil]) iniciar();

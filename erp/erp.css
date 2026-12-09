@@ -24,6 +24,15 @@ button{font:inherit;cursor:pointer}
 .perfis button:hover{border-color:var(--teal);background:#fff}
 .perfis button span{font-size:1.4rem}
 .perfis button small{display:block;color:var(--muted)}
+.login-form{display:grid;gap:.7rem;text-align:left}
+.login-form label{display:grid;gap:.25rem;font-size:.82rem;font-weight:600;color:var(--muted)}
+.login-form input{padding:.65rem .8rem;border:1.5px solid var(--borda);border-radius:9px;font:inherit;color:var(--texto)}
+.login-form input:focus{outline:none;border-color:var(--teal)}
+.login-form .btn{padding:.75rem;font-size:.95rem}
+.lg-msg{margin:0;font-size:.82rem;min-height:1.1em;color:var(--vermelho)}
+.lg-msg.ok{color:var(--verde)}
+.lg-links{display:flex;justify-content:space-between;gap:.5rem;margin:0;font-size:.82rem;flex-wrap:wrap}
+#nuvem-status{font-size:.75rem;white-space:nowrap}
 .voltar{display:inline-block;margin-top:1.2rem;color:var(--teal-d);font-size:.85rem}
 
 /* Layout */
