@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conectar · Sistema de Gestão</title>
+<link rel="icon" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="erp.css">
+</head>
+<body>
+
+<!-- LOGIN (demonstração: escolhe o perfil, sem senha) -->
+<section id="login" class="login">
+  <div class="login-card">
+    <img src="../assets/logo.png" alt="Igreja Conectar com Deus" width="200">
+    <h1>Igreja <b>conectar</b> com Deus</h1>
+    <p>Sistema de Gestão da Igreja</p>
+    <div class="aviso">Protótipo: os dados ficam salvos só neste navegador. Escolha um perfil para ver o que cada um acessa.</div>
+    <div id="perfis" class="perfis"></div>
+    <a href="../index.html" class="voltar">← Voltar ao site</a>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="app" class="app" hidden>
+  <aside class="lateral" id="lateral">
+    <div class="marca"><img src="../assets/logo-320.png" alt="Igreja Conectar com Deus" class="logo" width="64"><span><small>Gestão</small></span></div>
+    <nav id="menu"></nav>
+  </aside>
+  <div class="principal">
+    <header class="barra">
+      <button class="icone" id="btn-menu" aria-label="Menu">☰</button>
+      <h2 id="titulo">Painel</h2>
+      <div class="usuario"><span id="perfil-atual"></span><button class="link" onclick="sair()">Sair</button></div>
+    </header>
+    <main id="conteudo" class="conteudo"></main>
+  </div>
+</div>
+
+<dialog id="dlg" class="dlg">
+  <form method="dialog" id="dlg-form">
+    <h3 id="dlg-titulo"></h3>
+    <div id="dlg-campos" class="campos"></div>
+    <div class="dlg-acoes">
+      <button type="button" class="btn sec" onclick="document.getElementById('dlg').close()">Cancelar</button>
+      <button type="submit" class="btn" value="ok">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ficha" class="dlg dlg-ficha">
+  <div id="ficha-conteudo"></div>
+  <div class="dlg-acoes"><button type="button" class="btn sec" onclick="document.getElementById('ficha').close()">Fechar</button></div>
+</dialog>
+
+<script src="../assets/dados.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Fica FORA do GitHub (o repositório do site é público)
+# Documentos internos de planejamento e pesquisa
+docs/
+# Configurações locais do Claude Code
+.claude/
+
+# Arquivos do sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# NUNCA versionar chaves/segredos (ex.: chave secret/service_role do Supabase)
+.env
+.env.*
+*.key

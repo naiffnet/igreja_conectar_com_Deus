@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Igreja Conectar com Deus">
+  <circle cx="54" cy="62" r="44" fill="#1aa39c"/>
+  <g fill="#e9fbf8" opacity=".9">
+    <path d="M30 40c6-6 16-8 22-5 3 2 1 6-3 7-5 1-6 5-3 8 3 4 0 8-5 8-6 0-9 5-7 10 1 4-3 5-6 2-6-7-6-22 2-30z"/>
+    <path d="M62 30c8 0 18 4 24 12 3 4 0 7-4 6-4-1-7 2-6 6 1 5-3 8-8 6-4-2-8 1-8 5 0 6-6 8-8 3-2-6 2-11 6-14 3-3 2-7-2-9-4-3-2-14 6-15z"/>
+    <path d="M70 76c5-2 11 0 12 5 1 6-5 12-11 13-4 1-6-3-4-7 2-3 0-9 3-11z"/>
+  </g>
+  <rect x="62" y="8" width="9" height="106" rx="2" fill="#1b1d1f"/>
+  <rect x="38" y="34" width="58" height="9" rx="2" fill="#1b1d1f"/>
+</svg>

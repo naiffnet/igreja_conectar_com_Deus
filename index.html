@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Igreja Conectar com Deus · Eldorado do Sul</title>
+<meta name="description" content="Igreja Conectar com Deus em Eldorado do Sul - RS. Cultos, ministérios, Grupos de Conexão e Escola Fundamentados no Propósito.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="topo" id="topo">
+  <div class="wrap topo-in">
+    <a href="#inicio" class="marca">
+      <img src="assets/logo-320.png" alt="Igreja Conectar com Deus" class="logo" width="64" height="50">
+    </a>
+    <button class="menu-btn" aria-label="Abrir menu" aria-expanded="false" onclick="toggleMenu(this)">☰</button>
+    <nav class="nav" id="nav">
+      <a href="#sobre">Sobre</a>
+      <a href="credo.html">Credo</a>
+      <a href="#cultos">Cultos</a>
+      <a href="#ministerios">Ministérios</a>
+      <a href="#gcs">GC's</a>
+      <a href="#escola">Escola</a>
+      <a href="#assista">Assista</a>
+      <a href="#contribua">Contribua</a>
+      <a href="#contato">Contato</a>
+      <a href="erp/index.html" class="btn btn-sm">Área do Membro</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<!-- Fotos de pessoas em assets/fotos: ilustrativas (Unsplash, licença livre). Trocar pelas fotos reais da igreja mantendo os mesmos nomes de arquivo. -->
+<section class="hero hero-foto" id="inicio">
+  <div class="splash s1"></div><div class="splash s2"></div>
+  <div class="wrap hero-in">
+    <p class="kicker">Eldorado do Sul · RS</p>
+    <h1>Coisas boas<br>acontecem <span>aqui</span>.</h1>
+    <p class="lead">Somos uma igreja que busca, com espírito de gratidão, retribuir tudo o que Deus já fez por nós e em nós. Venha se conectar com Deus e com uma família.</p>
+    <p class="lema">“Tudo vem d’Ele, tudo é por meio d’Ele, tudo é para Ele.” <span>Romanos 11.36</span></p>
+    <div class="hero-cta">
+      <a href="#conecte" class="btn">Conecte-se com a gente</a>
+      <a href="#assista" class="btn btn-ghost">▶ Assistir cultos</a>
+    </div>
+  </div>
+</section>
+
+<!-- CULTOS -->
+<section class="sec" id="cultos">
+  <div class="wrap">
+    <p class="kicker">Nossos encontros</p>
+    <h2>Cultos</h2>
+    <div class="grid g3">
+      <article class="card culto">
+        <img class="card-img" src="assets/fotos/louvor.jpg" alt="Pessoas adorando a Deus durante o culto" loading="lazy">
+        <span class="dia">Domingo</span>
+        <h3>Culto Céus e Terra</h3>
+        <p>Culto da família, com louvor, Palavra e ministração.</p>
+        <p class="hora">Horário: <b>19h</b></p>
+      </article>
+      <article class="card culto">
+        <img class="card-img" src="assets/fotos/oracao.jpg" alt="Mulher orando no culto" loading="lazy">
+        <span class="dia">Quarta-feira</span>
+        <h3>Culto Aviva-nos</h3>
+        <p>Noite de oração, avivamento e ensino da Palavra.</p>
+        <p class="hora">Horário: <b>20h</b></p>
+      </article>
+      <article class="card culto destaque">
+        <img class="card-img" src="assets/fotos/ceia.jpg" alt="Irmãos participando da Santa Ceia" loading="lazy">
+        <span class="dia">1º domingo do mês</span>
+        <h3>Santa Ceia</h3>
+        <p>Celebramos juntos a Ceia do Senhor no Culto Céus e Terra.</p>
+        <p class="hora">R. Antônio Mariante, 78 – Centro</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- VISITA / NOVOS CONECTADOS -->
+<section class="sec sec-alt" id="visita">
+  <div class="wrap grid g2 center-y">
+    <div>
+      <p class="kicker">Novos Conectados</p>
+      <h2>Primeira vez? Queremos te conhecer!</h2>
+      <p>Seja no templo, numa casa ou assistindo online, conte um pouco sobre você: leva menos de 1 minuto. Alguém da equipe de boas-vindas vai falar com você e te ajudar nos próximos passos: Grupo de Conexão, Escola Fundamentados no Propósito e batismo.</p>
+      <ul class="check">
+        <li>Ambiente acolhedor para toda a família</li>
+        <li>Ministério infantil durante o culto</li>
+        <li>Fácil acesso no Centro de Eldorado do Sul</li>
+      </ul>
+      <div class="duo">
+        <img src="assets/fotos/boas-vindas.jpg" alt="Duas irmãs se abraçando na chegada ao culto" loading="lazy">
+        <img src="assets/fotos/abraco.jpg" alt="Dois irmãos se cumprimentando com um abraço" loading="lazy">
+      </div>
+    </div>
+    <!-- Abre o pop-up "Conecte-se" (assets/site.js). Links diretos: #conecte, #conecte-online, #pedir-oracao -->
+    <div class="card conecte-cta">
+      <span class="conecte-ic" aria-hidden="true">👋</span>
+      <h3>Conecte-se com a gente</h3>
+      <p>Leva menos de 1 minuto. Conte quem você é, de onde participa e como podemos orar por você.</p>
+      <a class="btn" href="#conecte">Quero me conectar</a>
+      <a class="btn btn-volta" href="#pedir-oracao">🙏 Só quero pedir oração</a>
+      <noscript><p>Fale com a gente pelo <a href="https://wa.me/5551986110176">WhatsApp (51) 98611-0176</a>.</p></noscript>
+    </div>
+  </div>
+</section>
+
+<!-- PRÓXIMOS PASSOS -->
+<section class="sec" id="passos">
+  <div class="wrap">
+    <p class="kicker">Sua caminhada na Conectar</p>
+    <h2>Próximos passos</h2>
+    <p class="sub">Ninguém caminha sozinho. Em cada etapa tem alguém da igreja para te acompanhar.</p>
+    <ol class="passos">
+      <li><img src="assets/fotos/abraco.jpg" alt="Irmãos se abraçando na chegada ao culto" loading="lazy"><div><b>Visite</b><p>Venha a um culto. Nossa equipe de boas-vindas te recebe na porta.</p></div></li>
+      <li><img src="assets/fotos/gc.jpg" alt="Grupo reunido em uma casa" loading="lazy"><div><b>Conecte-se a um GC</b><p>Faça amigos e seja cuidado de perto em um Grupo de Conexão no seu bairro.</p></div></li>
+      <li><img src="assets/fotos/escola.jpg" alt="Pessoas estudando a Bíblia" loading="lazy"><div><b>Cresça na Palavra</b><p>Comece a Escola Fundamentados no Propósito pelo módulo Conhecendo a Cristo.</p></div></li>
+      <li><img src="assets/fotos/batismo.jpg" alt="Pessoa celebrando o batismo nas águas" loading="lazy"><div><b>Batize-se</b><p>Declare publicamente a sua fé em Jesus no batismo nas águas.</p></div></li>
+      <li><img src="assets/fotos/servir.jpg" alt="Voluntária servindo com alegria" loading="lazy"><div><b>Sirva</b><p>Use os seus dons em um dos ministérios e ajude outras pessoas a se conectarem.</p></div></li>
+    </ol>
+    <p class="center"><a href="#conecte" class="btn">Quero dar o primeiro passo</a></p>
+  </div>
+</section>
+
+<!-- SOBRE -->
+<section class="sec" id="sobre">
+  <div class="wrap grid g2 center-y">
+    <div class="colagem">
+      <img class="c-grande" src="assets/fotos/familia.jpg" alt="Pai e filho tocando violão juntos" loading="lazy">
+      <img class="c-peq" src="assets/fotos/discipulado.jpg" alt="Duas jovens lendo a Bíblia juntas" loading="lazy">
+      <span class="c-selo"><img src="assets/logo-320.png" alt="Igreja Conectar com Deus" width="120"></span>
+    </div>
+    <div>
+      <p class="kicker">Quem somos</p>
+      <h2>Uma igreja para se conectar com Deus e com pessoas</h2>
+      <p>A Igreja Conectar com Deus está no Centro de Eldorado do Sul. Cremos que cada pessoa foi criada para ter uma vida habitual de oração e intimidade com Deus, e para servir ao próximo com os dons que recebeu.</p>
+      <div class="pastor">
+        <div class="avatar">WN</div>
+        <div>
+          <b>Pr. William R. Bica Naiff</b>
+          <p>Nascido em Uruguaiana (RS) em 1984, viveu no Pará até 2001, onde foi alcançado por Deus em 2000. Pastoreia a Conectar buscando que cada ovelha tenha uma vida de oração e intimidade com Deus.</p>
+        </div>
+      </div>
+      <p><b>No que cremos:</b> somos uma igreja reformada na doutrina e pentecostal na experiência.</p>
+      <div class="cremos"><span>Sola Scriptura</span><span>Solus Christus</span><span>Sola Gratia</span><span>Sola Fide</span><span>Soli Deo Gloria</span><span>Batismo com o Espírito Santo</span></div>
+      <p class="links-mini"><a href="credo.html">Leia nosso Credo completo →</a> · <a href="historia.html">Nossa História</a> · <a href="estatuto.html">Estatuto</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- MINISTÉRIOS -->
+<section class="sec sec-min" id="ministerios">
+  <div class="wrap">
+    <p class="kicker">Servir é se conectar</p>
+    <h2>Ministérios</h2>
+    <p class="sub">Cada membro tem um lugar para servir. Conheça as áreas da Conectar e encontre o seu: toque em <b>Desejo participar</b> para ver como cada ministério funciona.</p>
+    <div class="grid g4" id="lista-ministerios"></div>
+  </div>
+</section>
+
+<!-- NOVAS GERAÇÕES -->
+<section class="sec" id="novas-geracoes">
+  <div class="wrap">
+    <p class="kicker">Novas Gerações</p>
+    <h2>Crianças, adolescentes e jovens</h2>
+    <div class="grid g3">
+      <article class="card ng"><img class="card-img" src="assets/fotos/criancas.jpg" alt="Professora contando uma história bíblica para crianças" loading="lazy"><h3>Crianças</h3><p>Ensino bíblico por faixa etária durante o culto, com check-in seguro e entrega somente aos responsáveis cadastrados.</p></article>
+      <article class="card ng"><img class="card-img" src="assets/fotos/adolescentes.jpg" alt="Grupo de adolescentes sorrindo juntos" loading="lazy"><h3>Adolescentes</h3><p>Um lugar para pertencer, fazer amigos e crescer na fé, com encontros, retiros e discipulado.</p></article>
+      <article class="card ng"><img class="card-img" src="assets/fotos/jovens.jpg" alt="Jovens reunidos ao ar livre" loading="lazy"><h3>Jovens</h3><p>Louvor, comunhão e propósito para uma geração apaixonada por Jesus e envolvida na missão.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- GCs -->
+<section class="sec sec-alt" id="gcs">
+  <div class="wrap">
+    <div class="grid g2 center-y">
+      <div>
+        <p class="kicker">GC's – Grupos de Conexão</p>
+        <h2>A igreja também acontece nas casas</h2>
+        <p>Os Grupos de Conexão se reúnem durante a semana nos bairros de Eldorado do Sul para comunhão, oração e Palavra. É o melhor jeito de fazer amigos e ser cuidado de perto.</p>
+        <p class="gc-titulo">Como é um encontro</p>
+        <ul class="gc-encontro">
+          <li><span>☕</span><b>Chegada</b><small>Acolhida e um lanche</small></li>
+          <li><span>🎶</span><b>Louvor</b><small>Adoração em família</small></li>
+          <li><span>📖</span><b>Palavra</b><small>Estudo e conversa</small></li>
+          <li><span>🙏</span><b>Oração</b><small>Uns pelos outros</small></li>
+        </ul>
+      </div>
+      <figure class="gc-foto">
+        <img src="assets/fotos/gc.jpg" alt="Grupo de amigos reunidos ao redor da mesa em uma casa" loading="lazy">
+        <figcaption><b>Toda semana</b>Em casas dos bairros de Eldorado do Sul</figcaption>
+      </figure>
+    </div>
+
+    <div class="gc-lista" id="lista-gcs">
+      <div class="gc-vazio">
+        <div>
+          <h3>Encontre um GC perto de você</h3>
+          <p>Diga o seu bairro e a gente te apresenta ao grupo mais próximo, com o líder te esperando.</p>
+        </div>
+        <div class="gc-acoes">
+          <a class="btn" href="https://wa.me/5551986110176?text=Ol%C3%A1!%20Quero%20participar%20de%20um%20GC." target="_blank" rel="noopener">Chamar no WhatsApp</a>
+          <a class="btn btn-linha" href="#conecte-gc">Quero entrar em um GC</a>
+        </div>
+      </div>
+    </div>
+    <p class="gc-anfitriao">Quer abrir a sua casa para um GC? <a href="https://wa.me/5551986110176?text=Ol%C3%A1!%20Quero%20ser%20anfitri%C3%A3o%20de%20um%20GC." target="_blank" rel="noopener">Seja anfitrião →</a></p>
+  </div>
+</section>
+
+<!-- ESCOLA -->
+<section class="sec" id="escola">
+  <div class="wrap">
+    <div class="grid g2 center-y">
+      <div>
+        <p class="kicker">Seminário Teológico CCD</p>
+        <h2>Fundamentados no Propósito</h2>
+        <p class="sub">Uma trilha em 5 módulos para formar e capacitar obreiros para a grande colheita do Senhor: das bases da fé à consagração ministerial.</p>
+      </div>
+      <img class="foto-sec" src="assets/fotos/escola.jpg" alt="Alunos estudando a Bíblia com caderno e anotações" loading="lazy">
+    </div>
+    <ol class="trilha">
+      <li><b>Conhecendo a CRISTO</b><span>Bases da Fé</span></li>
+      <li><b>À Sua Imagem e Semelhança</b><span>Vida e Prática da Fé Cristã</span></li>
+      <li><b>INDO</b><span>Identificando e Obedecendo o Chamado</span></li>
+      <li><b>Estágio Ministerial</b><span>Servindo ao Próximo</span></li>
+      <li><b>Reconhecimento Ministerial</b><span>Consagração Ministerial</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ASSISTA -->
+<section class="sec sec-dark" id="assista">
+  <div class="wrap">
+    <div class="assista-topo">
+      <div>
+        <p class="kicker">Mensagens · ao vivo</p>
+        <h2>Assista aos cultos</h2>
+        <p class="sub">Onde você estiver, você faz parte. Os cultos são transmitidos ao vivo no YouTube e no Facebook.</p>
+      </div>
+      <div class="assista-redes">
+        <a class="btn btn-ghost btn-sm" href="https://www.youtube.com/@igrejaconectarcomdeus-eldo3079" target="_blank" rel="noopener">▶ Canal no YouTube</a>
+        <a class="btn btn-ghost btn-sm" href="https://www.facebook.com/conectar.oficial" target="_blank" rel="noopener">Facebook</a>
+      </div>
+    </div>
+
+    <!-- status da transmissão: preenchido pelo site.js conforme o dia e a hora -->
+    <div class="ao-vivo" id="ao-vivo" aria-live="polite"></div>
+
+    <!-- mensagens: vêm do ERP (Cultos e Presença → "Link do YouTube"); estes são o padrão se não houver nenhum -->
+    <div class="videos" id="videos">
+      <div class="video" data-id="aDeq7v4HBFU" data-titulo="Culto Céus e Terra" data-data="2021-12-19"></div>
+      <div class="video" data-id="ay1419DnGZk" data-titulo="Culto Aviva-nos" data-data="2021-12-15"></div>
+      <div class="video" data-id="fbizY_X9giE" data-titulo="Santa Ceia" data-data="2021-12-05"></div>
+    </div>
+
+    <div class="online-cta">
+      <p><b>📱 Está assistindo de casa?</b> Você também faz parte. Conte de onde está participando e como podemos orar por você.</p>
+      <div class="online-acoes">
+        <a class="btn" href="#conecte-online">Estou online, quero me conectar</a>
+        <a class="btn btn-ghost" href="#pedir-oracao-online">🙏 Pedir oração</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ORAÇÃO + CONTRIBUA -->
+<section class="sec" id="contribua">
+  <div class="wrap grid g2">
+    <div class="card oracao-cta" id="oracao">
+      <p class="kicker">Intercessão</p>
+      <h3>Pedido de oração</h3>
+      <p>Ninguém precisa carregar o peso sozinho. Conte o que está no seu coração: nossa equipe de intercessão vai orar por você. Se preferir, o pedido pode ficar só com o pastor.</p>
+      <p class="muted">“Lancem sobre ele toda a sua ansiedade, porque ele tem cuidado de vocês.” 1 Pedro 5.7</p>
+      <a class="btn" href="#pedir-oracao">🙏 Fazer meu pedido</a>
+    </div>
+    <div class="card doar">
+      <p class="kicker">Generosidade</p>
+      <h3>Dízimos e Ofertas</h3>
+      <p>"Cada um dê conforme determinou em seu coração, não com pesar ou por obrigação, pois Deus ama quem dá com alegria." (2 Co 9:7)</p>
+      <div class="pix">
+        <span>Chave PIX</span>
+        <b data-confirmar>a confirmar com a tesouraria</b>
+      </div>
+      <p class="muted">Você também pode contribuir presencialmente durante os cultos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<section class="sec sec-alt" id="contato">
+  <div class="wrap grid g2">
+    <div>
+      <p class="kicker">Venha nos visitar</p>
+      <h2>Contato</h2>
+      <p><b>Endereço:</b><br>R. Antônio Mariante, 78 – Centro<br>Eldorado do Sul – RS, 92990-000</p>
+      <p><b>E-mail:</b> <a href="mailto:conectar.igrejas@gmail.com">conectar.igrejas@gmail.com</a></p>
+      <p><b>WhatsApp:</b> <a href="https://wa.me/5551986110176" target="_blank" rel="noopener">(51) 98611-0176</a></p>
+      <div class="redes">
+        <a href="https://www.youtube.com/@igrejaconectarcomdeus-eldo3079" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.facebook.com/conectar.oficial" target="_blank" rel="noopener">Facebook</a>
+      </div>
+    </div>
+    <iframe class="mapa" title="Mapa da Igreja Conectar com Deus" loading="lazy"
+      src="https://www.google.com/maps?q=R.+Ant%C3%B4nio+Mariante,+78+-+Centro,+Eldorado+do+Sul+-+RS&output=embed"></iframe>
+  </div>
+</section>
+</main>
+
+<footer class="rodape">
+  <div class="wrap">
+    <p class="lema-rodape">Tudo vem d’Ele, por Ele e para Ele · Rm 11.36</p>
+    <p><b>Igreja Conectar com Deus</b> · Eldorado do Sul – RS</p>
+    <p class="muted">Todos os direitos reservados à Igreja Conectar com Deus.</p>
+  </div>
+</footer>
+
+
+<!-- Pop-up "Conecte-se": cadastro e pedido de oração -->
+<dialog id="min-dlg" class="min-dlg" aria-labelledby="min-dlg-titulo"><button type="button" class="cx-x" data-fechar-min aria-label="Fechar">✕</button><div class="min-dlg-corpo"></div></dialog>
+<dialog id="cx-dlg" class="cx-dlg" aria-labelledby="cx-titulo">
+  <button type="button" class="cx-x" data-fechar aria-label="Fechar">✕</button>
+  <div id="cx-corpo"></div>
+</dialog>
+
+<script src="assets/dados.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
