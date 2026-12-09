@@ -5,5 +5,5 @@
    Com a chave vazia, o sistema abre no modo demonstração (dados só no navegador). */
 window.CONECTAR_NUVEM = {
   url: 'https://flcjhlniltdnnqrxwesj.supabase.co',
-  chave: ''   // cole aqui a "Publishable key" (sb_publishable_...) ou a "anon key"
+  chave: 'sb_publishable_C0OOO5yTnF78t_WZWvz0Jg_5Ph3VthM'   // "Publishable key" (pública)
 };
