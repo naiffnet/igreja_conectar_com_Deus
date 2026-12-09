@@ -491,7 +491,7 @@ function montarLogin() {
   let criando = false;
   const msg = (t, ok) => { $('#lg-msg').textContent = t; $('#lg-msg').classList.toggle('ok', !!ok); };
   $('#lg-trocar').onclick = () => {
-    criando = !criando; msg('');
+    criando = !criando; msg(''); $('#lg-senha').value = '';
     $('#lg-nome-l').hidden = !criando;
     $('#lg-senha').autocomplete = criando ? 'new-password' : 'current-password';
     $('#lg-botao').textContent = criando ? 'Criar conta' : 'Entrar';
@@ -512,7 +512,10 @@ function montarLogin() {
         const { data, error } = await Nuvem.sb.auth.signUp({ email, password: senha,
           options: { data: { nome: $('#lg-nome').value.trim() }, emailRedirectTo: location.origin + location.pathname } });
         if (error) throw error;
-        if (!data.session) return msg('Conta criada! Abra o e-mail que enviamos e clique no link para confirmar. Depois é só entrar.', true);
+        if (!data.session) {
+          $('#lg-trocar').click(); $('#lg-nome').value = ''; // volta para "Entrar", com o e-mail já preenchido
+          return msg(`Conta criada! Enviamos um link de confirmação para ${email}. Clique nele (veja também o spam) e depois entre aqui com a sua senha.`, true);
+        }
       } else {
         const { error } = await Nuvem.sb.auth.signInWithPassword({ email, password: senha });
         if (error) throw error;
