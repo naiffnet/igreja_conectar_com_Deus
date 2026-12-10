@@ -575,6 +575,12 @@ table.esp tr:nth-child(even) td{background:#f8fcfb}
 .faixa-dest .faixa-foco{background:rgba(255,255,255,.08)}
 .faixa-dest .faixa-idade{background:var(--teal);color:#fff}
 .faixa-dest .check li::before{color:var(--menta)}
+.atividades{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.9rem}
+.atividade{background:#fff;border-radius:var(--raio);box-shadow:var(--sombra);padding:1rem 1.1rem}
+.atividade span{font-size:1.5rem}
+.atividade h3{margin:.3rem 0 .2rem;font-size:1.02rem}
+.atividade p{margin:0;font-size:.9rem;color:var(--muted)}
+.r-mel{--cor:#9a6b2f}
 .toc-voltar{margin:0 0 .8rem;font-size:.88rem;font-weight:600}
 .faixa-nav{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
 .faixa-nav a{display:flex;flex-direction:column;text-decoration:none;color:var(--texto);background:var(--claro);border-radius:var(--raio);padding:1rem 1.2rem;transition:.2s}
