@@ -555,6 +555,7 @@ table.esp tr:nth-child(even) td{background:#f8fcfb}
 .encontro li{display:grid;grid-template-columns:150px 70px 1fr;gap:1rem;align-items:baseline;background:var(--claro);border-radius:12px;padding:.7rem 1rem}
 .encontro small{color:var(--teal-d);font-weight:700}
 .encontro p{margin:0}
+.encontro.sem-tempo li{grid-template-columns:220px 1fr}
 .regua{list-style:none;padding:0;margin:2rem 0 0;display:flex;flex-wrap:wrap;gap:.5rem}
 .regua li{flex:1 1 120px}
 .regua a{display:flex;flex-direction:column;height:100%;text-decoration:none;color:#fff;background:var(--cor);border-radius:12px;padding:.8rem .9rem;transition:.2s}
@@ -574,7 +575,14 @@ table.esp tr:nth-child(even) td{background:#f8fcfb}
 .faixa-dest .faixa-foco{background:rgba(255,255,255,.08)}
 .faixa-dest .faixa-idade{background:var(--teal);color:#fff}
 .faixa-dest .check li::before{color:var(--menta)}
-@media (max-width:900px){
+.toc-voltar{margin:0 0 .8rem;font-size:.88rem;font-weight:600}
+.faixa-nav{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
+.faixa-nav a{display:flex;flex-direction:column;text-decoration:none;color:var(--texto);background:var(--claro);border-radius:var(--raio);padding:1rem 1.2rem;transition:.2s}
+.faixa-nav a:hover{background:#e2f4f1}
+.faixa-nav a.prox{text-align:right}
+.faixa-nav small{color:var(--teal-d);font-weight:600}
+.faixa-nav b{font-size:1.1rem}
+.faixa-link{display:inline-block;margin-top:.6rem;font-weight:600}@media (max-width:900px){
   .wiki{grid-template-columns:1fr;gap:1.5rem}
   .wiki-toc{position:static}
   .wiki-toc ol{columns:2}
@@ -586,6 +594,7 @@ table.esp tr:nth-child(even) td{background:#f8fcfb}
   .wiki-toc ol{columns:1}
   .encontro li{grid-template-columns:1fr auto}
   .encontro p{grid-column:1/-1}
+  .encontro.sem-tempo li{grid-template-columns:1fr;gap:.2rem}
   table.esp thead{display:none}
   table.esp tr{display:block;border-bottom:1px solid #e3efed;padding:.6rem 0}
   table.esp td{display:block;border:0;padding:.1rem .2rem;background:none!important}
