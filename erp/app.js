@@ -18,11 +18,11 @@ const tabela = k => (db[k] = db[k] || []);
 const PERFIS = {
   pastor:     { nome: 'Pastor / Administrador', icone: '👑', desc: 'Acesso total, inclusive gabinete pastoral', mods: '*' },
   secretaria: { nome: 'Secretaria', icone: '🗂️', desc: 'Pessoas, cultos, eventos, escola, comunicação',
-                mods: ['painel','pessoas','familias','visitantes','ministerios','bloqueios','gcs','relatoriosGc','cultos','eventos','inscricoes','escalas','kids','trilha','turmas','matriculas','oracao','avisos','patrimonio','documentos','atas','listas'] },
+                mods: ['painel','pessoas','familias','visitantes','ministerios','bloqueios','gcs','relatoriosGc','cultos','eventos','inscricoes','escalas','kids','expedicionarios','expEquipes','expEncontros','expPontos','trilha','turmas','matriculas','oracao','avisos','patrimonio','documentos','atas','listas'] },
   tesouraria: { nome: 'Tesouraria', icone: '💰', desc: 'Financeiro, missões e patrimônio',
                 mods: ['painel','financeiro','contas','missoes','patrimonio','eventos','inscricoes'] },
   lider:      { nome: 'Líder de Ministério', icone: '🎯', desc: 'Ministérios, escalas, eventos, kids',
-                mods: ['painel','ministerios','escalas','bloqueios','eventos','inscricoes','kids','avisos','oracao'] },
+                mods: ['painel','ministerios','escalas','bloqueios','eventos','inscricoes','kids','expedicionarios','expEquipes','expEncontros','expPontos','avisos','oracao'] },
   gc:         { nome: 'Líder de GC', icone: '🏠', desc: 'Seu Grupo de Conexão e relatórios',
                 mods: ['painel','gcs','relatoriosGc','visitantes','trilha','oracao'] }
 };
@@ -40,6 +40,8 @@ const REF = {
   contas:      { rot: c => c.nome },
   eventos:     { rot: e => `${e.titulo}${e.data ? ' · ' + dataBR(e.data) : ''}` },
   ministerios: { rot: m => m.nome },
+  expEquipes:  { rot: e => e.nome, ativo: e => e.status !== 'Inativo' },
+  expedicionarios: { rot: x => x.nome, ativo: x => x.status !== 'Inativo' },
   turmas:      { rot: t => `${(t.modulo || '').split(' –')[0]} · ${nomeDe('pessoas', t.professor) || 's/ prof.'} · ${dataBR(t.inicio)}` }
 };
 function nomeDe(ref, id) {
@@ -70,6 +72,23 @@ function addDias(iso, n) {
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 }
 const diasEntre = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+
+/* ---------- Expedição 2:52 (pré-adolescentes, 10 a 13 anos) ----------
+   Quatro áreas de Lucas 2.52, quatro níveis e 24 especialidades (ver expedicao.html). */
+const EXP_AREAS = [
+  { k: 'Sabedoria', c: 'Sab' }, { k: 'Estatura', c: 'Est' },
+  { k: 'Graça com Deus', c: 'Deus' }, { k: 'Graça com os outros', c: 'Outros' }
+];
+const EXP_NIVEIS = ['Bússola', 'Mapa', 'Trilha', 'Guia'];
+const EXP_ESP = {
+  'Sabedoria': ['Panorama da Bíblia', 'Detetive da Bíblia', 'Perguntas difíceis', 'Doutrinas da fé', 'Heróis da fé', 'Missões e povos'],
+  'Estatura': ['Primeiros socorros', 'Cozinha', 'Dinheiro com sabedoria', 'Seguro na internet', 'Orientação e trilha', 'Mãos à obra'],
+  'Graça com Deus': ['Oração', 'Devocional', 'Memória da Palavra', 'Adoração', 'Jejum digital', 'Meu testemunho'],
+  'Graça com os outros': ['Falar em público', 'Mídia com propósito', 'Servir a cidade', 'Amizade e conflitos', 'Família', 'Liderança']
+};
+/* Cada especialidade gravada como "Área · Nome", para saber a área sem outra tabela */
+const EXP_ESP_OPS = Object.entries(EXP_ESP).flatMap(([a, l]) => l.map(n => `${a} · ${n}`));
+const EXP_PRESENCA_MIN = 75; // % de presença para subir de nível
 
 /* ---------- Definição dos módulos ----------
    Cada módulo vira automaticamente: lista + busca + filtro + formulário.  */
@@ -191,6 +210,76 @@ const MODULOS = [
     colunas: ['pessoa', 'de', 'ate', 'motivo'] },
 
   { id: 'kids', nome: 'Kids – Check-in', icone: '🧸', custom: renderKids },
+
+  { grupo: 'Expedição 2:52' },
+  { id: 'expedicionarios', nome: 'Expedicionários', icone: '🧭',
+    desc: 'Pré-adolescentes de 10 a 13 anos. Marque as especialidades concluídas: o sistema mostra quem já pode subir de nível (uma especialidade nova em cada área, o projeto de serviço e ' + EXP_PRESENCA_MIN + '% de presença no nível). Dados de menores: só quem cuida da Expedição deve ver.',
+    filtro: 'nivel', topo: renderTopoExpedicao, validar: validarExpedicionario,
+    campos: [
+      { k: 'nome', l: 'Nome', req: 1, largo: 1 },
+      { k: 'nascimento', l: 'Nascimento', t: 'date' },
+      { k: 'equipe', l: 'Equipe', t: 'select', ref: 'expEquipes', vazio: 1 },
+      { k: 'nivel', l: 'Nível', t: 'select', op: EXP_NIVEIS },
+      { k: 'entrada', l: 'Entrou em', t: 'date', padrao: hojeISO },
+      { k: 'familia', l: 'Família', t: 'select', ref: 'familias', vazio: 1 },
+      { k: 'responsavel', l: 'Responsável' },
+      { k: 'telefone', l: 'WhatsApp do responsável', t: 'tel' },
+      { k: 'autorizacao', l: 'Autorização dos pais', t: 'select', op: ['Pendente', 'Entregue'] },
+      { k: 'saude', l: 'Ficha de saúde', t: 'select', op: ['Pendente', 'Entregue'] },
+      { k: 'imagem', l: 'Uso de imagem', t: 'select', op: ['Não autorizado', 'Autorizado'] },
+      { k: 'alergias', l: 'Alergias / cuidados', largo: 1 },
+      { k: 'insignias', l: 'Especialidades concluídas (insígnias)', t: 'multi', op: EXP_ESP_OPS, largo: 1 },
+      { k: 'servico', l: 'Projeto de serviço no nível atual', t: 'select', op: ['Não', 'Sim'] },
+      { k: 'status', l: 'Status', t: 'select', op: ['Ativo', 'Inativo'] },
+      { k: 'obs', l: 'Observações', t: 'textarea', largo: 1 }
+    ],
+    colunas: ['nome', '_idade', 'equipe', 'nivel', '_insignias', '_freq', '_subir', 'status'],
+    calc: { _idade: r => idadeDe(r.nascimento) ?? '—',
+            _insignias: r => `<span title="${esc((r.insignias || []).join('\n'))}">${(r.insignias || []).length}</span>`,
+            _freq: r => { const f = expFrequencia(r); return f == null ? '—' : `<span class="tag ${f >= EXP_PRESENCA_MIN ? 'verde' : 'amarelo'}">${f}%</span>`; },
+            _subir: r => tagSubirNivel(r) },
+    rotulos: { _idade: 'Idade', _insignias: 'Insígnias', _freq: 'Presença', _subir: 'Próximo nível' },
+    acoesExtra: r => (expProntoSubir(r) ? `<button class="btn peq" onclick="subirNivel('${r.id}')">⬆ Subir</button>` : '') + linkZap(r.telefone) },
+
+  { id: 'expEquipes', nome: 'Expedição – Equipes', icone: '🚩',
+    desc: 'Equipes de 5 a 6 expedicionários, com dois adultos responsáveis (nunca um adulto sozinho com um menor). O capitão muda a cada dois meses.',
+    topo: renderRankingExp,
+    campos: [
+      { k: 'nome', l: 'Nome da equipe', req: 1 },
+      { k: 'grito', l: 'Grito / lema da equipe' },
+      { k: 'conselheiro', l: 'Conselheiro', t: 'select', ref: 'pessoas', vazio: 1 },
+      { k: 'conselheiro2', l: 'Segundo adulto', t: 'select', ref: 'pessoas', vazio: 1 },
+      { k: 'capitao', l: 'Capitão atual', t: 'select', ref: 'expedicionarios', vazio: 1 },
+      { k: 'status', l: 'Status', t: 'select', op: ['Ativo', 'Inativo'] }
+    ],
+    colunas: ['nome', 'conselheiro', 'conselheiro2', 'capitao', '_membros', '_pontos', 'status'],
+    calc: { _membros: r => { const n = tabela('expedicionarios').filter(x => x.equipe === r.id && x.status !== 'Inativo').length;
+              return n > 6 ? `<span class="tag amarelo" title="Ideal: 5 a 6">${n}</span>` : n; },
+            _pontos: r => pontosEquipe(r.id) },
+    rotulos: { _membros: 'Expedicionários', _pontos: 'Pontos' } },
+
+  { id: 'expEncontros', nome: 'Expedição – Encontros', icone: '📋',
+    desc: 'Um registro por encontro, com a lista de presença. A presença conta para subir de nível.', ordem: 'data',
+    campos: [
+      { k: 'data', l: 'Data', t: 'date', req: 1, padrao: hojeISO },
+      { k: 'tema', l: 'Palavra / tema', largo: 1 },
+      { k: 'especialidade', l: 'Oficina (especialidade)', t: 'select', op: EXP_ESP_OPS, vazio: 1, largo: 1 },
+      { k: 'presencas', l: 'Quem esteve presente', t: 'multi', ref: 'expedicionarios', largo: 1 },
+      { k: 'obs', l: 'Como foi', t: 'textarea', largo: 1 }
+    ],
+    colunas: ['data', 'tema', 'especialidade', '_pres'],
+    calc: { _pres: r => `${(r.presencas || []).length} presentes` }, rotulos: { _pres: 'Presença' } },
+
+  { id: 'expPontos', nome: 'Expedição – Pontos', icone: '🏆',
+    desc: 'Pontos das equipes: presença, Bíblia trazida, tarefa feita e desafios. O ranking aparece em Equipes.', filtro: 'equipe', ordem: 'data',
+    campos: [
+      { k: 'data', l: 'Data', t: 'date', req: 1, padrao: hojeISO },
+      { k: 'equipe', l: 'Equipe', t: 'select', ref: 'expEquipes', req: 1 },
+      { k: 'motivo', l: 'Motivo', t: 'select', op: ['Presença', 'Bíblia trazida', 'Tarefa de casa', 'Desafio vencido', 'Visitante trazido', 'Outro'] },
+      { k: 'pontos', l: 'Pontos', t: 'number', req: 1 },
+      { k: 'obs', l: 'Observação' }
+    ],
+    colunas: ['data', 'equipe', 'motivo', 'pontos', 'obs'] },
 
   { grupo: 'Comunidade' },
   { id: 'gcs', nome: "GC's – Grupos de Conexão", icone: '🏠',
@@ -1281,6 +1370,67 @@ function renderAlertasGc(el) {
       ${semGc.length ? `<ul class="lista-p">${semGc.slice(0, 6).map(p => itemPessoa(p, p.bairro ? `<small style="color:var(--muted)"> · ${esc(p.bairro)}</small>` : '')).join('')}</ul>${semGc.length > 6 ? `<p class="desc-mod">e mais ${semGc.length - 6}…</p>` : ''}` : '<p class="desc-mod">Todos estão em um GC.</p>'}</div>
     <div class="painel"><h3>⏸ GCs sem encontro registrado há 14 dias</h3>
       ${parados.length ? `<ul class="lista-p">${parados.map(x => `<li><span>${esc(x.g.nome)}</span><small>${x.ult ? 'último: ' + dataBR(x.ult) : 'nunca lançado'}</small></li>`).join('')}</ul>` : '<p class="desc-mod">Todos os GCs estão em dia.</p>'}</div>
+  </div>`;
+}
+
+/* ---------- Expedição 2:52: níveis, presença e pontos ---------- */
+function idadeDe(nasc) { return nasc ? Math.floor(diasEntre(nasc, hojeISO()) / 365.25) : null; }
+/* A cada nível, uma especialidade nova por área: para sair de Bússola, 1 por área;
+   de Mapa, 2; de Trilha, 3. Devolve as áreas que ainda não chegaram lá. */
+function expAreasFaltando(x) {
+  const precisa = EXP_NIVEIS.indexOf(x.nivel || EXP_NIVEIS[0]) + 1;
+  const conta = a => (x.insignias || []).filter(i => i.split(' · ')[0] === a).length;
+  return EXP_AREAS.filter(a => conta(a.k) < precisa);
+}
+/* % de presença nos encontros desde a entrada (ou desde a última subida de nível) */
+function expFrequencia(x) {
+  const desde = x.nivelDesde || x.entrada || '';
+  const encs = tabela('expEncontros').filter(e => e.data >= desde && e.data <= hojeISO());
+  if (!encs.length) return null;
+  return Math.round(100 * encs.filter(e => (e.presencas || []).includes(x.id)).length / encs.length);
+}
+function expProntoSubir(x) {
+  if (x.status === 'Inativo' || (x.nivel || EXP_NIVEIS[0]) === EXP_NIVEIS.at(-1)) return false;
+  const f = expFrequencia(x);
+  return !expAreasFaltando(x).length && x.servico === 'Sim' && f != null && f >= EXP_PRESENCA_MIN;
+}
+function tagSubirNivel(x) {
+  const nivel = x.nivel || EXP_NIVEIS[0];
+  if (nivel === EXP_NIVEIS.at(-1)) return '<span class="tag azul">Guia: nível final</span>';
+  if (expProntoSubir(x)) return `<span class="tag verde">pronto para ${EXP_NIVEIS[EXP_NIVEIS.indexOf(nivel) + 1]}</span>`;
+  const falta = expAreasFaltando(x).map(a => a.c), f = expFrequencia(x);
+  const itens = [...(falta.length ? ['falta ' + falta.join(', ')] : []), ...(x.servico !== 'Sim' ? ['serviço'] : []),
+                 ...(f == null ? ['sem encontros'] : f < EXP_PRESENCA_MIN ? ['presença'] : [])];
+  return `<small style="color:var(--muted)">${esc(itens.join(' · ') || 'sem encontros lançados')}</small>`;
+}
+function subirNivel(id) {
+  const x = tabela('expedicionarios').find(r => r.id === id); if (!x) return;
+  const atual = x.nivel || EXP_NIVEIS[0], prox = EXP_NIVEIS[EXP_NIVEIS.indexOf(atual) + 1];
+  if (!prox || !confirm(`${x.nome} sobe de ${atual} para ${prox}. Confirmar? (Celebre no culto, com a família!)`)) return;
+  x.nivel = prox; x.nivelDesde = hojeISO(); x.servico = 'Não'; // o novo nível pede um novo projeto de serviço
+  salvar(); rota();
+}
+function validarExpedicionario(n) {
+  const i = idadeDe(n.nascimento);
+  if (i != null && (i < 9 || i > 14)) return { aviso: `${n.nome} tem ${i} anos. A Expedição 2:52 é para 10 a 13 anos.` };
+  if (n.autorizacao !== 'Entregue') return { aviso: 'A autorização escrita dos pais ainda não foi entregue. Sem ela, o expedicionário não deve participar de atividades nem de saídas.' };
+  return null;
+}
+const pontosEquipe = eid => tabela('expPontos').filter(p => p.equipe === eid).reduce((s, p) => s + (+p.pontos || 0), 0);
+function renderTopoExpedicao(el) {
+  const xs = tabela('expedicionarios').filter(x => x.status !== 'Inativo');
+  const porNivel = EXP_NIVEIS.map(n => xs.filter(x => (x.nivel || EXP_NIVEIS[0]) === n).length);
+  const prontos = xs.filter(expProntoSubir), semAut = xs.filter(x => x.autorizacao !== 'Entregue');
+  el.innerHTML = `<div class="kpis">${EXP_NIVEIS.map((n, i) => `<div class="kpi"><small>${n}</small><b>${porNivel[i]}</b></div>`).join('')}
+    <div class="kpi dest"><small>Prontos para subir</small><b>${prontos.length}</b></div>
+    <div class="kpi ${semAut.length ? 'cheia' : ''}"><small>Sem autorização dos pais</small><b>${semAut.length}</b></div></div>`;
+}
+function renderRankingExp(el) {
+  const eqs = tabela('expEquipes').filter(e => e.status !== 'Inativo').map(e => ({ e, p: pontosEquipe(e.id) })).sort((a, b) => b.p - a.p);
+  const semDois = tabela('expEquipes').filter(e => e.status !== 'Inativo' && !(e.conselheiro && e.conselheiro2));
+  el.innerHTML = `<div class="paineis alertas">
+    <div class="painel"><h3>🏆 Ranking das equipes</h3>${eqs.length ? `<ul class="lista-p">${eqs.map((x, i) => `<li><span>${i + 1}º ${esc(x.e.nome)}</span><small>${x.p} pontos</small></li>`).join('')}</ul>` : '<p class="desc-mod">Nenhuma equipe cadastrada.</p>'}</div>
+    <div class="painel ${semDois.length ? 'atencao' : ''}"><h3>🛡️ Equipes sem dois adultos</h3>${semDois.length ? `<ul class="lista-p">${semDois.map(e => `<li><span>${esc(e.nome)}</span></li>`).join('')}</ul>` : '<p class="desc-mod">Todas as equipes têm dois adultos responsáveis.</p>'}</div>
   </div>`;
 }
 

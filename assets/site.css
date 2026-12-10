@@ -514,3 +514,82 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 @media (max-width:560px){
   .g3,.g4,.trilha{grid-template-columns:1fr}
 }
+
+/* ===== Wiki (Expedição 2:52) e Faixas etárias ===== */
+.nav a[aria-current="page"]{color:var(--menta)}
+.sec-wiki{overflow:visible}
+.wiki{display:grid;grid-template-columns:220px 1fr;gap:3rem;align-items:start}
+.wiki-toc{position:sticky;top:92px;background:var(--claro);border-radius:var(--raio);padding:1.2rem 1.2rem 1.4rem}
+.wiki-toc ol{margin:.6rem 0 1.2rem;padding-left:1.2rem;font-size:.9rem}
+.wiki-toc li{margin:.3rem 0}
+.wiki-toc a{text-decoration:none;color:var(--texto)}
+.wiki-toc a:hover{color:var(--teal-d)}
+.wiki-corpo{min-width:0;max-width:820px}
+.wiki-corpo section{padding:0 0 2.4rem;margin-bottom:2.4rem;border-bottom:1px solid #e3efed}
+.wiki-corpo h2{font-size:clamp(1.5rem,3vw,2rem)}
+.wiki-corpo h3{margin-top:1.6rem}
+.wiki-corpo p,.wiki-corpo li{font-size:1rem}
+.wiki-aviso{background:#fff4d6;color:#8a5a00;border-radius:10px;padding:.7rem 1rem;font-size:.9rem;font-weight:500}
+.areas{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+.area{border-radius:var(--raio);padding:1.2rem 1.3rem;background:#fff;box-shadow:var(--sombra);border-top:5px solid var(--cor)}
+.area span{font-size:1.6rem}
+.area h3{margin:.3rem 0 .3rem}
+.area p{margin:0;color:var(--muted);font-size:.93rem}
+.a-sab{--cor:#1f8fe5}.a-est{--cor:#e8902a}.a-deus{--cor:#18a39b}.a-out{--cor:#b8467a}
+.niveis{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;counter-reset:n}
+.niveis li{counter-increment:n;background:var(--claro);border-radius:var(--raio);padding:1rem;position:relative;border-top:5px solid var(--lenco)}
+.niveis li::before{content:counter(n);position:absolute;top:.7rem;right:.9rem;font-weight:800;color:#c4d6d3;font-size:1.4rem}
+.niveis li:nth-child(1){--lenco:#f2c230}.niveis li:nth-child(2){--lenco:#3dae5b}.niveis li:nth-child(3){--lenco:#1f8fe5}.niveis li:nth-child(4){--lenco:#8c1f3d}
+.niveis b{display:block;font-size:1.1rem}
+.niveis small{color:var(--muted)}
+.niveis p{margin:.5rem 0 0;font-size:.9rem}
+.esp-titulo{border-left:5px solid var(--cor);padding-left:.7rem}
+.tabela-rolar{overflow-x:auto}
+table.esp{width:100%;border-collapse:collapse;font-size:.92rem;margin:.4rem 0 1rem}
+table.esp th{text-align:left;background:var(--grafite);color:#fff;font-weight:600;padding:.55rem .8rem}
+table.esp th:first-child{border-radius:8px 0 0 0}table.esp th:last-child{border-radius:0 8px 0 0}
+table.esp td{padding:.55rem .8rem;border-bottom:1px solid #e3efed;vertical-align:top}
+table.esp td:first-child{font-weight:600;white-space:nowrap}
+table.esp tr:nth-child(even) td{background:#f8fcfb}
+.encontro{list-style:none;padding:0;display:grid;gap:.6rem}
+.encontro li{display:grid;grid-template-columns:150px 70px 1fr;gap:1rem;align-items:baseline;background:var(--claro);border-radius:12px;padding:.7rem 1rem}
+.encontro small{color:var(--teal-d);font-weight:700}
+.encontro p{margin:0}
+.regua{list-style:none;padding:0;margin:2rem 0 0;display:flex;flex-wrap:wrap;gap:.5rem}
+.regua li{flex:1 1 120px}
+.regua a{display:flex;flex-direction:column;height:100%;text-decoration:none;color:#fff;background:var(--cor);border-radius:12px;padding:.8rem .9rem;transition:.2s}
+.regua a:hover{transform:translateY(-2px)}
+.regua small{opacity:.9;font-weight:600}
+.r-kids{--cor:#e8902a}.r-exp{--cor:#18a39b}.r-ado{--cor:#1f8fe5}.r-jov{--cor:#6a4fc4}.r-adu{--cor:#2b3236}
+.principios .card span{font-size:1.8rem}
+.principios .card p{color:var(--muted);font-size:.93rem;margin:0}
+.faixas{display:grid;grid-template-columns:repeat(2,1fr);gap:1.4rem}
+.faixa{background:#fff;border-radius:var(--raio);box-shadow:var(--sombra);padding:1.5rem 1.6rem;scroll-margin-top:90px}
+.faixa header h3{font-size:1.4rem;margin:.4rem 0 .1rem}
+.faixa-idade{display:inline-block;background:var(--claro);color:var(--teal-d);font-weight:700;font-size:.82rem;border-radius:999px;padding:.2rem .7rem}
+.faixa-quando{margin:0;color:var(--muted);font-size:.88rem}
+.faixa-foco{background:var(--claro);border-radius:10px;padding:.6rem .9rem;margin:1rem 0 .4rem}
+.faixa-dest{background:var(--grafite);color:#fff}
+.faixa-dest .faixa-quando,.faixa-dest .muted{color:#b9c8cb}
+.faixa-dest .faixa-foco{background:rgba(255,255,255,.08)}
+.faixa-dest .faixa-idade{background:var(--teal);color:#fff}
+.faixa-dest .check li::before{color:var(--menta)}
+@media (max-width:900px){
+  .wiki{grid-template-columns:1fr;gap:1.5rem}
+  .wiki-toc{position:static}
+  .wiki-toc ol{columns:2}
+  .niveis{grid-template-columns:repeat(2,1fr)}
+  .faixas{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .areas,.niveis{grid-template-columns:1fr}
+  .wiki-toc ol{columns:1}
+  .encontro li{grid-template-columns:1fr auto}
+  .encontro p{grid-column:1/-1}
+  table.esp thead{display:none}
+  table.esp tr{display:block;border-bottom:1px solid #e3efed;padding:.6rem 0}
+  table.esp td{display:block;border:0;padding:.1rem .2rem;background:none!important}
+  table.esp td:first-child{white-space:normal;color:var(--teal-d)}
+  table.esp td:nth-child(3){color:var(--muted);font-size:.88rem}
+  table.esp td:nth-child(3)::before{content:"▸ "}
+}

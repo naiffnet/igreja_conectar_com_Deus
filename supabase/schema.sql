@@ -80,6 +80,7 @@ begin
                  'pessoas','ministerios','gcs');
   elsif p = 'lider' then
     return t in ('ministerios','escalas','bloqueios','eventos','inscricoes','criancas','checkins',
+                 'expedicionarios','expEquipes','expEncontros','expPontos',
                  'avisos','oracao','pessoas','familias','cultos','gcs');
   elsif p = 'gc' then
     if g is null then return false; end if;
@@ -110,7 +111,8 @@ begin
   elsif p = 'tesouraria' then
     return t in ('financeiro','contas','missoes','patrimonio','eventos','inscricoes');
   elsif p = 'lider' then
-    return t in ('ministerios','escalas','bloqueios','eventos','inscricoes','criancas','checkins','avisos','oracao');
+    return t in ('ministerios','escalas','bloqueios','eventos','inscricoes','criancas','checkins',
+                 'expedicionarios','expEquipes','expEncontros','expPontos','avisos','oracao');
   elsif p = 'gc' then
     if g is null then return false; end if;
     if t = 'gcs'          then return d->>'id' = g; end if;
