@@ -210,38 +210,64 @@
 <!-- GCs -->
 <section class="sec sec-alt" id="gcs">
   <div class="wrap">
-    <div class="grid g2 center-y">
+    <div class="gc-topo">
       <div>
         <p class="kicker">GC's – Grupos de Conexão</p>
         <h2>A igreja também acontece nas casas</h2>
-        <p>Os Grupos de Conexão se reúnem durante a semana nos bairros de Eldorado do Sul para comunhão, oração e Palavra. É o melhor jeito de fazer amigos e ser cuidado de perto.</p>
-        <p class="gc-titulo">Como é um encontro</p>
-        <ul class="gc-encontro">
-          <li><span>☕</span><b>Chegada</b><small>Acolhida e um lanche</small></li>
-          <li><span>🎶</span><b>Louvor</b><small>Adoração em família</small></li>
-          <li><span>📖</span><b>Palavra</b><small>Estudo e conversa</small></li>
-          <li><span>🙏</span><b>Oração</b><small>Uns pelos outros</small></li>
+        <p class="sub">Os Grupos de Conexão se reúnem durante a semana nos bairros de Eldorado do Sul para comunhão, oração e Palavra. É o melhor jeito de fazer amigos e ser cuidado de perto.</p>
+        <ul class="gc-porque">
+          <li><span aria-hidden="true">🤝</span><div><b>Amizades de verdade</b><small>Gente que sabe o seu nome e caminha com você.</small></div></li>
+          <li><span aria-hidden="true">💛</span><div><b>Cuidado de perto</b><small>Um líder que ora por você e acompanha a sua vida.</small></div></li>
+          <li><span aria-hidden="true">🌱</span><div><b>Crescimento na fé</b><small>A Palavra conversada e vivida no dia a dia.</small></div></li>
         </ul>
+        <div class="gc-cta">
+          <a class="btn" href="#conecte-gc">Quero participar de um GC</a>
+          <a class="gc-link" href="#encontre-gc">Ver os GCs <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
       <figure class="gc-foto">
-        <img src="assets/fotos/gc.jpg" alt="Grupo de amigos reunidos ao redor da mesa em uma casa" loading="lazy">
+        <img src="assets/fotos/gc.jpg" alt="Grupo de amigos reunidos ao redor da mesa em uma casa" loading="lazy" width="1000" height="750">
         <figcaption><b>Toda semana</b>Em casas dos bairros de Eldorado do Sul</figcaption>
+        <p class="gc-verso">“Onde dois ou três estiverem reunidos em meu nome, ali estou no meio deles.” <cite>Mateus 18.20</cite></p>
       </figure>
     </div>
 
-    <div class="gc-lista" id="lista-gcs">
-      <div class="gc-vazio">
+    <div class="gc-encontro-box">
+      <p class="gc-titulo">Como é um encontro</p>
+      <ol class="gc-encontro">
+        <li><span aria-hidden="true">☕</span><b>Chegada</b><small>Acolhida e um lanche</small></li>
+        <li><span aria-hidden="true">🎶</span><b>Louvor</b><small>Adoração em família</small></li>
+        <li><span aria-hidden="true">📖</span><b>Palavra</b><small>Estudo e conversa</small></li>
+        <li><span aria-hidden="true">🙏</span><b>Oração</b><small>Uns pelos outros</small></li>
+      </ol>
+    </div>
+
+    <div class="gc-lista" id="encontre-gc">
+      <div class="gc-lista-topo">
         <div>
           <h3>Encontre um GC perto de você</h3>
-          <p>Diga o seu bairro e a gente te apresenta ao grupo mais próximo, com o líder te esperando.</p>
+          <p class="muted" id="gc-resumo">Diga o seu bairro e a gente te apresenta ao grupo mais próximo, com o líder te esperando.</p>
+        </div>
+        <div class="gc-filtros" id="gc-filtros" hidden></div>
+      </div>
+      <div class="gc-grade" id="lista-gcs"></div>
+      <div class="gc-vazio">
+        <div>
+          <h3>Não achou um no seu bairro?</h3>
+          <p>Fale com a gente: indicamos o GC mais perto de você ou de quem você conhece.</p>
         </div>
         <div class="gc-acoes">
           <a class="btn" href="https://wa.me/5551986110176?text=Ol%C3%A1!%20Quero%20participar%20de%20um%20GC." target="_blank" rel="noopener">Chamar no WhatsApp</a>
-          <a class="btn btn-linha" href="#conecte-gc">Quero entrar em um GC</a>
+          <a class="btn btn-linha" href="#conecte-gc">Deixar meu contato</a>
         </div>
       </div>
     </div>
-    <p class="gc-anfitriao">Quer abrir a sua casa para um GC? <a href="https://wa.me/5551986110176?text=Ol%C3%A1!%20Quero%20ser%20anfitri%C3%A3o%20de%20um%20GC." target="_blank" rel="noopener">Seja anfitrião →</a></p>
+
+    <div class="gc-anfitriao">
+      <span aria-hidden="true">🏡</span>
+      <div><b>Quer abrir a sua casa para um GC?</b><small>Você recebe o grupo, e a liderança cuida do resto: líder, material e acompanhamento.</small></div>
+      <a class="btn btn-sm" href="https://wa.me/5551986110176?text=Ol%C3%A1!%20Quero%20ser%20anfitri%C3%A3o%20de%20um%20GC." target="_blank" rel="noopener">Quero ser anfitrião</a>
+    </div>
   </div>
 </section>
 
@@ -380,6 +406,7 @@
   <div id="cx-corpo"></div>
 </dialog>
 
+<script src="erp/config.js"></script>
 <script src="assets/dados.js"></script>
 <script src="assets/site.js"></script>
 </body>

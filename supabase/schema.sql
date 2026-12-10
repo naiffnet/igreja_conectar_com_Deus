@@ -215,6 +215,22 @@ begin
   end if;
   return new;
 end $$;
+-- ---------- Site público: lista de GCs ----------
+-- O visitante do site (sem login) só recebe estes campos dos GCs ativos.
+-- Endereço da casa, anfitrião e telefones NUNCA saem daqui.
+create or replace function public.site_gcs()
+returns table (id text, nome text, publico text, bairro text, dia text, horario text, lider text)
+language sql stable security definer set search_path = public as $$
+  select g.id, g.dados->>'nome', g.dados->>'publico', g.dados->>'bairro', g.dados->>'dia', g.dados->>'horario',
+         split_part(coalesce(p.dados->>'nome', ''), ' ', 1)   -- só o primeiro nome do líder
+  from public.erp_registros g
+  left join public.erp_registros p on p.tabela = 'pessoas' and p.id = g.dados->>'lider'
+  where g.tabela = 'gcs' and coalesce(g.dados->>'status', 'Ativo') <> 'Inativo'
+  order by g.dados->>'bairro', g.dados->>'nome'
+$$;
+revoke all on function public.site_gcs() from public;
+grant execute on function public.site_gcs() to anon, authenticated;
+
 drop trigger if exists erp_protege_pastor on public.erp_usuarios;
 create trigger erp_protege_pastor before update on public.erp_usuarios
   for each row execute function public.erp_protege_pastor();

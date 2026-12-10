@@ -60,22 +60,52 @@ if (minDlg) {
   rotaMin();
 }
 
-/* GCs vindos do ERP */
-(function () {
-  const db = dbLer(), gcs = (db.gcs || []).filter(g => g.status !== 'Inativo');
+/* GCs vindos do ERP (Supabase). O banco só entrega nome, público, bairro, dia,
+   horário e o primeiro nome do líder: o endereço da casa não vai para o site. */
+(async function () {
+  const cfg = window.CONECTAR_NUVEM || {}, el = document.getElementById('lista-gcs');
+  if (!el || !cfg.url || !cfg.chave) return;
+  let gcs = [];
+  try {
+    const r = await fetch(cfg.url + '/rest/v1/rpc/site_gcs', { method: 'POST',
+      headers: { apikey: cfg.chave, 'Content-Type': 'application/json' }, body: '{}' });
+    if (!r.ok) return;
+    gcs = await r.json();
+  } catch { return; }
   if (!gcs.length) return;
-  const nome = id => ((db.pessoas || []).find(p => p.id === id) || {}).nome || id; // líder é gravado pelo ID
-  const zap = g => 'https://wa.me/5551986110176?text=' + encodeURIComponent(`Olá! Quero participar do GC ${g.nome}.`);
-  // Só bairro, dia e horário: o endereço da casa do anfitrião não vai para o site público.
-  document.getElementById('lista-gcs').innerHTML = `<h3>GCs em funcionamento</h3><div class="gc-grade">` + gcs.map(g => `
+
+  const ORDEM = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  gcs.sort((a, b) => (a.bairro || '~').localeCompare(b.bairro || '~') || ORDEM.indexOf(a.dia) - ORDEM.indexOf(b.dia));
+  const zap = g => 'https://wa.me/5551986110176?text=' + encodeURIComponent(`Olá! Quero participar do GC ${g.nome}${g.bairro ? ' (' + g.bairro + ')' : ''}.`);
+  const hora = h => h ? h.replace(/^(\d{2}):(\d{2}).*/, (_, H, M) => +H + 'h' + (M !== '00' ? M : '')) : '';
+  const card = g => `
     <article class="gc-card">
-      ${g.publico ? `<span class="gc-pub">${esc(g.publico)}</span>` : ''}
+      <div class="gc-card-topo">
+        <span class="gc-dia"><small>${esc((g.dia || 'A combinar').slice(0, 3))}</small><b>${esc(hora(g.horario) || '—')}</b></span>
+        ${g.publico ? `<span class="gc-pub">${esc(g.publico)}</span>` : ''}
+      </div>
       <h4>${esc(g.nome)}</h4>
       <p>📍 ${esc(g.bairro || 'Bairro a combinar')}</p>
-      <p>🗓️ ${esc(g.dia || 'Dia a combinar')}${g.horario ? ' · ' + esc(g.horario) : ''}</p>
-      ${g.lider ? `<p>👤 Líder: ${esc(nome(g.lider))}</p>` : ''}
+      <p>🗓️ ${esc(g.dia ? (['Domingo', 'Sábado'].includes(g.dia) ? 'Todo ' : 'Toda ') + g.dia.toLowerCase() : 'Dia a combinar')}${g.horario ? ', às ' + esc(hora(g.horario)) : ''}</p>
+      ${g.lider ? `<p>👤 Líder: ${esc(g.lider)}</p>` : ''}
       <a class="btn btn-sm" href="${zap(g)}" target="_blank" rel="noopener">Quero participar</a>
-    </article>`).join('') + '</div>';
+    </article>`;
+
+  const bairros = [...new Set(gcs.map(g => g.bairro).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const filtros = document.getElementById('gc-filtros');
+  const desenhar = b => {
+    const lista = b ? gcs.filter(g => g.bairro === b) : gcs;
+    el.innerHTML = lista.map(card).join('');
+    filtros.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.b === (b || ''))));
+  };
+  if (bairros.length > 1) {
+    filtros.innerHTML = `<button type="button" data-b="">Todos</button>` + bairros.map(b => `<button type="button" data-b="${esc(b)}">${esc(b)}</button>`).join('');
+    filtros.hidden = false;
+    filtros.onclick = e => { const x = e.target.closest('button'); if (x) desenhar(x.dataset.b); };
+  }
+  document.getElementById('gc-resumo').textContent =
+    `${gcs.length} ${gcs.length > 1 ? 'grupos se reúnem' : 'grupo se reúne'} durante a semana${bairros.length ? ' em ' + bairros.length + (bairros.length > 1 ? ' bairros' : ' bairro') : ''}. Escolha um e fale com a gente.`;
+  desenhar('');
 })();
 
 /* =====================================================================
