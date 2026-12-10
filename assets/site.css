@@ -64,6 +64,8 @@ h3{font-size:1.15rem}
 .g2{grid-template-columns:repeat(2,1fr);gap:3rem}
 .g3{grid-template-columns:repeat(3,1fr)}
 .g4{grid-template-columns:repeat(4,1fr)}
+/* card que sobra sozinho na última linha dos ministérios fica centralizado */
+#lista-ministerios>.min:last-child:nth-child(4n+1){grid-column:2/span 2}
 .center-y{align-items:center}
 .card{background:#fff;border-radius:var(--raio);padding:1.6rem;box-shadow:var(--sombra);color:var(--texto)}
 
@@ -505,6 +507,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   .indice{position:static}
   .solas{grid-template-columns:1fr 1fr}
   .g3,.g4{grid-template-columns:repeat(2,1fr)}
+  #lista-ministerios>.min:last-child:nth-child(4n+1){grid-column:auto}
+  #lista-ministerios>.min:last-child:nth-child(odd){grid-column:1/-1}
   .g2{grid-template-columns:1fr;gap:2rem}
   .trilha{grid-template-columns:1fr 1fr}
   .menu-btn{display:block}
