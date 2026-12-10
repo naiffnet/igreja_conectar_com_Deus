@@ -348,7 +348,7 @@ const MODULOS = [
       { k: 'numero', l: 'Nº da ata', ph: 'automático' },
       { k: 'data', l: 'Data', t: 'date', req: 1, padrao: hojeISO },
       { k: 'hora', l: 'Hora (1ª chamada)', t: 'time' },
-      { k: 'local', l: 'Local', padrao: () => 'Sede – Rua Antônio Mariante, 78, Centro, Eldorado do Sul' , largo: 1 },
+      { k: 'local', l: 'Local', padrao: () => 'Sede – Av. Alvício Heller, 265, Bairro Itaí, Eldorado do Sul' , largo: 1 },
       { k: 'convocadaEm', l: 'Edital publicado em', t: 'date' },
       { k: 'chamada', l: 'Instalada em', t: 'select', op: ['1ª chamada', '2ª chamada'] },
       { k: 'presentes', l: 'Membros presentes', t: 'number' },
@@ -1386,7 +1386,7 @@ function htmlDocumento(d) {
       <p>Apresentamos ${g.irmao} <b>${esc(p.nome)}</b>, membro da Igreja Conectar com Deus${desde}, em plena comunhão conosco${x.destino ? `, que estará em <b>${esc(x.destino)}</b>` : ''}.</p>
       <p>Pedimos que ${g.o} recebam no Senhor, como convém aos santos (Romanos 16.2).</p>${x.obs ? `<p>${esc(x.obs)}</p>` : ''}`);
     case 'Declaração de membro': return carta('Declaração', `
-      <p>Declaramos, ${x.destino ? `para fins de <b>${esc(x.destino)}</b>` : 'para os devidos fins'}, que <b>${esc(p.nome)}</b> é membro da Igreja Conectar com Deus${desde}, com sede na Rua Antônio Mariante, 78, Centro, Eldorado do Sul (RS)${p.status === 'Ativo' ? ', e está em atividade' : ''}.</p>${x.obs ? `<p>${esc(x.obs)}</p>` : ''}`);
+      <p>Declaramos, ${x.destino ? `para fins de <b>${esc(x.destino)}</b>` : 'para os devidos fins'}, que <b>${esc(p.nome)}</b> é membro da Igreja Conectar com Deus${desde}, com sede na Av. Alvício Heller, 265, Bairro Itaí, Eldorado do Sul (RS)${p.status === 'Ativo' ? ', e está em atividade' : ''}.</p>${x.obs ? `<p>${esc(x.obs)}</p>` : ''}`);
     case 'Certificado de batismo': return { titulo: d.tipo, css: CSS_CERT, corpo: `<div class="cert"><img src="${logoURL()}" alt="">
       <h1>CERTIFICADO DE BATISMO</h1><p>Certificamos que</p><div class="nome">${esc(p.nome)}</div>
       <p>foi ${g.batizado} nas águas em nome do Pai, do Filho e do Espírito Santo, em ${porExtenso(p.dataBatismo)}, na Igreja Conectar com Deus, em Eldorado do Sul (RS), confessando Jesus Cristo como Senhor e Salvador.</p>
