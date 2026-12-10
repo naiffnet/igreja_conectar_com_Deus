@@ -17,14 +17,56 @@
     <a href="index.html" class="marca">
       <img src="assets/logo-320.png" alt="Igreja Conectar com Deus" class="logo" width="64" height="50">
     </a>
-    <button class="menu-btn" aria-label="Abrir menu" aria-expanded="false" onclick="toggleMenu(this)">☰</button>
-    <nav class="nav" id="nav">
-      <a href="index.html#sobre">Sobre</a>
-      <a href="faixas-etarias.html" aria-current="page">Cada idade</a>
-      <a href="expedicao.html">Expedição 2:52</a>
-      <a href="index.html#gcs">GC's</a>
-      <a href="index.html#contato">Contato</a>
-      <a href="erp/index.html" class="btn btn-sm">Área do Membro</a>
+    <button class="menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav"><span aria-hidden="true"></span></button>
+    <nav class="nav" id="nav" aria-label="Menu principal">
+      <ul class="nav-lista">
+      <li class="nav-grupo">
+        <button type="button" class="nav-link" aria-expanded="false" aria-controls="sub-0">A Igreja<span class="seta" aria-hidden="true"></span></button>
+        <ul class="nav-sub" id="sub-0">
+          <li><a href="index.html#sobre"><b>Quem somos</b><small>Nossa visão e jeito de ser</small></a></li>
+          <li><a href="historia.html"><b>Nossa história</b><small>De onde viemos</small></a></li>
+          <li><a href="credo.html"><b>Nosso credo</b><small>No que cremos</small></a></li>
+          <li><a href="estatuto.html"><b>Estatuto</b><small>Como a igreja se organiza</small></a></li>
+          <li><a href="index.html#passos"><b>Próximos passos</b><small>Sua caminhada na Conectar</small></a></li>
+        </ul>
+      </li>
+      <li class="nav-grupo">
+        <button type="button" class="nav-link" aria-expanded="false" aria-controls="sub-1">Cultos<span class="seta" aria-hidden="true"></span></button>
+        <ul class="nav-sub" id="sub-1">
+          <li><a href="index.html#cultos"><b>Dias e horários</b><small>Domingo 19h · Quarta 20h</small></a></li>
+          <li><a href="index.html#visita"><b>Primeira vez</b><small>Queremos te conhecer</small></a></li>
+          <li><a href="index.html#assista"><b>Assista ao vivo</b><small>Mensagens no YouTube</small></a></li>
+          <li><a href="index.html#oracao"><b>Pedido de oração</b><small>Nossa equipe ora por você</small></a></li>
+        </ul>
+      </li>
+      <li class="nav-grupo">
+        <button type="button" class="nav-link" aria-expanded="false" aria-controls="sub-2">Ministérios<span class="seta" aria-hidden="true"></span></button>
+        <ul class="nav-sub" id="sub-2">
+          <li><a href="index.html#ministerios"><b>Todos os ministérios</b><small>Encontre onde servir</small></a></li>
+          <li><a href="index.html#gcs"><b>GC’s – Grupos de Conexão</b><small>A igreja nas casas</small></a></li>
+          <li><a href="faixa-casais.html"><b>Casais e Família</b><small>Encontros, cursos e cuidado</small></a></li>
+          <li><a href="index.html#escola"><b>Escola Fundamentados no Propósito</b><small>Formação em cinco módulos</small></a></li>
+        </ul>
+      </li>
+      <li class="nav-grupo nav-largo">
+        <button type="button" class="nav-link atual" aria-expanded="false" aria-controls="sub-3">Cada idade<span class="seta" aria-hidden="true"></span></button>
+        <ul class="nav-sub" id="sub-3">
+          <li><a href="faixas-etarias.html" aria-current="page"><b>Visão geral</b><small>Do berço à melhor idade</small></a></li>
+          <li><a href="faixa-bercario.html"><b>Berçário</b><small>0 a 2 anos</small></a></li>
+          <li><a href="faixa-maternal.html"><b>Maternal</b><small>3 a 5 anos</small></a></li>
+          <li><a href="faixa-kids.html"><b>Kids</b><small>6 a 8 anos</small></a></li>
+          <li><a href="faixa-juniores.html"><b>Juniores</b><small>9 a 11 anos</small></a></li>
+          <li><a href="expedicao.html"><b>Expedição 2:52</b><small>10 a 13 anos</small></a></li>
+          <li><a href="faixa-adolescentes.html"><b>Adolescentes</b><small>14 a 17 anos</small></a></li>
+          <li><a href="faixa-jovens.html"><b>Jovens</b><small>18 a 29 anos</small></a></li>
+          <li><a href="faixa-adultos.html"><b>Adultos e famílias</b><small>30 a 59 anos</small></a></li>
+          <li><a href="faixa-melhor-idade.html"><b>Melhor idade</b><small>60 anos ou mais</small></a></li>
+        </ul>
+      </li>
+      <li><a class="nav-link" href="index.html#contribua">Contribua</a></li>
+      <li><a class="nav-link" href="index.html#contato">Contato</a></li>
+      </ul>
+      <a href="erp/index.html" class="btn btn-sm nav-membro">Área do Membro</a>
     </nav>
   </div>
 </header>
@@ -212,8 +254,6 @@
   </div>
 </footer>
 
-<script>
-function toggleMenu(btn){const n=document.getElementById('nav');btn.setAttribute('aria-expanded',n.classList.toggle('aberto'));}
-</script>
+<script src="assets/menu.js"></script>
 </body>
 </html>

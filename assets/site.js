@@ -1,9 +1,4 @@
-function toggleMenu(btn) {
-  const nav = document.getElementById('nav');
-  const aberto = nav.classList.toggle('aberto');
-  btn.setAttribute('aria-expanded', aberto);
-}
-document.querySelectorAll('#nav a').forEach(a => a.addEventListener('click', () => document.getElementById('nav').classList.remove('aberto')));
+/* O menu principal fica em assets/menu.js */
 
 /* Ministérios
    O card mostra "Desejo participar". O clique abre um pop-up com foto, como pensamos,
@@ -433,3 +428,11 @@ if (dlg()) {
 }
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+/* PIX: o botão Copiar aparece quando a chave real for colocada (sem data-confirmar) */
+(function () {
+  const chave = document.querySelector('.pix-chave'), b = document.querySelector('.pix-copiar');
+  if (!chave || !b || chave.hasAttribute('data-confirmar')) return;
+  b.hidden = false;
+  b.addEventListener('click', () => navigator.clipboard.writeText(chave.textContent.trim()).then(() => { b.textContent = 'Copiada ✓'; setTimeout(() => b.textContent = 'Copiar chave', 2000); }));
+})();
