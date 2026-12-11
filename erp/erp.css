@@ -326,3 +326,9 @@ button.ac-falta:hover{border-color:var(--teal);background:#f3fbfa}
 .pg-capa img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;border:3px solid transparent}
 .pg-capa input:checked+img{border-color:var(--teal)}
 .pg-capa input:focus-visible+img{outline:2px solid var(--azul);outline-offset:2px}
+/* Atalhos das redes da congregação (Painel e Página da congregação) */
+.redes-atalhos{display:flex;flex-wrap:wrap;gap:.5rem}
+.rede-at{display:inline-flex;align-items:center;gap:.45rem;padding:.5rem .9rem;border-radius:999px;background:var(--c);color:#fff!important;text-decoration:none;font-weight:600;font-size:.88rem}
+.rede-at:hover{filter:brightness(1.1)}
+.rede-at i{font-style:normal;font-weight:800}
+.rede-at small{background:rgba(255,255,255,.22);border-radius:999px;padding:.05rem .45rem;font-size:.7rem;text-transform:uppercase;letter-spacing:.04em}

@@ -561,9 +561,14 @@ const MODULOS = [
       { k: 'pastorNome', l: 'Pastor responsável' },
       { k: 'whatsapp', l: 'WhatsApp da congregação', t: 'tel' },
       { k: 'email', l: 'E-mail', t: 'email' },
-      { k: 'instagram', l: 'Instagram', ph: '@conectar...' },
-      { k: 'youtube', l: 'Canal do YouTube', t: 'url' },
-      { k: 'facebook', l: 'Página no Facebook', t: 'url' },
+      { k: 'youtube', l: 'Canal do YouTube', t: 'url', ph: 'https://www.youtube.com/@...' },
+      { k: 'facebook', l: 'Página no Facebook', t: 'url', ph: 'https://www.facebook.com/...' },
+      { k: 'instagram', l: 'Instagram', ph: '@conectar... ou o link' },
+      { k: 'tiktok', l: 'TikTok', ph: '@conectar... ou o link' },
+      { k: 'outraRedeNome', l: 'Outra rede (nome)', ph: 'Ex.: Spotify, Kwai, site' },
+      { k: 'outraRede', l: 'Outra rede (link)', t: 'url' },
+      { k: 'transmissao', l: 'Transmissão ao vivo dos cultos', t: 'select', op: ['YouTube', 'Facebook', 'Instagram', 'TikTok', 'Outra rede', 'Não transmite'], padrao: () => 'YouTube' },
+      { k: 'linkLive', l: 'Link fixo da live (opcional)', t: 'url', ph: 'Só se a live não fica no canal acima' },
       { k: 'pix', l: 'Chave PIX para dízimos e ofertas (vai aparecer no site)', largo: 1, ph: 'Só a chave da conta da igreja, conferida com a tesouraria' },
       { k: 'cultos', l: 'Cultos fixos (um por linha: dia, hora e nome)', t: 'textarea', largo: 1, ph: 'Domingo 19:00 Culto Céus e Terra\nQuarta 20:00 Culto Aviva-nos' },
       { k: 'ceia', l: 'Santa Ceia', t: 'select', op: ['1º domingo do mês', 'A definir'], padrao: () => '1º domingo do mês' },
@@ -1011,6 +1016,7 @@ function renderPainel() {
     <div class="paineis">
       ${painelCuidado()}
       ${painelMensagensDia()}
+      ${painelRedes()}
       <div class="painel"><h3>Presença nos cultos</h3>
         ${cultos.some(c => c.adultos || c.criancas) ? `<div class="barras">${cultos.map(c => { const t = (+c.adultos || 0) + (+c.criancas || 0);
           return `<div><em>${t}</em><i style="height:${t / maxC * 100}%"></i>${dataBR(c.data).slice(0, 5)}</div>`; }).join('')}</div>`

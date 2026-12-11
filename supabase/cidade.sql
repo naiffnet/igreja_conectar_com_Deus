@@ -37,7 +37,8 @@ language sql stable security definer set search_path = public as $$
     'filial', (select jsonb_build_object('id', f.id) || jsonb_strip_nulls(jsonb_build_object(
         'nome', d->>'nome', 'cidade', d->>'cidade', 'uf', d->>'uf', 'endereco', d->>'endereco', 'bairro', d->>'bairro',
         'whatsapp', d->>'whatsapp', 'email', d->>'email', 'instagram', d->>'instagram', 'youtube', d->>'youtube',
-        'facebook', d->>'facebook', 'pix', d->>'pix',
+        'facebook', d->>'facebook', 'pix', d->>'pix', 'tiktok', d->>'tiktok', 'outraRede', d->>'outraRede',
+        'outraRedeNome', d->>'outraRedeNome', 'transmissao', d->>'transmissao', 'linkLive', d->>'linkLive',
         'cultos', d->>'cultos', 'ceia', d->>'ceia', 'pastorNome', d->>'pastorNome', 'sede', d->>'sede',
         'boasVindas', d->>'boasVindas', 'sobre', d->>'sobre', 'capa', d->>'capa', 'mostrar', d->'mostrar')) from f),
     'eventos', coalesce((select jsonb_agg(e order by e->>'data') from (

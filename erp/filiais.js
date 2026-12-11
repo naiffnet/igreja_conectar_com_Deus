@@ -338,7 +338,7 @@ function dadosPublicos(fid) {
   const pick = (r, ks) => limpo(Object.fromEntries(ks.map(k => [k, r[k]])));
   const pessoas = de('pessoas'), nome1 = id => { const p = pessoas.find(x => x.id === id); return p ? String(p.nome || '').split(' ')[0] : ''; };
   return {
-    filial: { id: fid, ...pick(f, ['nome', 'cidade', 'uf', 'endereco', 'bairro', 'whatsapp', 'email', 'instagram', 'youtube', 'facebook', 'pix', 'cultos', 'ceia', 'pastorNome', 'sede', 'boasVindas', 'sobre', 'capa', 'mostrar']) },
+    filial: { id: fid, ...pick(f, ['nome', 'cidade', 'uf', 'endereco', 'bairro', 'whatsapp', 'email', 'instagram', 'youtube', 'facebook', 'tiktok', 'outraRede', 'outraRedeNome', 'transmissao', 'linkLive', 'pix', 'cultos', 'ceia', 'pastorNome', 'sede', 'boasVindas', 'sobre', 'capa', 'mostrar']) },
     eventos: de('eventos').filter(e => e.site === 'Sim' && e.status !== 'Cancelado' && (e.data || '9999') >= hoje)
       .sort((a, b) => (a.data || '').localeCompare(b.data || '')).slice(0, 30)
       .map(e => pick(e, ['id', 'titulo', 'data', 'hora', 'local', 'desc', 'valor', 'vagas', 'status'])),
@@ -360,6 +360,36 @@ function previaPagina(fid) {
     if (e.source === w && e.origin === location.origin && e.data?.tipo === 'cidade-pronta')
       w.postMessage({ tipo: 'previa-cidade', dados: dadosPublicos(fid) }, location.origin);
   });
+}
+
+/* Redes sociais e transmissão de uma congregação (as mesmas regras do assets/cidade.js) */
+const REDES = [
+  { k: 'youtube', nome: 'YouTube', ic: '▶', cor: '#e62117' },
+  { k: 'facebook', nome: 'Facebook', ic: 'f', cor: '#1877f2' },
+  { k: 'instagram', nome: 'Instagram', ic: '◎', cor: '#d62976', base: 'https://www.instagram.com/' },
+  { k: 'tiktok', nome: 'TikTok', ic: '♪', cor: '#111', base: 'https://www.tiktok.com/@' },
+  { k: 'outraRede', nome: 'Outra rede', ic: '🔗', cor: '#14857c' }
+];
+function linkRede(r, v) {
+  v = String(v || '').trim(); if (!v) return '';
+  if (/^https?:\/\//i.test(v)) return v;
+  if (r.base) return r.base + v.replace(/^@/, '');
+  return 'https://' + v.replace(/^\/+/, '');
+}
+function redesDe(f) {
+  const live = f.transmissao || (f.youtube ? 'YouTube' : f.facebook ? 'Facebook' : '');
+  return REDES.map(r => ({ ...r, nome: r.k === 'outraRede' ? (f.outraRedeNome || r.nome) : r.nome, url: linkRede(r, f[r.k]),
+    live: live === r.nome || (r.k === 'outraRede' && live === 'Outra rede') })).filter(r => r.url);
+}
+function painelRedes(fid = filialDaPagina()) {
+  const f = fid && filialPorId(fid); if (!f) return '';
+  const rs = redesDe(f), semLive = f.transmissao === 'Não transmite';
+  return `<div class="painel"><h3>📣 Redes da Conectar ${esc(nomeFilial(fid))}</h3>
+    ${rs.length ? `<div class="redes-atalhos">${rs.map(r => `<a class="rede-at" style="--c:${r.cor}" href="${esc(r.url)}" target="_blank" rel="noopener">
+      <i aria-hidden="true">${r.ic}</i>${esc(r.nome)}${r.live && !semLive ? '<small>ao vivo</small>' : ''}</a>`).join('')}
+      ${f.linkLive && !semLive ? `<a class="rede-at" style="--c:#c62828" href="${esc(f.linkLive)}" target="_blank" rel="noopener"><i aria-hidden="true">●</i>Link da live</a>` : ''}</div>`
+      : '<p class="desc-mod">Nenhuma rede cadastrada ainda.</p>'}
+    <p class="desc-mod" style="margin:.6rem 0 0">Aparecem na página do site, em "Assista aos cultos" e no Contato.${pode('filiais') ? ' Para mudar, edite a congregação em <a href="#filiais">Congregações</a>.' : ''}</p></div>`;
 }
 
 const filialDaPagina = () => visaoDe || (variasFiliais() ? '' : sedeId());   // com uma congregação só, vai direto nela
@@ -384,6 +414,7 @@ function renderPaginaFilial() {
     !f.endereco && 'Endereço do templo (para o "Como chegar")',
     !f.whatsapp && 'WhatsApp da congregação (sem ele, os botões vão para o WhatsApp da sede)',
     !nCultos && 'Cultos fixos (dia, hora e nome)',
+    !redesDe(f).length && 'Redes sociais e canal da transmissão ao vivo',
     !f.boasVindas && 'Texto de boas-vindas (sem ele, entra um texto padrão)'
   ].filter(Boolean);
   const linha = (ic, txt, n, link, secao) => `<li><span>${ic} ${txt}${secao && !mostrar.includes(secao) ? ' <small style="color:var(--muted)">(escondido)</small>' : ''}</span>
@@ -409,6 +440,7 @@ function renderPaginaFilial() {
         ${linha('▶', 'Mensagens com vídeo (as 6 últimas)', D.mensagens.length, 'cultos', 'Mensagens')}
         ${linha('📢', 'Avisos marcados para o site (últimos 60 dias)', D.avisos.length, 'avisos', 'Avisos')}
       </ul></div>
+      ${painelRedes(fid)}
       ${faltas.length ? `<div class="painel atencao"><h3>Falta preencher</h3><ul class="lista-p">${faltas.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ul>
         <p class="desc-mod" style="margin:.6rem 0 0">Endereço, contatos e cultos ficam em <a href="#filiais">Congregações</a>.</p></div>` : ''}
     </div>

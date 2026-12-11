@@ -31,6 +31,30 @@
   const slug = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
   const idYoutube = url => { const s = String(url || ''); const m = s.match(/(?:v=|youtu\.be\/|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/) || s.match(/^([\w-]{11})$/); return m ? m[1] : ''; };
 
+  /* Redes de cada congregação (as mesmas regras do ERP, erp/filiais.js → REDES) */
+  const SVG = {
+    youtube: 'M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3-5.8 3z',
+    facebook: 'M24 12a12 12 0 1 0-13.9 11.9v-8.4h-3V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z',
+    instagram: 'M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 4.9a4.9 4.9 0 1 0 0 9.8 4.9 4.9 0 0 0 0-9.8zm0 8.1a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zm5.1-9.4a1.1 1.1 0 1 0 0 2.3 1.1 1.1 0 0 0 0-2.3z',
+    tiktok: 'M16.6 2h-3.4v13.4a3 3 0 1 1-2.6-3V9a6.4 6.4 0 1 0 6 6.4V8.6a7.7 7.7 0 0 0 4.5 1.4V6.6A4.5 4.5 0 0 1 16.6 2z',
+    outraRede: 'M10.6 13.4a1 1 0 0 1 0-1.4l3.4-3.4a1 1 0 1 1 1.4 1.4L12 13.4a1 1 0 0 1-1.4 0zM8.5 19.6a4.5 4.5 0 0 1-3.2-7.7l2.1-2.1a1 1 0 0 1 1.4 1.4l-2.1 2.1a2.5 2.5 0 0 0 3.5 3.5l2.1-2.1a1 1 0 0 1 1.4 1.4l-2.1 2.1a4.5 4.5 0 0 1-3.1 1.4zm7.4-5.2a1 1 0 0 1-.7-1.7l2.1-2.1a2.5 2.5 0 0 0-3.5-3.5l-2.1 2.1a1 1 0 1 1-1.4-1.4l2.1-2.1a4.5 4.5 0 0 1 6.4 6.4l-2.1 2.1a1 1 0 0 1-.8.2z'
+  };
+  const REDES = [
+    { k: 'youtube', nome: 'YouTube', cls: 'rede-yt' }, { k: 'facebook', nome: 'Facebook', cls: 'rede-fb' },
+    { k: 'instagram', nome: 'Instagram', cls: 'rede-ig', base: 'https://www.instagram.com/' },
+    { k: 'tiktok', nome: 'TikTok', cls: 'rede-tt', base: 'https://www.tiktok.com/@' }, { k: 'outraRede', nome: 'Outra rede', cls: 'rede-outra' }
+  ];
+  const linkRede = (r, v) => { v = String(v || '').trim(); if (!v) return ''; if (/^https?:\/\//i.test(v)) return v;
+    return r.base ? r.base + v.replace(/^@/, '') : 'https://' + v.replace(/^\/+/, ''); };
+  function redesDe(f) {
+    const live = f.transmissao || (f.youtube ? 'YouTube' : f.facebook ? 'Facebook' : '');
+    return REDES.map(r => ({ ...r, nome: r.k === 'outraRede' ? (f.outraRedeNome || r.nome) : r.nome, url: linkRede(r, f[r.k]),
+      live: live === r.nome || (r.k === 'outraRede' && live === 'Outra rede') })).filter(r => r.url);
+  }
+  const botaoRede = r => `<a class="rede ${r.cls}" href="${esc(r.url)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SVG[r.k]}"/></svg>${esc(r.nome)}</a>`;
+  // link da live: o fixo, se houver; no YouTube, a página /live do canal (cai na transmissão quando está no ar)
+  const urlLive = (f, r) => f.linkLive || (r && r.k === 'youtube' && !/watch\?v=|youtu\.be\//.test(r.url) ? r.url.replace(/\/+$/, '') + '/live' : r ? r.url : '');
+
   function slugDaPagina() {
     if (q.get('c')) return slug(q.get('c'));
     const partes = location.pathname.split('/').filter(Boolean);
@@ -123,17 +147,41 @@
         </article>`).join('')}</div>
       </div></section>` : '';
 
-    const vids = ver('Mensagens') ? (D.mensagens || []).map(m => ({ ...m, yt: idYoutube(m.video) })).filter(m => m.yt) : [];
-    const secVid = vids.length || f.youtube || f.facebook ? `
+    const redes = redesDe(f), semLive = f.transmissao === 'Não transmite';
+    const rLive = semLive ? null : redes.find(r => r.live) || null, live = semLive ? '' : urlLive(f, rLive);
+    const vids = ver('Mensagens') ? (D.mensagens || []).map(m => ({ ...m, yt: idYoutube(m.video) })).filter(m => m.yt).slice(0, 4) : [];
+    const yt = redes.find(r => r.k === 'youtube');
+    const lista = n => n.length === 1 ? n[0] : n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1];
+    const outras = redes.filter(r => r !== rLive).map(r => r.nome);
+    const subAssista = 'Onde você estiver, você faz parte.' + (live ? ` Os cultos são transmitidos ao vivo ${rLive ? 'no ' + rLive.nome : 'pela internet'}.` : '')
+      + (outras.length ? ` Siga a Conectar ${f.cidade} também no ${lista(outras)}.` : '');
+    const infoV = v => [v.data ? dataLonga(v.data) : '', v.pregador].filter(Boolean).map(esc).join(' · ');
+    const [vDest, ...vOutros] = vids;
+    const secVid = vids.length || redes.length ? `
       <section class="sec sec-dark" id="assista"><div class="wrap">
-        <p class="kicker">Mensagens · ao vivo</p><h2>Assista aos cultos</h2>
-        <p class="sub">Onde você estiver, você faz parte.${f.youtube || f.facebook ? ' Os cultos são transmitidos ao vivo' + (f.youtube && f.facebook ? ' no YouTube e no Facebook.' : f.youtube ? ' no YouTube.' : ' no Facebook.') : ''}</p>
-        ${vids.length ? `<div class="cid-videos">${vids.map(v => `<a class="cid-video" href="https://www.youtube.com/watch?v=${v.yt}" target="_blank" rel="noopener">
-          <span class="mini" style="background-image:url(https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg)"><i aria-hidden="true">▶</i></span>
-          <b>${esc(v.tema || v.tipo || 'Culto')}</b><small>${[v.data ? dataLonga(v.data) : '', v.pregador].filter(Boolean).map(esc).join(' · ')}</small></a>`).join('')}</div>` : ''}
-        <p class="cid-redes">${f.youtube ? `<a class="btn btn-ghost" href="${esc(f.youtube)}" target="_blank" rel="noopener">▶ Canal no YouTube</a>` : ''}
-          ${f.facebook ? `<a class="btn btn-ghost" href="${esc(f.facebook)}" target="_blank" rel="noopener">Facebook</a>` : ''}
-          <a class="btn btn-ghost" href="${aqui('#conecte')}">📱 Estou online, quero me conectar</a></p>
+        <div class="assista-topo">
+          <div><p class="kicker">Mensagens · ao vivo</p><h2>Assista aos cultos</h2><p class="sub">${esc(subAssista)}</p></div>
+          ${redes.length ? `<div class="assista-redes">${redes.map(botaoRede).join('')}</div>` : ''}
+        </div>
+        ${live && cultos.length ? '<div class="ao-vivo" id="ao-vivo" aria-live="polite"></div>' : ''}
+        ${vids.length ? `<div class="videos${vids.length === 1 ? ' so-um' : ''}" id="videos">
+          <article class="video-dest" data-id="${vDest.yt}">
+            <button class="capa" style="background-image:url(https://i.ytimg.com/vi/${vDest.yt}/hqdefault.jpg)" aria-label="Assistir ${esc(vDest.tema || 'mensagem')}"><i aria-hidden="true">▶</i></button>
+            <div class="video-txt"><span class="selo">Mensagem mais recente</span><h3>${esc(vDest.tema || vDest.tipo || 'Culto')}</h3><p>${infoV(vDest)}</p></div>
+          </article>
+          ${vOutros.length ? `<div class="video-lista"><h3>Mensagens anteriores</h3>${vOutros.map((v, i) => `
+            <button class="video-item" data-i="${i + 1}">
+              <span class="mini" style="background-image:url(https://i.ytimg.com/vi/${v.yt}/mqdefault.jpg)"><i aria-hidden="true">▶</i></span>
+              <span><b>${esc(v.tema || v.tipo || 'Culto')}</b><small>${infoV(v)}</small></span></button>`).join('')}
+            ${yt ? `<a class="video-mais" href="${esc(yt.url.replace(/\/+$/, ''))}/videos" target="_blank" rel="noopener">Ver todas no YouTube →</a>` : ''}</div>` : ''}
+        </div>` : ''}
+        <div class="online-cta">
+          <p><b>📱 Está assistindo de casa?</b> Você também faz parte. Conte de onde está participando e como podemos orar por você.</p>
+          <div class="online-acoes">
+            <a class="btn" href="${aqui('#conecte-online')}">Estou online, quero me conectar</a>
+            <a class="btn btn-ghost" href="${aqui('#pedir-oracao-online')}">🙏 Pedir oração</a>
+          </div>
+        </div>
       </div></section>` : '';
 
     const secDoar = `
@@ -159,7 +207,6 @@
     const rota = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(enderCompleto);
     const fone = zapNum.replace(/^55(?=\d{10,11}$)/, '');
     const foneBR = fone.length === 11 ? `(${fone.slice(0, 2)}) ${fone.slice(2, 7)}-${fone.slice(7)}` : fone.length === 10 ? `(${fone.slice(0, 2)}) ${fone.slice(2, 6)}-${fone.slice(6)}` : 'Fale com a gente';
-    const insta = f.instagram ? 'https://instagram.com/' + String(f.instagram).replace(/^@|https?:\/\/(www\.)?instagram\.com\//g, '').replace(/\/$/, '') : '';
     el.innerHTML = `
       <section class="hero hero-foto" style="--foto:url(fotos/${esc(f.capa || 'hero.jpg')})">
         <div class="wrap hero-in">
@@ -206,11 +253,7 @@
               <div><b>E-mail</b><p><a href="mailto:${esc(f.email)}">${esc(f.email)}</a></p></div></li>` : ''}
             ${f.pastorNome ? `<li><span class="contato-ic" aria-hidden="true">🙏</span>
               <div><b>Pastor responsável</b><p>${esc(f.pastorNome)}</p></div></li>` : ''}
-            ${f.youtube || f.facebook || insta ? `<li class="contato-redes">
-              ${f.youtube ? `<a class="rede rede-yt" href="${esc(f.youtube)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3-5.8 3z"/></svg>YouTube</a>` : ''}
-              ${f.facebook ? `<a class="rede rede-fb" href="${esc(f.facebook)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4h-3V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>Facebook</a>` : ''}
-              ${insta ? `<a class="rede rede-ig" href="${esc(insta)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 4.9a4.9 4.9 0 1 0 0 9.8 4.9 4.9 0 0 0 0-9.8zm0 8.1a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zm5.1-9.4a1.1 1.1 0 1 0 0 2.3 1.1 1.1 0 0 0 0-2.3z"/></svg>Instagram</a>` : ''}
-            </li>` : ''}
+            ${redes.length ? `<li class="contato-redes">${redes.map(botaoRede).join('')}</li>` : ''}
           </ul>
           ${enderCompleto ? `<div class="contato-mapa">
             <iframe class="mapa" title="Mapa da Conectar ${esc(f.cidade)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
@@ -220,6 +263,7 @@
       </div></section>`;
     $rodape(local);
     montarConecte(f, zap);
+    montarAssista(cultos, live, rLive, vids);
     const pix = el.querySelector('[data-pix]');
     if (pix) pix.onclick = () => navigator.clipboard.writeText(pix.dataset.pix).then(() => { pix.textContent = 'Copiada ✓'; setTimeout(() => pix.textContent = 'Copiar chave', 2000); });
     // Área do Membro: abre o ERP desta congregação
@@ -268,6 +312,54 @@
      que só cria; não lê nada). Sem conexão, abre o WhatsApp da congregação com a mensagem pronta.
      Nada fica guardado no navegador. */
   const MOMENTOS = ['É a minha primeira vez', 'Entreguei minha vida a Jesus', 'Estou voltando para Deus', 'Já venho há algum tempo', 'Sou de outra igreja, estou visitando'];
+  function montarAssista(cultos, live, rLive, vids) {
+    const av = document.getElementById('ao-vivo');
+    if (av) {
+      const nomeLive = rLive ? rLive.nome : 'transmissão';
+      const status = (agora = new Date()) => {
+        const em = (c, n) => { const [h, m] = c.hora.split(':').map(Number), d = new Date(agora); d.setDate(d.getDate() + n); d.setHours(h, m, 0, 0); return d; };
+        for (const c of cultos) if (c.dia === agora.getDay()) {
+          const ini = em(c, 0), fim = new Date(ini.getTime() + 120 * 60000);
+          if (agora >= new Date(ini.getTime() - 10 * 60000) && agora < fim) return { agora: true, c, comecou: agora >= ini };
+        }
+        for (let i = 0; i < 8; i++) { const c = cultos.find(x => x.dia === (agora.getDay() + i) % 7 && (i > 0 || em(x, 0) > agora)); if (c) return { c, n: i }; }
+        return null;
+      };
+      const pintar = () => {
+        const s = status(); if (!s) { av.hidden = true; return; }
+        const canal = rLive ? rLive.url : live;
+        if (s.agora) {
+          av.className = 'ao-vivo agora';
+          av.innerHTML = `<span class="pulso" aria-hidden="true"></span>
+            <div><b>${s.comecou ? 'Ao vivo agora' : 'Começa em instantes'}</b><span>${esc(s.c.nome)}: entre e assista com a gente.</span></div>
+            <div class="ao-vivo-acoes"><a class="btn" href="${esc(live)}" target="_blank" rel="noopener">▶ Assistir ${rLive ? 'no ' + esc(nomeLive) : 'ao vivo'}</a></div>`;
+          return;
+        }
+        const rel = s.n === 0 ? 'hoje' : s.n === 1 ? 'amanhã' : DIAS[s.c.dia].toLowerCase();
+        av.className = 'ao-vivo';
+        av.innerHTML = `<span class="relogio" aria-hidden="true">📡</span>
+          <div><b>Próxima transmissão: ${rel} às ${hora(s.c.hora)}</b><span>${esc(s.c.nome)}${rLive ? ` · no ${esc(nomeLive)}: siga o canal para ser avisado.` : ''}</span></div>
+          <div class="ao-vivo-acoes"><a class="btn" href="${esc(canal)}" target="_blank" rel="noopener">🔔 Ir para o canal</a></div>`;
+      };
+      pintar(); setInterval(pintar, 60000);
+    }
+    const box = document.getElementById('videos'); if (!box) return;
+    // o player só carrega no clique (página mais leve); um item da lista passa a ser o destaque
+    const tocar = v => {
+      const d = box.querySelector('.video-dest');
+      d.querySelector('.capa, iframe').outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=1" title="${esc(v.tema || 'Mensagem')}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+      d.querySelector('h3').textContent = v.tema || v.tipo || 'Culto';
+      d.querySelector('.video-txt p').textContent = [v.data ? dataLonga(v.data) : '', v.pregador].filter(Boolean).join(' · ');
+    };
+    box.querySelector('.capa').onclick = () => tocar(vids[0]);
+    box.querySelectorAll('.video-item').forEach(b => b.onclick = () => {
+      box.querySelectorAll('.video-item').forEach(x => x.classList.toggle('atual', x === b));
+      box.querySelector('.selo').textContent = 'Assistindo agora';
+      tocar(vids[+b.dataset.i]);
+      if (matchMedia('(max-width:900px)').matches) box.querySelector('.video-dest').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+
   function montarConecte(f, zap) {
     const caixa = document.getElementById('cid-form'); if (!caixa) return;
     // assunto: o que a pessoa escolheu antes (servir num ministério, um GC, um evento...); online: veio da live
