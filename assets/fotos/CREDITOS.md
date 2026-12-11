@@ -28,7 +28,7 @@ salve em `assets/fotos/` (ex.: `ministerio-missoes.jpg`) e troque o nome no camp
 | Ministério | Foto usada agora | Foto original (Unsplash) |
 |---|---|---|
 | Apostólico | assembleia.jpg | (ver tabela acima) |
-| Profético | ministerio-profetico.jpg | photo-1687563100680-6b763a90da45 |
+| Profético | ministerio-profetico.jpg | foto real (live) |
 | Evangelismo | ministerio-evangelismo.jpg | photo-1763328744724-8140be40802c |
 | Ensino | discipulado.jpg | (ver tabela acima) |
 | Pastoral | abraco.jpg | (ver tabela acima) |
