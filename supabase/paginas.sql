@@ -63,6 +63,8 @@ begin
     raise exception 'As inscrições para este evento estão encerradas.';
   end if;
   if length(nome) < 2 or length(dig) < 10 then raise exception 'Nome e WhatsApp são obrigatórios.'; end if;
+  -- LGPD: só grava com a autorização marcada
+  if coalesce(p->>'lgpd', '') <> 'true' then raise exception 'Marque a autorização para guardarmos os seus dados.'; end if;
 
   select count(*) into n from public.erp_registros
    where tabela = 'inscricoes' and atualizado_por is null and dados->>'origem' = 'Site'
@@ -87,7 +89,8 @@ begin
   insert into public.erp_registros (tabela, id, dados) values ('inscricoes', novo, jsonb_strip_nulls(jsonb_build_object(
     'id', novo, 'evento', ev.id, 'nome', nome, 'telefone', fone, 'data', hoje,
     'pago', case when pago then 'Pendente' else 'Isento' end, 'presente', '—',
-    'obs', nullif(resp, ''), 'origem', 'Site', 'filial', nullif(ev.d->>'filial', ''))));
+    'obs', nullif(resp, ''), 'origem', 'Site', 'filial', nullif(ev.d->>'filial', ''),
+    'consentimento', 'Site, ' || to_char(now() at time zone 'America/Sao_Paulo', 'DD/MM/YYYY HH24:MI'))));
   return jsonb_build_object('ok', true);
 end $$;
 

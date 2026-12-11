@@ -52,3 +52,12 @@
   // voltar para tela grande com o menu aberto
   matchMedia('(min-width: 1021px)').addEventListener('change', e => { if (e.matches) abrirMenu(false); });
 })();
+
+// Mapa do Google só carrega quando a pessoa clica (LGPD: nada de terceiros sem a pessoa pedir)
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-mapa]'); if (!b) return;
+  const f = document.createElement('iframe');
+  f.className = 'mapa'; f.title = b.title || 'Mapa'; f.src = b.dataset.mapa;
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  b.replaceWith(f);
+});

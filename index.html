@@ -3,12 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com https://*.supabase.co; font-src 'self'; connect-src 'self' https://*.supabase.co; frame-src https://www.youtube-nocookie.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Igreja Conectar com Deus</title>
 <meta name="description" content="Igreja Conectar com Deus, com sede em Eldorado do Sul - RS. Encontre uma congregação perto de você, conheça os ministérios, os Grupos de Conexão e a Escola Fundamentados no Propósito.">
 <link rel="icon" href="assets/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=202612111938">
+<link rel="stylesheet" href="assets/fontes/fontes.css?v=202612111952">
+<link rel="stylesheet" href="assets/site.css?v=202612111952">
 </head>
 <body>
 
@@ -429,8 +430,9 @@
         </li>
       </ul>
       <div class="contato-mapa">
-        <iframe class="mapa" title="Mapa da Igreja Conectar com Deus" loading="lazy"
-          src="https://www.google.com/maps?q=Av.+Alv%C3%ADcio+Heller,+265+-+Ita%C3%AD,+Eldorado+do+Sul+-+RS&output=embed"></iframe>
+        <button type="button" class="mapa mapa-capa" title="Mapa da Igreja Conectar com Deus"
+          data-mapa="https://www.google.com/maps?q=Av.+Alv%C3%ADcio+Heller,+265+-+Ita%C3%AD,+Eldorado+do+Sul+-+RS&amp;output=embed">
+          <b>📍 Ver no mapa</b><small>O mapa é do Google e só carrega quando você clicar.</small></button>
       </div>
     </div>
   </div>
@@ -440,7 +442,7 @@
   <div class="wrap">
     <p class="lema-rodape">Tudo vem d’Ele, por Ele e para Ele · Rm 11.36</p>
     <p><b>Igreja Conectar com Deus</b> · Rio Grande do Sul</p>
-    <p class="muted">Todos os direitos reservados à Igreja Conectar com Deus.</p>
+    <p class="muted">Todos os direitos reservados à Igreja Conectar com Deus. · <a href="privacidade.html">Privacidade e LGPD</a></p>
   </div>
 </footer>
 
@@ -448,10 +450,10 @@
 <!-- Pop-up de cada ministério (o "Quero participar" pergunta a cidade: assets/escolha.js) -->
 <dialog id="min-dlg" class="min-dlg" aria-labelledby="min-dlg-titulo"><button type="button" class="cx-x" data-fechar-min aria-label="Fechar">✕</button><div class="min-dlg-corpo"></div></dialog>
 
-<script src="erp/config.js?v=202612111938"></script>
-<script src="assets/dados.js?v=202612111938"></script>
-<script src="assets/site.js?v=202612111938"></script>
-<script src="assets/escolha.js?v=202612111938"></script>
-<script src="assets/menu.js?v=202612111938"></script>
+<script src="erp/config.js?v=202612111952"></script>
+<script src="assets/dados.js?v=202612111952"></script>
+<script src="assets/site.js?v=202612111952"></script>
+<script src="assets/escolha.js?v=202612111952"></script>
+<script src="assets/menu.js?v=202612111952"></script>
 </body>
 </html>

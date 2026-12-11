@@ -358,3 +358,9 @@ button.ac-falta:hover{border-color:var(--teal);background:#f3fbfa}
 .painel a,.painel b,.painel small,.lista-p span{overflow-wrap:anywhere}
 .pg-url{margin:.4rem 0}
 .pg-url a{font-weight:600;color:var(--teal-d,#0f7f78)}
+
+/* LGPD: pedidos do titular */
+.lgpd-busca{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem}
+.lgpd-busca input{flex:1;min-width:220px}
+.lgpd-acoes{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.lgpd-regras span{white-space:normal}

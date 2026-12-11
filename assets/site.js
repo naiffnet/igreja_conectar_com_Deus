@@ -146,8 +146,8 @@ const dataLonga = iso => { const [a, m, d] = iso.split('-').map(Number); return 
 
 (function () {
   const box = document.getElementById('videos'); if (!box) return;
-  const doErp = (dbLer().cultos || []).filter(c => idYoutube(c.video))
-    .map(c => ({ id: idYoutube(c.video), titulo: c.tema || c.tipo || 'Culto', data: c.data || '', pregador: c.pregador || '' }));
+  // o site público não lê nada guardado no aparelho do visitante (LGPD); os vídeos do ERP vêm pela página da congregação
+  const doErp = [];
   const padrao = [...box.querySelectorAll('.video')].map(v => ({ id: v.dataset.id, titulo: v.dataset.titulo, data: v.dataset.data || '', pregador: '' }));
   // os do ERP primeiro; se forem menos de 3, completa com os padrão (sem repetir vídeo)
   const lista = [...doErp, ...padrao].filter((v, i, a) => a.findIndex(x => x.id === v.id) === i)

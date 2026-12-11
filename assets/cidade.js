@@ -332,8 +332,9 @@
             ${redes.length ? `<li class="contato-redes">${redes.map(botaoRede).join('')}</li>` : ''}
           </ul>
           ${enderCompleto ? `<div class="contato-mapa">
-            <iframe class="mapa" title="Mapa da Conectar ${esc(f.cidade)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-              src="https://www.google.com/maps?q=${encodeURIComponent(enderCompleto)}&amp;output=embed"></iframe></div>` : ''}
+            <button type="button" class="mapa mapa-capa" title="Mapa da Conectar ${esc(f.cidade)}"
+              data-mapa="https://www.google.com/maps?q=${encodeURIComponent(enderCompleto)}&amp;output=embed">
+              <b>📍 Ver no mapa</b><small>O mapa é do Google e só carrega quando você clicar.</small></button></div>` : ''}
         </div>
         <p class="cid-rede-nota">A Conectar em ${esc(f.cidade)} faz parte da Igreja Conectar com Deus. <a href="index.html">Conheça a igreja →</a></p>
       </div></section>`;
@@ -396,7 +397,7 @@
         ${perg.map((p, i) => campo(p.rot, p.ops.length
           ? `<select name="p${i}" ${p.obrig ? 'required' : ''}><option value="">Escolha</option>${p.ops.map(o => `<option>${esc(o)}</option>`).join('')}</select>`
           : `<input name="p${i}" maxlength="120" ${p.obrig ? 'required' : ''}>`, p.obrig)).join('')}
-        <label class="cx-check"><input type="checkbox" name="lgpd" required> Autorizo a Igreja Conectar a guardar estes dados para a inscrição e falar comigo sobre o evento (LGPD).</label>
+        <label class="cx-check"><input type="checkbox" name="lgpd" required> Autorizo a Igreja Conectar a guardar estes dados para a inscrição e falar comigo sobre o evento. <a href="privacidade.html" target="_blank">Como cuidamos dos dados (LGPD)</a></label>
         <p class="cx-erro" role="alert" hidden></p>
         <div class="min-dlg-acoes"><button class="btn" type="submit">Confirmar inscrição</button>
           <button type="button" class="btn btn-volta ev-voltar">Voltar</button></div>
@@ -414,7 +415,7 @@
         const btn = form.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Enviando…';
         let r;
         try {
-          r = previa ? { ok: true, previa: true } : await rpc('site_inscrever', { p: { evento: e.id, nome: form.nome.value.trim(), telefone: form.telefone.value.trim(), respostas } });
+          r = previa ? { ok: true, previa: true } : await rpc('site_inscrever', { p: { evento: e.id, nome: form.nome.value.trim(), telefone: form.telefone.value.trim(), respostas, lgpd: true } });
         } catch (x) {
           btn.disabled = false; btn.textContent = 'Confirmar inscrição';
           erro.textContent = /Failed to fetch|NetworkError|HTTP 5/.test(x.message) ? 'Sem conexão agora. Tente de novo em instantes.' : x.message;
@@ -545,11 +546,12 @@
           ${campo('Pedido de oração <small>(opcional)</small>', '<textarea name="pedido" rows="3" maxlength="800" placeholder="Escreva com liberdade..."></textarea>')}
           ${sig}
           ${campo('Melhor horário para falarmos com você', `<select name="horario">${['Qualquer horário', 'Manhã', 'Tarde', 'Noite'].map(x => `<option>${x}</option>`).join('')}</select>`)}
-          <label class="cx-check"><input type="checkbox" name="lgpd"> Autorizo a Igreja Conectar a guardar estes dados e falar comigo. Posso pedir para apagá-los quando quiser (LGPD).</label>`
+          <label class="cx-check"><input type="checkbox" name="lgpd"> Autorizo a Igreja Conectar a guardar estes dados e falar comigo. Posso pedir para apagá-los quando quiser. <a href="privacidade.html" target="_blank">Como cuidamos dos dados (LGPD)</a></label>`
         : `<p class="cx-sentido">Ninguém precisa carregar o peso sozinho. O pedido fica guardado no sistema da igreja e só a equipe de intercessão vê (o sigiloso, só o pastor).</p>
           ${campo('Seu pedido', '<textarea name="pedido" rows="4" maxlength="800" placeholder="Escreva com liberdade..." required></textarea>')}
           ${campo('Seu nome <small>(opcional)</small>', '<input name="nome" maxlength="60" autocomplete="given-name">')}
-          ${sig}`}
+          ${sig}
+          <label class="cx-check"><input type="checkbox" name="lgpd"> Autorizo a Igreja Conectar a guardar este pedido para orar por mim. Posso pedir para apagá-lo quando quiser. <a href="privacidade.html" target="_blank">Como cuidamos dos dados (LGPD)</a></label>`}
         <p class="cx-erro" role="alert"></p>
         <div class="cx-nav"><button class="btn">${aba === 'conecte' ? 'Enviar' : 'Enviar pedido'}</button></div></form>`;
       caixa.querySelector('form').onsubmit = enviar;
@@ -591,6 +593,8 @@
         if (d.telefone.replace(/\D/g, '').length < 10) { erro.textContent = 'Confira o seu WhatsApp, com DDD.'; return fm.elements.telefone.focus(); }
         if (!fm.elements.lgpd.checked) { erro.textContent = 'Para falarmos com você, marque a autorização.'; return fm.elements.lgpd.focus(); }
       } else if (d.pedido.length < 3) { erro.textContent = 'Escreva o seu pedido. 🙂'; return fm.elements.pedido.focus(); }
+      else if (!fm.elements.lgpd.checked) { erro.textContent = 'Para guardarmos o seu pedido, marque a autorização.'; return fm.elements.lgpd.focus(); }
+      d.lgpd = true;
       const b = fm.querySelector('.cx-nav .btn'); b.disabled = true; b.textContent = 'Enviando…';
       let direto = false;
       try { if (!previa && cfg.url && cfg.chave) { await rpc('site_enviar', { p: d }); direto = true; } } catch { /* cai no WhatsApp */ }

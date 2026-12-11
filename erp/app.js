@@ -615,6 +615,7 @@ const MODULOS = [
     validar: validarSecao,
     acoesExtra: r => `<button class="btn peq sec" onclick="previaPagina('${esc(filialDe(r))}')">👁 Prévia</button>` },
   { id: 'fotosSite', nome: 'Fotos da congregação', icone: '📷', custom: renderFotosSite, so: 'pastor' },
+  { id: 'lgpd', nome: 'Privacidade (LGPD)', icone: '🔒', custom: () => renderLgpd(), so: 'pastor' },
   { id: 'historico', nome: 'Histórico de alterações', icone: '🕘', custom: renderHistorico, so: 'pastor' },
   { id: 'config', nome: 'Usuários e configurações', icone: '⚙️', custom: renderConfig, so: 'pastor' }
 ];
@@ -640,7 +641,7 @@ const MENU = [
     { sub: 'Missões e Ação Social' }, 'missoes'] },
   { secao: 'Escolas', icone: '🎓', itens: ['acervo', 'trilha', { sub: 'Seminário Fundamentados no Propósito' }, 'turmas', 'matriculas'] },
   { secao: 'Financeiro', icone: '💰', itens: ['financeiro', 'pagarReceber', 'contas', 'relatoriosFin'] },
-  { secao: 'ADM', icone: '🏛️', itens: ['filiais', { sub: 'Site da congregação' }, 'paginaFilial', 'secoes', 'fotosSite', { sub: 'Administração' }, 'patrimonio', 'historico', 'config'] }
+  { secao: 'ADM', icone: '🏛️', itens: ['filiais', { sub: 'Site da congregação' }, 'paginaFilial', 'secoes', 'fotosSite', { sub: 'Administração' }, 'patrimonio', 'lgpd', 'historico', 'config'] }
 ];
 
 /* ---------- Áreas relacionadas: atalhos no topo de cada tela ----------

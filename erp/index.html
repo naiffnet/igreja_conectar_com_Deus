@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com https://*.supabase.co; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self' https://www.youtube-nocookie.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Conectar · Sistema de Gestão</title>
 <link rel="icon" href="../assets/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="erp.css?v=202612111938">
+<link rel="stylesheet" href="../assets/fontes/fontes.css?v=202612111952">
+<link rel="stylesheet" href="erp.css?v=202612111952">
 </head>
 <body>
 
@@ -73,15 +74,16 @@
   <div class="dlg-acoes"><button type="button" class="btn sec" onclick="document.getElementById('ficha').close()">Fechar</button></div>
 </dialog>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=202612111938"></script>
-<script src="../assets/dados.js?v=202612111938"></script>
-<script src="nuvem.js?v=202612111938"></script>
-<script src="agenda.js?v=202612111938"></script>
-<script src="filiais.js?v=202612111938"></script>
-<script src="paginas.js?v=202612111938"></script>
-<script src="acervo-base.js?v=202612111938"></script>
-<script src="acervo.js?v=202612111938"></script>
-<script src="app.js?v=202612111938"></script>
+<script src="vendor/supabase-2.49.4.min.js?v=202612111952"></script>
+<script src="config.js?v=202612111952"></script>
+<script src="../assets/dados.js?v=202612111952"></script>
+<script src="nuvem.js?v=202612111952"></script>
+<script src="agenda.js?v=202612111952"></script>
+<script src="filiais.js?v=202612111952"></script>
+<script src="paginas.js?v=202612111952"></script>
+<script src="acervo-base.js?v=202612111952"></script>
+<script src="acervo.js?v=202612111952"></script>
+<script src="app.js?v=202612111952"></script>
+<script src="lgpd.js?v=202612111952"></script>
 </body>
 </html>

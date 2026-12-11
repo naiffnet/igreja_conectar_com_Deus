@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com https://*.supabase.co; font-src 'self'; connect-src 'self' https://*.supabase.co; frame-src https://www.youtube-nocookie.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- Página de cada congregação. cidade.html e 404.html são iguais: no GitHub Pages,
      o endereço .../<cidade> não existe como arquivo e cai na 404.html, que monta a página.
      O <base> faz os links e imagens funcionarem a partir de qualquer endereço. -->
@@ -10,9 +12,8 @@
 <title>Conectar com Deus · Igreja Conectar com Deus</title>
 <meta name="description" content="Cultos, agenda, ministérios e Grupos de Conexão da Igreja Conectar com Deus na sua cidade.">
 <link rel="icon" href="assets/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=202612111938">
+<link rel="stylesheet" href="assets/fontes/fontes.css?v=202612111952">
+<link rel="stylesheet" href="assets/site.css?v=202612111952">
 </head>
 <body>
 <!-- Gerada a partir do cabeçalho comum do site: ao mudar o menu, gere de novo cidade.html e 404.html -->
@@ -86,12 +87,12 @@
   <div class="wrap">
     <p class="lema-rodape">Tudo vem d’Ele, por Ele e para Ele · Rm 11.36</p>
     <p><b>Igreja Conectar com Deus</b> · <span id="rodape-local">Rio Grande do Sul</span></p>
-    <p class="muted">Todos os direitos reservados à Igreja Conectar com Deus.</p>
+    <p class="muted">Todos os direitos reservados à Igreja Conectar com Deus. · <a href="privacidade.html">Privacidade e LGPD</a></p>
   </div>
 </footer>
 
-<script src="erp/config.js?v=202612111938"></script>
-<script src="assets/cidade.js?v=202612111938"></script>
-<script src="assets/menu.js?v=202612111938"></script>
+<script src="erp/config.js?v=202612111952"></script>
+<script src="assets/cidade.js?v=202612111952"></script>
+<script src="assets/menu.js?v=202612111952"></script>
 </body>
 </html>

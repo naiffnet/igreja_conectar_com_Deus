@@ -24,8 +24,12 @@ declare
   txt    text := '';
   n      int;
   novo   text;
+  aceite text;
 begin
   if t not in ('conecte', 'oracao') then raise exception 'Envio inválido.'; end if;
+  -- LGPD: só grava com a autorização marcada; fica registrado quando ela foi dada
+  if coalesce(p->>'lgpd', '') <> 'true' then raise exception 'Marque a autorização para guardarmos os seus dados.'; end if;
+  aceite := 'Site, ' || to_char(now() at time zone 'America/Sao_Paulo', 'DD/MM/YYYY HH24:MI');
 
   select count(*) into n from public.erp_registros
    where atualizado_por is null and dados->>'origem' = 'Site' and atualizado_em > now() - interval '10 minutes';
@@ -51,6 +55,7 @@ begin
       'horario', nullif(left(coalesce(p->>'horario', ''), 30), ''),
       'etapa', 'Novo contato', 'prazo', to_char(hoje + 2, 'YYYY-MM-DD'),
       'obs', nullif(left(coalesce(p->>'obs', ''), 600), ''),
+      'consentimento', aceite,
       'filial', fil)));
     txt := 'cadastro';
   elsif length(pedido) < 3 then
@@ -63,6 +68,7 @@ begin
       'id', novo, 'nome', coalesce(nullif(nome, ''), 'Anônimo'), 'pedido', pedido,
       'data', to_char(hoje, 'YYYY-MM-DD'), 'status', 'Aberto', 'origem', 'Site',
       'sigiloso', case when p->>'sigiloso' = 'true' then 'Sim' else 'Não' end,
+      'consentimento', aceite,
       'filial', fil)));
     txt := trim(txt || ' oracao');
   end if;
