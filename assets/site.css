@@ -752,3 +752,35 @@ table.esp tr:nth-child(even) td{background:#f8fcfb}
   .qs-numeros li:nth-child(n+3){border-top:1px solid rgba(255,255,255,.18)}
   .qs-cards{grid-template-columns:1fr}
 }
+/* =====================================================================
+   Página de cada congregação (cidade.html / 404.html)
+   ===================================================================== */
+.ev-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem;margin-top:1.4rem}
+.ev-card{display:flex;align-items:center;gap:1rem;background:#fff;border-radius:18px;padding:1rem 1.1rem;box-shadow:var(--sombra);text-decoration:none;color:var(--texto);transition:transform .2s,box-shadow .2s}
+.ev-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(15,40,45,.14)}
+.ev-data{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;background:var(--claro);border-radius:12px;min-width:62px;min-height:62px;padding:.4rem}
+.ev-data b{font-size:1.5rem;font-weight:800;color:var(--grafite)}
+.ev-data small{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--teal-d);margin-top:.2rem;text-align:center}
+.ev-txt{flex:1;min-width:0}
+.ev-txt b{display:block;font-size:1.02rem;line-height:1.3}
+.ev-txt small{display:block;color:var(--muted);font-size:.84rem;margin-top:.2rem}
+.ev-mais{font-weight:700;color:var(--teal-d);font-size:1.2rem}
+.cid-min{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin-top:1.4rem}
+.cid-min .card{display:flex;flex-direction:column;gap:.2rem}
+.cid-min h3{margin:0 0 .3rem;font-size:1.15rem}
+.cid-min p{margin:0 0 .6rem}
+.cid-min .btn{margin-top:auto;align-self:flex-start}
+.cid-videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem;margin:1.4rem 0}
+.cid-video{display:flex;flex-direction:column;gap:.25rem;color:#fff;text-decoration:none}
+.cid-video .mini{aspect-ratio:16/9;border-radius:12px;background-size:cover;background-position:center;display:grid;place-items:center;margin-bottom:.4rem;transition:transform .2s}
+.cid-video:hover .mini{transform:scale(1.02)}
+.cid-video .mini i{font-style:normal;width:52px;height:52px;border-radius:50%;background:rgba(24,163,155,.94);display:grid;place-items:center}
+.cid-video small{color:#9fb2b5;font-size:.82rem}
+.cid-avisos{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-top:1.4rem}
+.cid-avisos h3{margin:.3rem 0 .5rem}
+.cid-avisos p{margin:0 0 .5rem}
+.cid-sobre{max-width:820px}
+.cid-sobre p{line-height:1.75}
+.cid-contato{max-width:760px;margin-top:1.2rem}
+.cid-contato p{margin:.3rem 0 .7rem;line-height:1.7}
+.previa-faixa{background:#fff3d4;color:#6b4c00;text-align:center;font-weight:600;padding:.55rem 1rem;font-size:.9rem;box-shadow:0 2px 8px rgba(0,0,0,.08)}

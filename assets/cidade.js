@@ -1,0 +1,244 @@
+/* =====================================================================
+   Página de uma congregação (cidade.html e 404.html usam este arquivo)
+   - O endereço diz a congregação: .../guaiba ou cidade.html?c=guaiba
+   - Os dados vêm do ERP pelo Supabase (função site_filial), só o que o
+     pastor marcou como público e só com a página "Publicada".
+   - ?previa=1: aberta pelo ERP, mostra o rascunho que o ERP envia (nada
+     é gravado no navegador).
+   ===================================================================== */
+(function () {
+  const cfg = window.CONECTAR_NUVEM || {};
+  const q = new URLSearchParams(location.search);
+  const previa = q.has('previa');
+  const el = document.getElementById('cidade');
+  const ZAP_IGREJA = '51986110176';
+  const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  const FOTOS_CULTO = ['louvor.jpg', 'oracao.jpg', 'culto-2020-11-22.jpg', 'boas-vindas.jpg'];
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const par = t => String(t || '').split(/\n{2,}|\r\n\r\n/).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
+  const hora = h => h ? h.replace(/^(\d{1,2}):(\d{2}).*/, (_, H, M) => +H + 'h' + (M !== '00' ? M : '')) : '';
+  const dataLonga = iso => { const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }); };
+  const dia = iso => { const [a, m, d] = iso.split('-').map(Number); const x = new Date(a, m - 1, d); return { d: String(d).padStart(2, '0'), m: x.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '') }; };
+  const aqui = h => location.pathname + location.search + h;   // links internos (a 404.html usa <base>)
+  const slug = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const idYoutube = url => { const s = String(url || ''); const m = s.match(/(?:v=|youtu\.be\/|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/) || s.match(/^([\w-]{11})$/); return m ? m[1] : ''; };
+
+  function slugDaPagina() {
+    if (q.get('c')) return slug(q.get('c'));
+    const partes = location.pathname.split('/').filter(Boolean);
+    return slug(decodeURIComponent(partes.pop() || '').replace(/\.html?$/, ''));
+  }
+  async function rpc(nome, corpo) {
+    const r = await fetch(cfg.url + '/rest/v1/rpc/' + nome, { method: 'POST',
+      headers: { apikey: cfg.chave, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo || {}) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }
+
+  /* "Domingo 19:00 Culto Céus e Terra" → { dia, hora, nome } (mesmo formato do ERP) */
+  function lerCultos(txt) {
+    const rx = /^\s*(domingo|segunda|ter[cç]a|quarta|quinta|sexta|s[aá]bado)(?:-feira)?\s*[,·-]?\s*(\d{1,2})\s*[:h]\s*(\d{2})?\s*[-–·,]?\s*(.*)$/i;
+    const idx = { domingo: 0, segunda: 1, terca: 2, 'terça': 2, quarta: 3, quinta: 4, sexta: 5, sabado: 6, 'sábado': 6 };
+    return String(txt || '').split('\n').map(l => l.match(rx)).filter(Boolean)
+      .map(m => ({ dia: idx[m[1].toLowerCase()], hora: `${m[2].padStart(2, '0')}:${m[3] || '00'}`, nome: m[4].trim() || 'Culto' }));
+  }
+
+  function desenhar(D) {
+    const f = D.filial, mostrar = Array.isArray(f.mostrar) && f.mostrar.length ? f.mostrar : ['Agenda', 'Ministérios', 'GCs', 'Mensagens', 'Avisos'];
+    const ver = s => mostrar.includes(s);
+    const local = [f.cidade, f.uf].filter(Boolean).join(' – ');
+    const zapNum = String(f.whatsapp || ZAP_IGREJA).replace(/\D/g, '');
+    const zap = msg => `https://wa.me/55${zapNum.replace(/^55(?=\d{10,11}$)/, '')}?text=${encodeURIComponent(msg)}`;
+    const ender = [f.endereco, f.bairro].filter(Boolean).join(' – ');
+    const mapa = f.endereco ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([f.endereco, f.bairro, f.cidade, f.uf].filter(Boolean).join(', ')) : '';
+    const cultos = lerCultos(f.cultos).sort((a, b) => a.dia - b.dia || a.hora.localeCompare(b.hora));
+    const domingo = cultos.find(c => c.dia === 0);
+    document.title = `Conectar com Deus em ${f.cidade || f.nome} · Igreja Conectar com Deus`;
+
+    const secCultos = cultos.length ? `
+      <section class="sec" id="cultos"><div class="wrap">
+        <p class="kicker">Nossos encontros</p><h2>Cultos em ${esc(f.cidade)}</h2>
+        <p class="sub">Todos são bem-vindos: venha como está, e traga a família.</p>
+        <div class="cultos">
+          ${cultos.map((c, i) => `<article class="culto">
+            <div class="culto-foto"><img src="assets/fotos/${FOTOS_CULTO[i % FOTOS_CULTO.length]}" alt="" loading="lazy" width="1000" height="625">
+              <time class="culto-quando"><small>${DIAS[c.dia]}</small><b>${hora(c.hora)}</b></time></div>
+            <div class="culto-corpo"><p class="culto-freq">${c.dia === 0 || c.dia === 6 ? 'Todo' : 'Toda'} ${DIAS[c.dia].toLowerCase()}</p>
+              <h3>${esc(c.nome)}</h3>
+              ${ender ? `<ul class="culto-info"><li><span aria-hidden="true">📍</span> ${esc(ender)}</li></ul>` : ''}
+              <a class="culto-link" href="${zap(`Olá! Quero visitar o ${c.nome} da Conectar em ${f.cidade}.`)}" target="_blank" rel="noopener">Quero visitar <span aria-hidden="true">→</span></a></div>
+          </article>`).join('')}
+          ${f.ceia === '1º domingo do mês' && domingo ? `<article class="culto destaque">
+            <div class="culto-foto"><img src="assets/fotos/ceia.jpg" alt="" loading="lazy" width="1000" height="625">
+              <time class="culto-quando"><small>1º domingo</small><b>${hora(domingo.hora)}</b></time><span class="culto-selo">Uma vez por mês</span></div>
+            <div class="culto-corpo"><p class="culto-freq">1º domingo do mês</p><h3>Santa Ceia</h3>
+              <p>Celebramos juntos a Ceia do Senhor, no ${esc(domingo.nome)}.</p>
+              ${mapa ? `<a class="culto-link" href="${mapa}" target="_blank" rel="noopener">Como chegar <span aria-hidden="true">→</span></a>` : ''}</div>
+          </article>` : ''}
+        </div></div></section>` : '';
+
+    const eventos = D.eventos || [];
+    const secAgenda = ver('Agenda') && eventos.length ? `
+      <section class="sec sec-alt" id="agenda"><div class="wrap">
+        <p class="kicker">Agenda</p><h2>Próximos eventos</h2>
+        <div class="ev-grade">${eventos.map(e => { const x = e.data ? dia(e.data) : null; return `
+          <a class="ev-card" href="${aqui('#evento-' + encodeURIComponent(e.id))}">
+            <span class="ev-data">${x ? `<b>${x.d}</b><small>${x.m}</small>` : '<small>Data a definir</small>'}</span>
+            <span class="ev-txt"><b>${esc(e.titulo)}</b><small>${[e.data ? dataLonga(e.data) : '', hora(e.hora), e.local].filter(Boolean).map(esc).join(' · ')}</small></span>
+            <span class="ev-mais" aria-hidden="true">→</span></a>`; }).join('')}</div>
+      </div></section>` : '';
+
+    const mins = D.ministerios || [];
+    const secMin = ver('Ministérios') && mins.length ? `
+      <section class="sec" id="ministerios"><div class="wrap">
+        <p class="kicker">Onde servir</p><h2>Ministérios</h2>
+        <p class="sub">Cada pessoa tem um lugar para servir. Conheça os ministérios que já funcionam aqui.</p>
+        <div class="cid-min">${mins.map(m => `<article class="card">
+          <h3><span aria-hidden="true">${esc(m.icone || '✨')}</span> ${esc(m.nome)}</h3>
+          ${m.desc ? `<p>${esc(m.desc)}</p>` : ''}
+          <p class="muted">${[m.lider ? '👤 Líder: ' + m.lider : '', m.reuniao ? '🗓️ ' + m.reuniao : ''].filter(Boolean).map(esc).join('<br>')}</p>
+          <a class="btn btn-sm" href="${zap(`Olá! Quero servir no ministério ${m.nome}, na Conectar em ${f.cidade}.`)}" target="_blank" rel="noopener">Quero servir</a>
+        </article>`).join('')}</div>
+      </div></section>` : '';
+
+    const gcs = D.gcs || [];
+    const secGcs = ver('GCs') && gcs.length ? `
+      <section class="sec sec-alt" id="gcs"><div class="wrap">
+        <p class="kicker">A igreja nas casas</p><h2>Grupos de Conexão</h2>
+        <p class="sub">${gcs.length} ${gcs.length > 1 ? 'grupos se reúnem' : 'grupo se reúne'} durante a semana. Escolha um e fale com a gente: o endereço é passado pelo WhatsApp.</p>
+        <div class="gc-grade">${gcs.map(g => `<article class="gc-card">
+          <div class="gc-card-topo"><span class="gc-dia"><small>${esc((g.dia || 'A combinar').slice(0, 3))}</small><b>${esc(hora(g.horario) || '—')}</b></span>
+            ${g.publico ? `<span class="gc-pub">${esc(g.publico)}</span>` : ''}</div>
+          <h4>${esc(g.nome)}</h4><p>📍 ${esc(g.bairro || 'Bairro a combinar')}</p>
+          ${g.lider ? `<p>👤 Líder: ${esc(g.lider)}</p>` : ''}
+          <a class="btn btn-sm" href="${zap(`Olá! Quero participar do GC ${g.nome}${g.bairro ? ' (' + g.bairro + ')' : ''}.`)}" target="_blank" rel="noopener">Quero participar</a>
+        </article>`).join('')}</div>
+      </div></section>` : '';
+
+    const vids = (D.mensagens || []).map(m => ({ ...m, yt: idYoutube(m.video) })).filter(m => m.yt);
+    const secVid = ver('Mensagens') && vids.length ? `
+      <section class="sec sec-dark" id="assista"><div class="wrap">
+        <p class="kicker">Assista</p><h2>Mensagens recentes</h2>
+        <div class="cid-videos">${vids.map(v => `<a class="cid-video" href="https://www.youtube.com/watch?v=${v.yt}" target="_blank" rel="noopener">
+          <span class="mini" style="background-image:url(https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg)"><i aria-hidden="true">▶</i></span>
+          <b>${esc(v.tema || v.tipo || 'Culto')}</b><small>${[v.data ? dataLonga(v.data) : '', v.pregador].filter(Boolean).map(esc).join(' · ')}</small></a>`).join('')}</div>
+        ${f.youtube ? `<p><a class="btn btn-linha" href="${esc(f.youtube)}" target="_blank" rel="noopener">Ver o canal no YouTube</a></p>` : ''}
+      </div></section>` : '';
+
+    const avisos = D.avisos || [];
+    const secAvisos = ver('Avisos') && avisos.length ? `
+      <section class="sec" id="avisos"><div class="wrap">
+        <p class="kicker">Fique por dentro</p><h2>Avisos</h2>
+        <div class="cid-avisos">${avisos.map(a => `<article class="card"><p class="kicker">${a.data ? esc(dataLonga(a.data)) : ''}</p><h3>${esc(a.titulo)}</h3>${par(a.texto)}</article>`).join('')}</div>
+      </div></section>` : '';
+
+    const insta = f.instagram ? 'https://instagram.com/' + String(f.instagram).replace(/^@|https?:\/\/(www\.)?instagram\.com\//g, '').replace(/\/$/, '') : '';
+    el.innerHTML = `
+      <section class="hero hero-foto" style="--foto:url(fotos/${esc(f.capa || 'hero.jpg')})">
+        <div class="wrap hero-in">
+          <p class="kicker">Conectar com Deus · ${esc(local)}</p>
+          <h1>Conectar <span>${esc(f.cidade || f.nome)}</span></h1>
+          <p class="lead">${esc(f.boasVindas || `Uma igreja para você se conectar com Deus e com uma família, em ${f.cidade}.`)}</p>
+          <div class="hero-cta">
+            <a class="btn" href="${zap(`Olá! Quero conhecer a Conectar em ${f.cidade}.`)}" target="_blank" rel="noopener">Quero visitar</a>
+            ${mapa ? `<a class="btn btn-ghost" href="${mapa}" target="_blank" rel="noopener">📍 Como chegar</a>` : ''}
+          </div>
+        </div>
+      </section>
+      ${f.sobre || f.pastorNome ? `<section class="sec" id="sobre"><div class="wrap cid-sobre">
+        <p class="kicker">Quem somos aqui</p><h2>A Conectar em ${esc(f.cidade)}</h2>
+        ${par(f.sobre)}
+        ${f.pastorNome ? `<p class="muted">Pastor responsável: <b>${esc(f.pastorNome)}</b></p>` : ''}
+        <p><a href="index.html#sobre">Conheça a visão da Conectar com Deus →</a> · <a href="credo.html">No que cremos →</a></p>
+      </div></section>` : ''}
+      ${secCultos}${secAgenda}${secMin}${secGcs}${secVid}${secAvisos}
+      <section class="sec sec-alt" id="contato"><div class="wrap">
+        <p class="kicker">Fale com a gente</p><h2>Contato</h2>
+        <div class="cid-contato card">
+          ${ender ? `<p>📍 <b>${esc(ender)}</b><br>${esc(local)}${mapa ? ` · <a href="${mapa}" target="_blank" rel="noopener">abrir no mapa</a>` : ''}</p>` : ''}
+          <p>💬 <a href="${zap(`Olá! Vim pela página da Conectar em ${f.cidade}.`)}" target="_blank" rel="noopener">WhatsApp</a>
+            ${f.email ? ` · ✉️ <a href="mailto:${esc(f.email)}">${esc(f.email)}</a>` : ''}
+            ${insta ? ` · 📷 <a href="${esc(insta)}" target="_blank" rel="noopener">Instagram</a>` : ''}
+            ${f.youtube ? ` · ▶ <a href="${esc(f.youtube)}" target="_blank" rel="noopener">YouTube</a>` : ''}</p>
+          <p class="muted">A Conectar em ${esc(f.cidade)} faz parte da Igreja Conectar com Deus. <a href="index.html">Conheça a igreja →</a></p>
+        </div>
+      </div></section>`;
+    $rodape(local);
+
+    // Página de cada evento: .../cidade#evento-ID abre os detalhes
+    const dlg = document.getElementById('ev-dlg');
+    const abrir = () => {
+      const m = location.hash.match(/^#evento-(.+)$/); if (!m) return dlg.open && dlg.close();
+      const e = eventos.find(x => x.id === decodeURIComponent(m[1])); if (!e) return;
+      const gratis = !+e.valor;
+      const cal = e.data ? 'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=America/Sao_Paulo&text=' + encodeURIComponent(e.titulo)
+        + '&dates=' + (e.hora ? `${e.data.replace(/-/g, '')}T${e.hora.replace(':', '').slice(0, 4)}00/${e.data.replace(/-/g, '')}T${String(Math.min(23, +e.hora.slice(0, 2) + 2)).padStart(2, '0')}${e.hora.slice(3, 5)}00`
+          : `${e.data.replace(/-/g, '')}/${e.data.replace(/-/g, '')}`)
+        + '&location=' + encodeURIComponent(e.local || ender) : '';
+      dlg.querySelector('.min-dlg-corpo').innerHTML = `<div class="min-dlg-txt">
+        <p class="kicker">Evento · Conectar ${esc(f.cidade)}</p>
+        <h2 tabindex="-1">${esc(e.titulo)}</h2>
+        <ul class="culto-info">
+          ${e.data ? `<li>🗓️ ${esc(dataLonga(e.data))}${e.hora ? ', às ' + esc(hora(e.hora)) : ''}</li>` : '<li>🗓️ Data a definir</li>'}
+          ${e.local || ender ? `<li>📍 ${esc(e.local || ender)}</li>` : ''}
+          <li>🎟️ ${gratis ? 'Gratuito' : 'Inscrição: ' + (+e.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}${e.vagas ? ` · ${esc(e.vagas)} vagas` : ''}</li>
+        </ul>
+        ${e.desc ? `<section>${par(e.desc)}</section>` : ''}
+        <div class="min-dlg-acoes">
+          <a class="btn" href="${zap(`Olá! Quero participar do evento ${e.titulo}${e.data ? ' (' + e.data.split('-').reverse().join('/') + ')' : ''}.`)}" target="_blank" rel="noopener">Quero participar</a>
+          ${cal ? `<a class="btn btn-volta" href="${cal}" target="_blank" rel="noopener">Salvar na agenda</a>` : ''}
+          <button type="button" class="btn btn-volta" data-fechar>Voltar</button>
+        </div></div>`;
+      if (!dlg.open) dlg.showModal();
+      setTimeout(() => dlg.querySelector('h2').focus({ preventScroll: true }), 30);
+    };
+    dlg.onclick = e => { if (e.target === dlg || e.target.closest('[data-fechar]')) dlg.close(); };
+    dlg.onclose = () => { if (location.hash.startsWith('#evento-')) history.replaceState(null, '', location.pathname + location.search); };
+    window.onhashchange = abrir;
+    abrir();
+    if (location.hash && !location.hash.startsWith('#evento-')) document.querySelector(location.hash)?.scrollIntoView();
+  }
+
+  function $rodape(local) {
+    const r = document.getElementById('rodape-local');
+    if (r) r.textContent = local;
+  }
+
+  async function naoEncontrada() {
+    document.title = 'Página não encontrada · Igreja Conectar com Deus';
+    let lista = [];
+    try { lista = await rpc('site_filiais'); } catch { /* sem conexão: mostra só o link principal */ }
+    el.innerHTML = `
+      <section class="hero hero-curto"><div class="wrap hero-in">
+        <p class="kicker">Ops!</p><h1>Página não encontrada</h1>
+        <p class="lead">O endereço pode ter mudado ou ainda não existe.${lista.length ? ' Veja onde a Conectar com Deus está:' : ''}</p>
+        <div class="hero-cta"><a class="btn" href="index.html">Ir para a página inicial</a></div>
+      </div></section>
+      ${lista.length ? `<section class="sec"><div class="wrap"><p class="kicker">Encontre uma Conectar perto de você</p><h2>Nossas congregações</h2>
+        <div class="ev-grade">${lista.map(c => `<a class="ev-card" href="${esc(c.id)}"><span class="ev-data"><b>⛪</b></span>
+          <span class="ev-txt"><b>${esc(c.cidade || c.nome)}${c.uf ? ' – ' + esc(c.uf) : ''}</b><small>${esc([c.endereco, c.bairro].filter(Boolean).join(' – ') || c.nome || '')}</small></span><span class="ev-mais" aria-hidden="true">→</span></a>`).join('')}</div>
+      </div></section>` : ''}`;
+  }
+
+  async function iniciar() {
+    if (previa) {
+      document.body.classList.add('em-previa');
+      el.insertAdjacentHTML('beforebegin', '<div class="previa-faixa">👁 Prévia: só você está vendo. A página aparece para todos quando for publicada no ERP.</div>');
+      let recebeu = false;
+      window.addEventListener('message', e => {
+        if (e.origin !== location.origin || e.data?.tipo !== 'previa-cidade') return;
+        recebeu = true; desenhar(e.data.dados);
+      });
+      window.opener?.postMessage({ tipo: 'cidade-pronta' }, location.origin);
+      setTimeout(() => { if (!recebeu) el.querySelector('h1').textContent = 'Abra a prévia pelo botão "Pré-visualizar" no ERP.'; }, 4000);
+      return;
+    }
+    const s = slugDaPagina();
+    if (!s || !cfg.url || !cfg.chave) return naoEncontrada();
+    let d = null;
+    try { d = await rpc('site_filial', { p_slug: s }); } catch { /* cai na página de não encontrada */ }
+    if (d && d.filial) desenhar(d); else naoEncontrada();
+  }
+  iniciar();
+})();

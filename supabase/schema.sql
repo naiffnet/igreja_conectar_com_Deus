@@ -291,6 +291,7 @@ language sql stable security definer set search_path = public as $$
   from public.erp_registros g
   left join public.erp_registros p on p.tabela = 'pessoas' and p.id = g.dados->>'lider'
   where g.tabela = 'gcs' and coalesce(g.dados->>'status', 'Ativo') <> 'Inativo'
+    and coalesce(nullif(g.dados->>'filial', ''), public.erp_sede()) = public.erp_sede()   -- página principal: GCs da sede (as outras congregações estão em cidade.sql)
   order by g.dados->>'bairro', g.dados->>'nome'
 $$;
 revoke all on function public.site_gcs() from public;

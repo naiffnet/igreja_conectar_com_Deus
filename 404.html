@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Página de cada congregação. cidade.html e 404.html são iguais: no GitHub Pages,
+     o endereço .../<cidade> não existe como arquivo e cai na 404.html, que monta a página.
+     O <base> faz os links e imagens funcionarem a partir de qualquer endereço. -->
+<script>(function () { var p = location.pathname.split('/'); var raiz = /github\.io$/.test(location.hostname) ? '/' + p[1] + '/' : '/'; document.write('<base href="' + raiz + '">'); })();</script>
+<title>Conectar com Deus · Igreja Conectar com Deus</title>
+<meta name="description" content="Cultos, agenda, ministérios e Grupos de Conexão da Igreja Conectar com Deus na sua cidade.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v=202612111732">
+</head>
+<body>
+<!-- Gerada a partir do cabeçalho comum do site: ao mudar o menu, gere de novo cidade.html e 404.html -->
+
+<header class="topo">
+  <div class="wrap topo-in">
+    <a href="index.html" class="marca">
+      <img src="assets/logo-320.png" alt="Igreja Conectar com Deus" class="logo" width="64" height="50">
+    </a>
+    <button class="menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav"><span aria-hidden="true"></span></button>
+    <nav class="nav" id="nav" aria-label="Menu principal">
+      <ul class="nav-lista">
+      <li class="nav-grupo">
+        <button type="button" class="nav-link" aria-expanded="false" aria-controls="sub-0">A Igreja<span class="seta" aria-hidden="true"></span></button>
+        <ul class="nav-sub" id="sub-0">
+          <li><a href="index.html#sobre"><b>Quem somos</b><small>Nossa visão e jeito de ser</small></a></li>
+          <li><a href="historia.html"><b>Nossa história</b><small>De onde viemos</small></a></li>
+          <li><a href="credo.html"><b>Nosso credo</b><small>No que cremos</small></a></li>
+          <li><a href="estatuto.html"><b>Estatuto</b><small>Como a igreja se organiza</small></a></li>
+          <li><a href="index.html#passos"><b>Próximos passos</b><small>Sua caminhada na Conectar</small></a></li>
+        </ul>
+      </li>
+      <li class="nav-grupo">
+        <button type="button" class="nav-link" aria-expanded="false" aria-controls="sub-1">Cultos<span class="seta" aria-hidden="true"></span></button>
+        <ul class="nav-sub" id="sub-1">
+          <li><a href="index.html#cultos"><b>Dias e horários</b><small>Domingo 19h · Quarta 20h</small></a></li>
+          <li><a href="index.html#visita"><b>Primeira vez</b><small>Queremos te conhecer</small></a></li>
+          <li><a href="index.html#assista"><b>Assista ao vivo</b><small>Mensagens no YouTube</small></a></li>
+          <li><a href="index.html#oracao"><b>Pedido de oração</b><small>Nossa equipe ora por você</small></a></li>
+        </ul>
+      </li>
+      <li class="nav-grupo">
+        <button type="button" class="nav-link" aria-expanded="false" aria-controls="sub-2">Ministérios<span class="seta" aria-hidden="true"></span></button>
+        <ul class="nav-sub" id="sub-2">
+          <li><a href="index.html#ministerios"><b>Todos os ministérios</b><small>Encontre onde servir</small></a></li>
+          <li><a href="index.html#gcs"><b>GC’s – Grupos de Conexão</b><small>A igreja nas casas</small></a></li>
+          <li><a href="faixa-casais.html"><b>Casais e Família</b><small>Encontros, cursos e cuidado</small></a></li>
+          <li><a href="index.html#escola"><b>Escola Fundamentados no Propósito</b><small>Formação em cinco módulos</small></a></li>
+        </ul>
+      </li>
+      <li class="nav-grupo nav-largo">
+        <button type="button" class="nav-link" aria-expanded="false" aria-controls="sub-3">Cada idade<span class="seta" aria-hidden="true"></span></button>
+        <ul class="nav-sub" id="sub-3">
+          <li><a href="faixas-etarias.html"><b>Visão geral</b><small>Do berço à melhor idade</small></a></li>
+          <li><a href="faixa-bercario.html"><b>Berçário</b><small>0 a 2 anos</small></a></li>
+          <li><a href="faixa-maternal.html"><b>Maternal</b><small>3 a 5 anos</small></a></li>
+          <li><a href="faixa-kids.html"><b>Kids</b><small>6 a 8 anos</small></a></li>
+          <li><a href="faixa-juniores.html"><b>Juniores</b><small>9 a 11 anos</small></a></li>
+          <li><a href="expedicao.html"><b>Expedição 2:52</b><small>10 a 13 anos</small></a></li>
+          <li><a href="faixa-adolescentes.html"><b>Adolescentes</b><small>14 a 17 anos</small></a></li>
+          <li><a href="faixa-jovens.html"><b>Jovens</b><small>18 a 29 anos</small></a></li>
+          <li><a href="faixa-adultos.html"><b>Adultos e famílias</b><small>30 a 59 anos</small></a></li>
+          <li><a href="faixa-melhor-idade.html"><b>Melhor idade</b><small>60 anos ou mais</small></a></li>
+        </ul>
+      </li>
+      <li><a class="nav-link" href="index.html#contribua">Contribua</a></li>
+      <li><a class="nav-link" href="index.html#contato">Contato</a></li>
+      </ul>
+      <a href="erp/index.html" class="btn btn-sm nav-membro">Área do Membro</a>
+    </nav>
+  </div>
+</header>
+
+<main id="cidade" class="cidade">
+  <section class="hero hero-curto"><div class="wrap hero-in"><p class="kicker">Conectar com Deus</p><h1>Carregando…</h1></div></section>
+</main>
+
+<dialog id="ev-dlg" class="min-dlg" aria-label="Evento"><div class="min-dlg-corpo"></div></dialog>
+
+<footer class="rodape">
+  <div class="wrap">
+    <p class="lema-rodape">Tudo vem d’Ele, por Ele e para Ele · Rm 11.36</p>
+    <p><b>Igreja Conectar com Deus</b> · <span id="rodape-local">Rio Grande do Sul</span></p>
+    <p class="muted">Todos os direitos reservados à Igreja Conectar com Deus.</p>
+  </div>
+</footer>
+
+<script src="erp/config.js?v=202612111732"></script>
+<script src="assets/cidade.js?v=202612111732"></script>
+<script src="assets/menu.js?v=202612111732"></script>
+</body>
+</html>

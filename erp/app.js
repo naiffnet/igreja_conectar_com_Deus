@@ -345,12 +345,14 @@ const MODULOS = [
       { k: 'vagas', l: 'Vagas', t: 'number' },
       { k: 'valor', l: 'Valor da inscrição', t: 'money' },
       { k: 'status', l: 'Status', t: 'select', op: ['Planejado', 'Inscrições abertas', 'Realizado', 'Cancelado'] },
-      { k: 'desc', l: 'Descrição', t: 'textarea', largo: 1 }
+      { k: 'site', l: 'Mostrar na página da congregação?', t: 'select', op: ['Não', 'Sim'], padrao: () => 'Não' },
+      { k: 'desc', l: 'Descrição (aparece no site, se marcado)', t: 'textarea', largo: 1 }
     ],
-    colunas: ['data', 'hora', 'titulo', 'ministerio', 'local', '_insc', 'status'],
+    colunas: ['data', 'hora', 'titulo', 'ministerio', 'local', '_insc', 'status', '_site'],
     calc: { _insc: r => { const n = inscritosDe(r.id).length || +r.inscritos || 0;
-      return `${n}${r.vagas ? ' / ' + r.vagas : ''}${r.vagas && n >= +r.vagas ? ' <span class="tag vermelho">lotado</span>' : ''}`; } },
-    rotulos: { _insc: 'Inscritos' },
+      return `${n}${r.vagas ? ' / ' + r.vagas : ''}${r.vagas && n >= +r.vagas ? ' <span class="tag vermelho">lotado</span>' : ''}`; },
+      _site: r => r.site === 'Sim' ? '<span class="tag verde">🌐 No site</span>' : '' },
+    rotulos: { _insc: 'Inscritos', _site: 'Site' },
     acoesExtra: r => `<button class="btn peq" onclick="verInscritos('${r.id}')">👥 Inscritos</button>` },
 
   { id: 'inscricoes', nome: 'Inscrições', icone: '🎟️',
@@ -539,9 +541,11 @@ const MODULOS = [
       { k: 'titulo', l: 'Título', req: 1, largo: 1 },
       { k: 'data', l: 'Publicar em', t: 'date', padrao: hojeISO },
       { k: 'publico', l: 'Público', t: 'select', op: ['Toda a igreja', 'Líderes', 'Jovens', 'Mulheres', 'Homens', 'Voluntários'] },
+      { k: 'site', l: 'Mostrar na página da congregação?', t: 'select', op: ['Não', 'Sim'], padrao: () => 'Não' },
       { k: 'texto', l: 'Texto', t: 'textarea', largo: 1 }
     ],
-    colunas: ['data', 'titulo', 'publico', 'texto'],
+    colunas: ['data', 'titulo', 'publico', 'texto', '_site'],
+    calc: { _site: r => r.site === 'Sim' ? '<span class="tag verde">🌐 No site</span>' : '' }, rotulos: { _site: 'Site' },
     acoesExtra: r => `<button class="btn peq sec" onclick="copiarAviso('${r.id}')">Copiar</button>` },
 
   { id: 'filiais', nome: 'Congregações', icone: '⛪', so: 'pastor',
@@ -567,6 +571,7 @@ const MODULOS = [
     ],
     colunas: ['nome', 'cidade', 'status', 'pastorNome', 'financas', 'sede'],
     validar: validarFilial, aoSalvar: aoSalvarFilial, acoesExtra: acoesFilial, antesExcluir: bloqueioExcluirFilial, aoExcluir: aoExcluirFilial },
+  { id: 'paginaFilial', nome: 'Página da congregação', icone: '🌐', custom: renderPaginaFilial, so: 'pastor' },
   { id: 'historico', nome: 'Histórico de alterações', icone: '🕘', custom: renderHistorico, so: 'pastor' },
   { id: 'config', nome: 'Usuários e configurações', icone: '⚙️', custom: renderConfig, so: 'pastor' }
 ];
@@ -592,7 +597,7 @@ const MENU = [
     { sub: 'Missões e Ação Social' }, 'missoes'] },
   { secao: 'Escolas', icone: '🎓', itens: ['acervo', 'trilha', { sub: 'Seminário Fundamentados no Propósito' }, 'turmas', 'matriculas'] },
   { secao: 'Financeiro', icone: '💰', itens: ['financeiro', 'pagarReceber', 'contas', 'relatoriosFin'] },
-  { secao: 'ADM', icone: '🏛️', itens: ['filiais', 'patrimonio', 'historico', 'config'] }
+  { secao: 'ADM', icone: '🏛️', itens: ['filiais', 'paginaFilial', 'patrimonio', 'historico', 'config'] }
 ];
 
 /* ---------- Áreas relacionadas: atalhos no topo de cada tela ----------
@@ -601,7 +606,7 @@ const RELACIONADOS = {
   pessoas: ['familias', 'documentos', 'atas'], familias: ['pessoas', 'kids'],
   visitantes: ['trilha', 'gcs', 'acervo:processos'],
   cultos: ['escalas', 'avisos'], documentos: ['pessoas', 'atas'], atas: ['pessoas', 'documentos'],
-  avisos: ['listas', 'eventos'], listas: ['avisos', 'pessoas'],
+  avisos: ['listas', 'eventos', 'paginaFilial'], listas: ['avisos', 'pessoas'],
   ministerios: ['escalas', 'bloqueios', 'acervo:ministerios'], escalas: ['bloqueios', 'ministerios', 'cultos'], bloqueios: ['escalas', 'ministerios'],
   pastoral: ['oracao', 'pessoas'], oracao: ['pastoral', 'acervo:ministerios'],
   gcs: ['relatoriosGc', 'visitantes', 'acervo:gcs'], relatoriosGc: ['gcs', 'acervo:gcs'],
@@ -610,10 +615,10 @@ const RELACIONADOS = {
   missoes: ['financeiro'],
   trilha: ['turmas', 'gcs', 'visitantes', 'acervo:escola'], turmas: ['matriculas', 'trilha', 'acervo:escola'], matriculas: ['turmas', 'trilha'],
   calendario: ['compromissos', 'eventos', 'escalas'], compromissos: ['calendario', 'eventos'],
-  eventos: ['calendario', 'inscricoes', 'financeiro'], inscricoes: ['eventos', 'financeiro'],
+  eventos: ['calendario', 'inscricoes', 'financeiro', 'paginaFilial'], inscricoes: ['eventos', 'financeiro'],
   financeiro: ['pagarReceber', 'contas', 'relatoriosFin'], pagarReceber: ['financeiro', 'contas'], contas: ['financeiro', 'pagarReceber'],
   relatoriosFin: ['financeiro', 'contas'], patrimonio: ['financeiro'],
-  filiais: ['config', 'historico'], historico: ['filiais', 'config'], config: ['filiais', 'historico']
+  filiais: ['paginaFilial', 'config', 'historico'], paginaFilial: ['filiais', 'eventos', 'avisos', 'ministerios'], historico: ['filiais', 'config'], config: ['filiais', 'historico']
 };
 const ACERVO_ROTULO = { escola: 'apostilas da Escola', faixas: 'material das faixas etárias', ministerios: 'manuais dos ministérios',
   gcs: 'roteiros de GC', processos: 'processos da igreja', lideranca: 'formação de líderes' };

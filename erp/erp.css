@@ -312,3 +312,17 @@ button.ac-falta:hover{border-color:var(--teal);background:#f3fbfa}
 .cal-vazio{color:#b5c1c3}
 .cal-ponto{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--c);margin-right:.45rem}
 @media (max-width:700px){.cal-dia{min-height:70px}.cal-dia .cal-item{font-size:0;height:6px;padding:0;border-left:0;background:var(--c)}.cal-mais{font-size:.62rem}}
+/* ---------- Página da congregação ---------- */
+.pg-form{padding:1.2rem;margin-top:1rem;display:grid;gap:1rem;max-width:900px}
+.pg-form h3{margin:0;font-size:.95rem}
+.pg-form>label{display:flex;flex-direction:column;gap:.3rem;font-size:.8rem;font-weight:600;color:var(--muted)}
+.pg-form textarea{padding:.6rem .8rem;border:1.5px solid var(--borda);border-radius:9px;font:inherit;color:var(--texto);resize:vertical}
+.pg-form fieldset{border:1px solid var(--borda);border-radius:10px;padding:.7rem .9rem;margin:0}
+.pg-form legend{font-size:.8rem;font-weight:600;color:var(--muted);padding:0 .3rem}
+.pg-form .multi label{display:flex}
+.pg-capas{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.5rem;margin-bottom:.4rem}
+.pg-capa{position:relative;cursor:pointer}
+.pg-capa input{position:absolute;opacity:0}
+.pg-capa img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;border:3px solid transparent}
+.pg-capa input:checked+img{border-color:var(--teal)}
+.pg-capa input:focus-visible+img{outline:2px solid var(--azul);outline-offset:2px}

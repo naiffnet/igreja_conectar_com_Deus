@@ -10,7 +10,8 @@
 
 const FILIAL_PADRAO = {
   id: 'eldoradodosul', nome: 'Conectar com Deus · Eldorado do Sul', cidade: 'Eldorado do Sul', uf: 'RS',
-  sede: 'Sim', status: 'Ativa', financas: 'Próprias', ceia: '1º domingo do mês',
+  endereco: 'Av. Alvício Heller, 265', bairro: 'Itaí', whatsapp: '51986110176',   // os mesmos dados que o site já mostra
+  sede: 'Sim', status: 'Ativa', financas: 'Próprias', ceia: '1º domingo do mês', pagina: 'Rascunho', capa: 'hero.jpg',
   cultos: 'Domingo 19:00 Culto Céus e Terra\nQuarta 20:00 Culto Aviva-nos'
 };
 /* Tabelas da rede inteira (não pertencem a uma congregação) */
@@ -61,7 +62,15 @@ function fundir() {
 
 /* Primeira vez com congregações: cria o cadastro da sede com os cultos que o site já mostra */
 function migrarFiliais() {
-  if (!ehRede() || (dbTodo.filiais || []).length) return;
+  if (!ehRede()) return;
+  // Sede criada antes de o cadastro ter endereço e contato: completa com o que o site já mostra
+  const sede = (dbTodo.filiais || []).find(f => f.id === FILIAL_PADRAO.id);
+  if (sede) {
+    const falta = ['endereco', 'bairro', 'whatsapp', 'capa', 'pagina'].filter(k => !sede[k]);
+    if (falta.length) { falta.forEach(k => sede[k] = FILIAL_PADRAO[k]); salvar(); }
+    return;
+  }
+  if ((dbTodo.filiais || []).length) return;
   dbTodo.filiais = [{ ...FILIAL_PADRAO }];
   if (db !== dbTodo) db.filiais = dbTodo.filiais;
   salvar();
@@ -268,4 +277,129 @@ function verAlteracao(i) {
     ${chaves.length ? `<div class="tabela-wrap"><table><thead><tr><th>Campo</th><th>Antes</th><th>Depois</th></tr></thead><tbody>
       ${chaves.map(k => `<tr><td>${esc(rot(k))}</td><td class="quebra">${esc(txt(k, a[k])) || '—'}</td><td class="quebra">${esc(txt(k, d[k])) || '—'}</td></tr>`).join('')}
     </tbody></table></div>` : '<p class="desc-mod">Nenhum campo mudou.</p>'}`);
+}
+
+/* =====================================================================
+   Página da congregação no site (cidade.html): o que aparece, prévia e publicação
+   ===================================================================== */
+const FOTOS_CAPA = ['hero.jpg', 'boas-vindas.jpg', 'louvor.jpg', 'abraco.jpg', 'familia.jpg', 'gc.jpg', 'culto-2020-11-22.jpg', 'oracao.jpg', 'servir.jpg', 'jovens.jpg'];
+const SECOES_PAGINA = ['Agenda', 'Ministérios', 'GCs', 'Mensagens', 'Avisos'];
+const raizSite = () => location.origin + location.pathname.replace(/erp\/[^/]*$/, '');
+const urlPagina = fid => /github\.io$/.test(location.hostname) ? raizSite() + fid : raizSite() + 'cidade.html?c=' + encodeURIComponent(fid);
+
+/* O mesmo recorte que o banco entrega ao site (supabase/cidade.sql): só o que é público */
+function dadosPublicos(fid) {
+  const f = filialPorId(fid) || FILIAL_PADRAO, hoje = hojeISO(), limite = addDias(hoje, -60);
+  const de = k => (dbTodo[k] || []).filter(r => filialDe(r) === fid);
+  const limpo = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== '' && !(Array.isArray(v) && !v.length)));
+  const pick = (r, ks) => limpo(Object.fromEntries(ks.map(k => [k, r[k]])));
+  const pessoas = de('pessoas'), nome1 = id => { const p = pessoas.find(x => x.id === id); return p ? String(p.nome || '').split(' ')[0] : ''; };
+  return {
+    filial: { id: fid, ...pick(f, ['nome', 'cidade', 'uf', 'endereco', 'bairro', 'whatsapp', 'email', 'instagram', 'youtube', 'cultos', 'ceia', 'pastorNome', 'sede', 'boasVindas', 'sobre', 'capa', 'mostrar']) },
+    eventos: de('eventos').filter(e => e.site === 'Sim' && e.status !== 'Cancelado' && (e.data || '9999') >= hoje)
+      .sort((a, b) => (a.data || '').localeCompare(b.data || '')).slice(0, 30)
+      .map(e => pick(e, ['id', 'titulo', 'data', 'hora', 'local', 'desc', 'valor', 'vagas', 'status'])),
+    ministerios: de('ministerios').filter(m => m.status === 'Ativo').sort((a, b) => (a.nome || '').localeCompare(b.nome || ''))
+      .map(m => limpo({ ...pick(m, ['nome', 'icone', 'desc', 'reuniao']), lider: nome1(m.lider) })),
+    gcs: de('gcs').filter(g => (g.status || 'Ativo') !== 'Inativo').sort((a, b) => (a.bairro || '').localeCompare(b.bairro || '') || (a.nome || '').localeCompare(b.nome || ''))
+      .map(g => limpo({ ...pick(g, ['id', 'nome', 'publico', 'bairro', 'dia', 'horario']), lider: nome1(g.lider) })),
+    mensagens: de('cultos').filter(c => c.video).sort((a, b) => (b.data || '').localeCompare(a.data || '')).slice(0, 6)
+      .map(c => pick(c, ['data', 'tipo', 'tema', 'pregador', 'video'])),
+    avisos: de('avisos').filter(a => a.site === 'Sim' && (a.data || '') <= hoje && (a.data || '') >= limite)
+      .sort((a, b) => (b.data || '').localeCompare(a.data || '')).slice(0, 10).map(a => pick(a, ['titulo', 'texto', 'data']))
+  };
+}
+
+function previaPagina(fid) {
+  const w = window.open(`../cidade.html?c=${encodeURIComponent(fid)}&previa=1`, '_blank');
+  if (!w) return alert('O navegador bloqueou a janela da prévia. Permita pop-ups para este site.');
+  window.addEventListener('message', e => {
+    if (e.source === w && e.origin === location.origin && e.data?.tipo === 'cidade-pronta')
+      w.postMessage({ tipo: 'previa-cidade', dados: dadosPublicos(fid) }, location.origin);
+  });
+}
+
+const filialDaPagina = () => visaoDe || (variasFiliais() ? '' : sedeId());   // com uma congregação só, vai direto nela
+function renderPaginaFilial() {
+  const fid = filialDaPagina(), el = $('#conteudo');
+  if (!fid) {   // pastor presidente em "Toda a rede": escolhe a congregação
+    el.innerHTML = `<p class="desc-mod">Cada congregação tem a sua página no site, montada com os dados do ERP. Escolha qual quer ver ou editar.</p>
+      <div class="caixa"><div class="tabela-wrap"><table><thead><tr><th>Congregação</th><th>Página</th><th>Endereço</th><th></th></tr></thead><tbody>
+      ${listaFiliais().map(f => `<tr><td><b>${esc(nomeFilial(f.id))}</b></td>
+        <td><span class="tag ${f.pagina === 'Publicada' ? 'verde' : 'amarelo'}">${f.pagina === 'Publicada' ? '🌐 Publicada' : 'Rascunho'}</span></td>
+        <td><small>${esc(urlPagina(f.id))}</small></td>
+        <td class="acoes"><button class="btn peq" onclick="trocarFilial('${esc(f.id)}')">Abrir</button></td></tr>`).join('')}
+      </tbody></table></div></div>`;
+    return;
+  }
+  const f = filialPorId(fid);
+  if (!f) { el.innerHTML = '<div class="caixa"><div class="vazio">Esta congregação ainda não tem cadastro. Peça ao pastor presidente para cadastrá-la em Congregações.</div></div>'; return; }
+  const D = dadosPublicos(fid), pub = f.pagina === 'Publicada', url = urlPagina(fid);
+  const mostrar = Array.isArray(f.mostrar) && f.mostrar.length ? f.mostrar : SECOES_PAGINA;
+  const nCultos = lerCultos(f.cultos).ok.length;
+  const faltas = [
+    !f.endereco && 'Endereço do templo (para o "Como chegar")',
+    !f.whatsapp && 'WhatsApp da congregação (sem ele, os botões vão para o WhatsApp da sede)',
+    !nCultos && 'Cultos fixos (dia, hora e nome)',
+    !f.boasVindas && 'Texto de boas-vindas (sem ele, entra um texto padrão)'
+  ].filter(Boolean);
+  const linha = (ic, txt, n, link, secao) => `<li><span>${ic} ${txt}${secao && !mostrar.includes(secao) ? ' <small style="color:var(--muted)">(escondido)</small>' : ''}</span>
+    <span><b>${n}</b>${link && pode(link) ? ` · <a href="#${link}">ver</a>` : ''}</span></li>`;
+  el.innerHTML = `
+    <p class="desc-mod">A página da congregação no site é montada sozinha com os dados do ERP. Só aparece o que for público: endereço do templo, cultos, eventos e avisos marcados "Mostrar no site", ministérios e GCs ativos (com o primeiro nome do líder) e mensagens com vídeo. Endereço das casas dos GCs e dados das pessoas nunca vão para o site.</p>
+    <div class="paineis">
+      <div class="painel ${pub ? '' : 'atencao'}"><h3>🌐 ${esc(nomeFilial(fid))}</h3>
+        <p><span class="tag ${pub ? 'verde' : 'amarelo'}">${pub ? 'Publicada' : 'Rascunho: ainda não aparece no site'}</span>${pub && f.publicadaEm ? ` <small style="color:var(--muted)">desde ${dataBR(f.publicadaEm)}</small>` : ''}</p>
+        <p class="desc-mod" style="margin:.4rem 0">Endereço: <b>${esc(url)}</b></p>
+        <p style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="btn sec" onclick="previaPagina('${esc(fid)}')">👁 Pré-visualizar</button>
+          ${pub ? `<a class="btn sec" href="${esc(url)}" target="_blank" rel="noopener">Abrir no site</a>
+            <button class="btn sec" onclick="navigator.clipboard.writeText('${esc(url)}').then(() => alert('Link copiado!'))">Copiar link</button>
+            <button class="btn perigo" onclick="publicarPagina(false)">Tirar do ar</button>`
+          : `<button class="btn" onclick="publicarPagina(true)">Publicar</button>`}
+        </p></div>
+      <div class="painel"><h3>O que vai aparecer</h3><ul class="lista-p">
+        ${linha('⛪', 'Cultos fixos', nCultos, 'filiais')}
+        ${linha('🎉', 'Eventos marcados para o site', D.eventos.length, 'eventos', 'Agenda')}
+        ${linha('🎯', 'Ministérios ativos', D.ministerios.length, 'ministerios', 'Ministérios')}
+        ${linha('🏠', 'GCs ativos', D.gcs.length, 'gcs', 'GCs')}
+        ${linha('▶', 'Mensagens com vídeo (as 6 últimas)', D.mensagens.length, 'cultos', 'Mensagens')}
+        ${linha('📢', 'Avisos marcados para o site (últimos 60 dias)', D.avisos.length, 'avisos', 'Avisos')}
+      </ul></div>
+      ${faltas.length ? `<div class="painel atencao"><h3>Falta preencher</h3><ul class="lista-p">${faltas.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ul>
+        <p class="desc-mod" style="margin:.6rem 0 0">Endereço, contatos e cultos ficam em <a href="#filiais">Congregações</a>.</p></div>` : ''}
+    </div>
+    <form id="pg-form" class="caixa pg-form">
+      <h3>Textos e aparência</h3>
+      <label>Boas-vindas (frase de abertura, no topo)<textarea name="boasVindas" rows="2" maxlength="220" placeholder="Uma igreja para você se conectar com Deus e com uma família, em ${esc(f.cidade || '')}.">${esc(f.boasVindas || '')}</textarea></label>
+      <label>Sobre a congregação (história, jeito de ser, quem cuida)<textarea name="sobre" rows="5" placeholder="Opcional. Deixe uma linha em branco entre os parágrafos.">${esc(f.sobre || '')}</textarea></label>
+      <fieldset><legend>Foto de capa</legend><div class="pg-capas">
+        ${FOTOS_CAPA.map(x => `<label class="pg-capa"><input type="radio" name="capa" value="${x}" ${(f.capa || 'hero.jpg') === x ? 'checked' : ''}><img src="../assets/fotos/${x}" alt="" loading="lazy"></label>`).join('')}
+      </div><small class="desc-mod">Fotos ilustrativas do site. Para usar fotos da própria congregação, é preciso a autorização por escrito de quem aparece (das crianças, dos pais).</small></fieldset>
+      <fieldset><legend>Seções da página</legend><div class="multi">
+        ${SECOES_PAGINA.map(s => `<label><input type="checkbox" name="mostrar" value="${s}" ${mostrar.includes(s) ? 'checked' : ''}>${s}</label>`).join('')}
+      </div><small class="desc-mod">Cultos e contato sempre aparecem. Uma seção marcada mas sem nada para mostrar fica escondida.</small></fieldset>
+      <p><button class="btn" type="submit">Salvar</button></p>
+    </form>`;
+  $('#pg-form').onsubmit = e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    Object.assign(f, { boasVindas: fd.get('boasVindas').trim(), sobre: fd.get('sobre').trim(), capa: fd.get('capa') || 'hero.jpg', mostrar: fd.getAll('mostrar') });
+    salvar(); rota();
+    alert(pub ? 'Salvo! A página no site já mostra as mudanças.' : 'Salvo! Use Pré-visualizar para ver como ficou.');
+  };
+}
+
+function publicarPagina(sim) {
+  const f = filialPorId(filialDaPagina()); if (!f) return;
+  if (sim) {
+    if (!lerCultos(f.cultos).ok.length && !f.endereco)
+      return alert('Antes de publicar, preencha em Congregações pelo menos os cultos fixos e o endereço do templo.');
+    if (!confirm(`Publicar a página de ${nomeFilial(f.id)}? Ela fica aberta para qualquer pessoa em:\n${urlPagina(f.id)}`)) return;
+    f.pagina = 'Publicada'; f.publicadaEm = hojeISO();
+  } else {
+    if (!confirm('Tirar a página do ar? Quem abrir o endereço verá "Página não encontrada" até ela ser publicada de novo.')) return;
+    f.pagina = 'Rascunho';
+  }
+  salvar(); rota();
 }
