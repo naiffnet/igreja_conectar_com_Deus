@@ -353,3 +353,8 @@ button.ac-falta:hover{border-color:var(--teal);background:#f3fbfa}
 .fotos-grade figcaption small{color:var(--muted)}
 .check-linha{flex-direction:row!important;align-items:flex-start;gap:.5rem!important}
 .pg-capa img{object-fit:cover}
+/* Textos longos (links, e-mails) não saem dos quadros */
+.painel{min-width:0}
+.painel a,.painel b,.painel small,.lista-p span{overflow-wrap:anywhere}
+.pg-url{margin:.4rem 0}
+.pg-url a{font-weight:600;color:var(--teal-d,#0f7f78)}

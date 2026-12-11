@@ -427,7 +427,7 @@ function renderPaginaFilial() {
     <div class="paineis">
       <div class="painel ${pub ? '' : 'atencao'}"><h3>🌐 ${esc(nomeFilial(fid))}</h3>
         <p><span class="tag ${pub ? 'verde' : 'amarelo'}">${pub ? 'Publicada' : 'Rascunho: ainda não aparece no site'}</span>${pub && f.publicadaEm ? ` <small style="color:var(--muted)">desde ${dataBR(f.publicadaEm)}</small>` : ''}</p>
-        <p class="desc-mod" style="margin:.4rem 0">Endereço: <b>${esc(url)}</b></p>
+        <p class="desc-mod pg-url">Endereço no site:<br><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https?:\/\//, ''))}</a></p>
         <p style="display:flex;gap:.5rem;flex-wrap:wrap">
           <button class="btn sec" onclick="previaPagina('${esc(fid)}')">👁 Pré-visualizar</button>
           ${pub ? `<a class="btn sec" href="${esc(url)}" target="_blank" rel="noopener">Abrir no site</a>
