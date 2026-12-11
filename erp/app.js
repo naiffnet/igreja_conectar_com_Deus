@@ -18,13 +18,13 @@ const tabela = k => (db[k] = db[k] || []);
 const PERFIS = {
   pastor:     { nome: 'Pastor / Administrador', icone: '👑', desc: 'Acesso total, inclusive gabinete pastoral', mods: '*' },
   secretaria: { nome: 'Secretaria', icone: '🗂️', desc: 'Pessoas, cultos, eventos, escola, comunicação',
-                mods: ['painel','acervo','pessoas','familias','visitantes','ministerios','bloqueios','gcs','relatoriosGc','cultos','eventos','inscricoes','escalas','kids','expedicionarios','expEquipes','expEncontros','expPontos','trilha','turmas','matriculas','oracao','avisos','patrimonio','documentos','atas','listas'] },
+                mods: ['painel','calendario','compromissos','acervo','pessoas','familias','visitantes','ministerios','bloqueios','gcs','relatoriosGc','cultos','eventos','inscricoes','escalas','kids','expedicionarios','expEquipes','expEncontros','expPontos','trilha','turmas','matriculas','oracao','avisos','patrimonio','documentos','atas','listas'] },
   tesouraria: { nome: 'Tesouraria', icone: '💰', desc: 'Financeiro, missões e patrimônio',
-                mods: ['painel','acervo','financeiro','contas','missoes','patrimonio','eventos','inscricoes'] },
+                mods: ['painel','calendario','compromissos','acervo','financeiro','contas','missoes','patrimonio','eventos','inscricoes'] },
   lider:      { nome: 'Líder de Ministério', icone: '🎯', desc: 'Ministérios, escalas, eventos, kids',
-                mods: ['painel','acervo','ministerios','escalas','bloqueios','eventos','inscricoes','kids','expedicionarios','expEquipes','expEncontros','expPontos','avisos','oracao'] },
+                mods: ['painel','calendario','compromissos','acervo','ministerios','escalas','bloqueios','eventos','inscricoes','kids','expedicionarios','expEquipes','expEncontros','expPontos','avisos','oracao'] },
   gc:         { nome: 'Líder de GC', icone: '🏠', desc: 'Seu Grupo de Conexão e relatórios',
-                mods: ['painel','acervo','gcs','relatoriosGc','visitantes','trilha','oracao'] }
+                mods: ['painel','calendario','compromissos','acervo','gcs','relatoriosGc','visitantes','trilha','oracao'] }
 };
 let perfil = Nuvem.ativa ? null : sessionStorage.getItem('conectar_perfil');
 let usuario = null; // na nuvem: { user_id, email, nome, papel, gc }
@@ -448,6 +448,28 @@ const MODULOS = [
       + (r.tipo?.startsWith('Assembleia') ? ` <button class="btn peq sec" onclick="imprimirEdital('${r.id}')">📣 Edital</button> <button class="btn peq sec" onclick="listaAssembleia('${r.id}')">✍ Lista</button>` : '') },
   { id: 'listas', nome: 'Listas e WhatsApp', icone: '📇', custom: renderListas },
 
+  { id: 'calendario', nome: 'Calendário da igreja', icone: '📅', custom: renderCalendario },
+  { id: 'compromissos', nome: 'Compromissos e reuniões', icone: '📌',
+    desc: 'Reuniões de liderança, ensaios, visitas e a agenda do pastor. Tudo aparece no Calendário. Compromissos marcados "Só o pastor" ficam visíveis apenas para ele.',
+    filtro: 'tipo', ordem: 'data', validar: validarCompromisso, esconder: compromissoOculto,
+    campos: [
+      { k: 'titulo', l: 'Compromisso', req: 1, largo: 1 },
+      { k: 'tipo', l: 'Tipo', t: 'select', op: ['Reunião de liderança', 'Reunião de ministério', 'Ensaio', 'Visita', 'Agenda do pastor', 'Outro'] },
+      { k: 'para', l: 'Para quem', t: 'select', op: ['Toda a liderança', 'Um ministério', 'Só o pastor'] },
+      { k: 'ministerio', l: 'Ministério (se for de um ministério)', t: 'select', ref: 'ministerios', vazio: 1 },
+      { k: 'data', l: 'Data', t: 'date', req: 1, padrao: hojeISO },
+      { k: 'hora', l: 'Início', t: 'time' },
+      { k: 'horaFim', l: 'Fim', t: 'time' },
+      { k: 'local', l: 'Local' },
+      { k: 'repete', l: 'Repetição', t: 'select', op: COMPROMISSO_REPETE },
+      { k: 'ate', l: 'Repetir até (vazio = sem fim)', t: 'date' },
+      { k: 'obs', l: 'Observações / pauta', t: 'textarea', largo: 1 }
+    ],
+    colunas: ['data', 'hora', 'titulo', 'tipo', '_para', 'local', '_rep'],
+    calc: { _para: r => esc(r.para === 'Um ministério' ? nomeDe('ministerios', r.ministerio) : (r.para || 'Toda a liderança')),
+            _rep: r => r.repete && r.repete !== 'Não se repete' ? `<span class="tag azul">${esc(r.repete.toLowerCase())}${r.ate ? ' até ' + dataBR(r.ate) : ''}</span>` : '' },
+    rotulos: { _para: 'Para quem', _rep: 'Repetição' } },
+
   { id: 'pagarReceber', nome: 'A pagar e a receber', icone: '⏳', custom: renderPagarReceber },
   { id: 'relatoriosFin', nome: 'Relatórios financeiros', icone: '📄', custom: renderRelatoriosFin },
   { id: 'financeiro', nome: 'Lançamentos', icone: '💰',
@@ -530,7 +552,7 @@ const EXPEDICAO = { abas: ['expedicionarios', 'expEquipes', 'expEncontros', 'exp
   rotulos: { expedicionarios: 'Expedicionários', expEquipes: 'Equipes', expEncontros: 'Encontros', expPontos: 'Pontos' } };
 const MENU = [
   { itens: ['painel'] },
-  { secao: 'Agenda', icone: '📅', itens: ['eventos', 'inscricoes'] },
+  { secao: 'Agenda', icone: '📅', itens: ['calendario', 'compromissos', 'eventos', 'inscricoes'] },
   { secao: 'Secretaria', icone: '🗂️', itens: [
     { sub: 'Pessoas' }, 'pessoas', 'familias',
     { sub: 'Registros oficiais' }, 'cultos', 'documentos', 'atas',
@@ -561,7 +583,8 @@ const RELACIONADOS = {
   expEncontros: ['acervo:faixas'], expPontos: ['acervo:faixas'],
   missoes: ['financeiro'],
   trilha: ['turmas', 'gcs', 'visitantes', 'acervo:escola'], turmas: ['matriculas', 'trilha', 'acervo:escola'], matriculas: ['turmas', 'trilha'],
-  eventos: ['inscricoes', 'financeiro'], inscricoes: ['eventos', 'financeiro'],
+  calendario: ['compromissos', 'eventos', 'escalas'], compromissos: ['calendario', 'eventos'],
+  eventos: ['calendario', 'inscricoes', 'financeiro'], inscricoes: ['eventos', 'financeiro'],
   financeiro: ['pagarReceber', 'contas', 'relatoriosFin'], pagarReceber: ['financeiro', 'contas'], contas: ['financeiro', 'pagarReceber'],
   relatoriosFin: ['financeiro', 'contas'], patrimonio: ['financeiro']
 };
@@ -820,7 +843,7 @@ function renderLista(m) {
 }
 function linhasFiltradas(m) {
   const st = estado[m.id] || {};
-  let rows = tabela(m.id).slice();
+  let rows = tabela(m.id).filter(r => !m.esconder?.(r));   // registros que este perfil não deve nem saber que existem
   if (st.filtro) rows = rows.filter(r => r[m.filtro] === st.filtro);
   if (st.busca) {
     const b = st.busca.toLowerCase();
@@ -925,7 +948,6 @@ function renderPainel() {
   const aniv = pessoas.filter(p => p.status !== 'Inativo' && (p.nascimento || '').slice(5, 7) === mm).sort((a, b) => a.nascimento.slice(8).localeCompare(b.nascimento.slice(8)));
   const orac = tabela('oracao').filter(o => o.status !== 'Respondido' && !MOD.oracao.oculta(o));
   const novos = tabela('visitantes').slice().sort((a, b) => (b.data || '').localeCompare(a.data || '')).slice(0, 6);
-  const eventos = tabela('eventos').filter(e => (e.data || '') >= hojeISO()).sort((a, b) => a.data.localeCompare(b.data)).slice(0, 5);
   const maxC = Math.max(1, ...cultos.map(c => (+c.adultos || 0) + (+c.criancas || 0)));
   const vFin = pode('financeiro');
 
@@ -958,9 +980,11 @@ function renderPainel() {
       <div class="painel"><h3>🙏 Pedidos de oração em aberto</h3>
         ${orac.length ? `<ul class="lista-p">${orac.slice(0, 6).map(o => `<li><span>${esc(String(o.pedido).slice(0, 70))}</span><small>${dataBR(o.data)}</small></li>`).join('')}</ul>` : '<p class="desc-mod">Nenhum pedido em aberto.</p>'}
       </div>
-      <div class="painel"><h3>📅 Próximos eventos</h3>
-        ${eventos.length ? `<ul class="lista-p">${eventos.map(e => `<li><span>${esc(e.titulo)}</span><b>${dataBR(e.data)}</b></li>`).join('')}</ul>` : '<p class="desc-mod">Nenhum evento futuro cadastrado.</p>'}
-      </div>
+      ${(() => { const l = agendaItens(hojeISO(), addDias(hojeISO(), 7)).filter(i => i.tipo !== 'escala').slice(0, 10);
+        return `<div class="painel"><h3>📅 Próximos 7 dias</h3>
+        ${l.length ? `<ul class="lista-p">${l.map(i => `<li><span><i class="cal-ponto" style="--c:${AGENDA_TIPOS[i.tipo].cor}"></i>${esc(i.titulo)}</span>
+          <b>${dataBR(i.data).slice(0, 5)}${i.hora ? ' ' + i.hora : ''}</b></li>`).join('')}</ul>` : '<p class="desc-mod">Nada marcado para os próximos dias.</p>'}
+        <p class="desc-mod" style="margin:.6rem 0 0"><a href="#calendario">Abrir o calendário</a></p></div>`; })()}
       ${vFin ? `<div class="painel"><h3>💰 Financeiro do mês</h3><ul class="lista-p">
         <li><span>Entradas</span><b style="color:var(--verde)">${brl(ent)}</b></li>
         <li><span>Saídas</span><b style="color:var(--vermelho)">${brl(sai)}</b></li>

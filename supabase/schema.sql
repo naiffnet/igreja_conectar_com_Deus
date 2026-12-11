@@ -72,6 +72,8 @@ begin
   if t = 'oracao' and coalesce(d->>'sigiloso','') = 'Sim' then return false; end if;
   -- Configurações gerais (sem dados pessoais): todos os perfis leem
   if t = '_meta' then return true; end if;
+  -- Agenda: compromissos de toda a liderança; os marcados "Só o pastor", só ele vê
+  if t = 'compromissos' then return coalesce(d->>'para','') <> 'Só o pastor'; end if;
 
   if p = 'secretaria' then
     return t not in ('financeiro','contas','missoes');
@@ -105,6 +107,7 @@ begin
   if p = 'pastor' then return true; end if;
   if t = 'pastoral' then return false; end if;
   if t = 'oracao' and coalesce(d->>'sigiloso','') = 'Sim' then return false; end if;
+  if t = 'compromissos' then return coalesce(d->>'para','') <> 'Só o pastor'; end if;
 
   if p = 'secretaria' then
     return t not in ('financeiro','contas','missoes');

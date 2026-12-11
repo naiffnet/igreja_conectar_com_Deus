@@ -269,3 +269,38 @@ button.ac-falta:hover{border-color:var(--teal);background:#f3fbfa}
 .ac-versao{border:1px solid var(--borda);border-radius:10px;padding:.6rem .9rem;margin-bottom:.6rem}
 .ac-versao summary{cursor:pointer;font-weight:600}
 @media (max-width:700px){.ac-doc{padding:1.1rem}}.ac-importar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:-.4rem 0 1rem}
+
+/* ---------- Agenda / Calendário ---------- */
+.cal-barra{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:space-between;align-items:center;margin-bottom:.8rem}
+.cal-nav{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}
+.cal-nav h3{margin:0 0 0 .5rem;font-size:1.15rem}
+.cal-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.9rem}
+.cal-chip{font:inherit;font-size:.76rem;font-weight:600;padding:.2rem .65rem;border-radius:999px;cursor:pointer;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 14%,#fff);color:#1d2528}
+.cal-chip::before{content:'';display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--c);margin-right:.35rem}
+.cal-chip.off{background:#fff;border-color:var(--borda);color:var(--muted);text-decoration:line-through}
+.cal-chip.off::before{background:#cfd8da}
+.cal-mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--borda);gap:1px;border:1px solid var(--borda);border-radius:var(--raio);overflow:hidden}
+.cal-cab{background:#f4f7f7;text-align:center;font-size:.75rem;font-weight:700;color:var(--muted);padding:.4rem 0;text-transform:uppercase}
+.cal-dia{background:#fff;min-height:108px;padding:.3rem;display:flex;flex-direction:column;gap:2px;min-width:0}
+.cal-dia.fora{background:#fafbfb}
+.cal-dia.fora .cal-num{color:#b5c1c3}
+.cal-num{font:inherit;font-size:.8rem;font-weight:700;border:0;background:none;cursor:pointer;align-self:flex-start;padding:.1rem .35rem;border-radius:999px;color:var(--texto)}
+.cal-num:hover{background:#eef6f6}
+.cal-dia.hoje .cal-num{background:var(--teal);color:#fff}
+.cal-item{display:block;font-size:.72rem;line-height:1.25;padding:.12rem .35rem;border-radius:5px;background:color-mix(in srgb,var(--c) 13%,#fff);border-left:3px solid var(--c);color:var(--texto);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-item:hover{background:color-mix(in srgb,var(--c) 24%,#fff)}
+.cal-item small{display:block;color:var(--muted);white-space:normal}
+.cal-mais{font:inherit;font-size:.7rem;border:0;background:none;color:var(--teal-d);cursor:pointer;text-align:left;padding:.1rem .35rem}
+.cal-semana{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);overflow:hidden}
+.cal-linha{display:flex;gap:1rem;padding:.7rem 1rem;border-top:1px solid var(--borda)}
+.cal-linha:first-child{border-top:0}
+.cal-linha.hoje{background:#f1faf9}
+.cal-data{width:64px;flex:none;display:flex;flex-direction:column;align-items:center}
+.cal-data b{font-size:1.4rem;line-height:1}
+.cal-data small{color:var(--muted);font-size:.72rem}
+.cal-linha.hoje .cal-data b{color:var(--teal-d)}
+.cal-lista{flex:1;display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.cal-lista .cal-item{font-size:.85rem;white-space:normal;padding:.35rem .6rem}
+.cal-vazio{color:#b5c1c3}
+.cal-ponto{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--c);margin-right:.45rem}
+@media (max-width:700px){.cal-dia{min-height:70px}.cal-dia .cal-item{font-size:0;height:6px;padding:0;border-left:0;background:var(--c)}.cal-mais{font-size:.62rem}}
