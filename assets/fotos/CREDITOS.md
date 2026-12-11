@@ -22,6 +22,7 @@ Para trocar uma foto, salve a foto real com o **mesmo nome de arquivo** e o site
 | criancas.jpg, adolescentes.jpg, jovens.jpg | Novas Gerações | photo-1786293424429-c181dea1d5f3, photo-1702564635728-7aeacaa370c8, photo-1569617084133-26942bb441f2 |
 | gc.jpg | GC's, Próximos passos e tela de entrada do ERP | photo-1764174861943-a7914825311f |
 | escola.jpg | Seminário | photo-1460518451285-97b6aa326961 |
+| casais.jpg | Ministério Casais e Família (pop-up e página Casais) | photo-1773870545292-3878d72a7b4e (Diogo Albuquerque) |
 
 ## Fotos dos ministérios (pop-up "Desejo participar")
 Cada ministério aponta para uma foto no campo `foto` de `assets/dados.js`. Para usar uma foto própria do ministério,

@@ -54,7 +54,7 @@ const MINISTERIOS_BASE = [
   { nome: 'Casais e Família', icone: '💍', desc: 'Fortalecer casamentos e famílias.',
     pensamos: 'Casamentos firmes em Cristo fazem famílias firmes. Caminhamos ao lado dos casais, dos noivos aos que têm muitos anos juntos, com ensino, amizade e cuidado.',
     verso: 'O cordão de três dobras não se rompe com facilidade.', ref: 'Eclesiastes 4.12',
-    atua: 'No encontro mensal de casais, no curso de noivos, nos casais mentores, no retiro anual e no aconselhamento pastoral.', foto: 'assets/fotos/abraco.jpg' },
+    atua: 'No encontro mensal de casais, no curso de noivos, nos casais mentores, no retiro anual e no aconselhamento pastoral.', foto: 'assets/fotos/casais.jpg' },
   /* Áreas de apoio sugeridas pela pesquisa (modelo de igreja moderna) */
   { nome: 'Recepção e Diaconia', icone: '👋', desc: 'Boas-vindas, portaria, organização do culto e Santa Ceia.', apoio: true },
   { nome: 'Mídia e Comunicação', icone: '🎥', desc: 'Transmissões, redes sociais, telão, som e fotografia.', apoio: true },
