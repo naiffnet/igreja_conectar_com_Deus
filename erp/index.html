@@ -7,7 +7,7 @@
 <link rel="icon" href="../assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="erp.css?v=202612110029">
+<link rel="stylesheet" href="erp.css?v=202612111721">
 </head>
 <body>
 
@@ -50,7 +50,7 @@
     <header class="barra">
       <button class="icone" id="btn-menu" aria-label="Menu">☰</button>
       <h2 id="titulo">Painel</h2>
-      <div class="usuario"><small id="nuvem-status"></small><span id="perfil-atual"></span><button class="link" onclick="sair()">Sair</button></div>
+      <div class="usuario"><span id="filial-sel" class="filial-sel" hidden></span><small id="nuvem-status"></small><span id="perfil-atual"></span><button class="link" onclick="sair()">Sair</button></div>
     </header>
     <nav id="relacionados" class="relacionados" hidden></nav>
     <main id="conteudo" class="conteudo"></main>
@@ -74,12 +74,13 @@
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=202612110029"></script>
-<script src="../assets/dados.js?v=202612110029"></script>
-<script src="nuvem.js?v=202612110029"></script>
-<script src="agenda.js?v=202612110029"></script>
-<script src="acervo-base.js?v=202612110029"></script>
-<script src="acervo.js?v=202612110029"></script>
-<script src="app.js?v=202612110029"></script>
+<script src="config.js?v=202612111721"></script>
+<script src="../assets/dados.js?v=202612111721"></script>
+<script src="nuvem.js?v=202612111721"></script>
+<script src="agenda.js?v=202612111721"></script>
+<script src="filiais.js?v=202612111721"></script>
+<script src="acervo-base.js?v=202612111721"></script>
+<script src="acervo.js?v=202612111721"></script>
+<script src="app.js?v=202612111721"></script>
 </body>
 </html>

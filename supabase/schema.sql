@@ -14,6 +14,7 @@ create table if not exists public.erp_usuarios (
   nome       text,
   papel      text check (papel in ('pastor','secretaria','tesouraria','lider','gc')),
   gc         text,          -- para o líder de GC: o id do GC que ele lidera
+  filial     text,          -- congregação (vazio = sede; Pastor sem congregação = pastor presidente)
   criado_em  timestamptz not null default now()
 );
 
@@ -58,20 +59,53 @@ language sql stable security definer set search_path = public as $$
                  where tabela = 'pessoas' and id = pid and dados->>'gc' = public.erp_meu_gc())
 $$;
 
--- ---------- Regras de acesso por perfil ----------
+alter table public.erp_usuarios add column if not exists filial text;
+
+-- ---------- Funções de apoio ----------
+create or replace function public.erp_minha_filial() returns text
+language sql stable security definer set search_path = public as $$
+  select filial from public.erp_usuarios where user_id = auth.uid()
+$$;
+
+-- Id da sede: a congregação marcada como sede (ou Eldorado do Sul, antes do primeiro cadastro)
+create or replace function public.erp_sede() returns text
+language sql stable security definer set search_path = public as $$
+  select coalesce((select id from public.erp_registros
+                   where tabela = 'filiais' and dados->>'sede' = 'Sim' order by id limit 1), 'eldoradodosul')
+$$;
+
+-- O usuário logado é o pastor presidente (Pastor sem congregação)?
+create or replace function public.erp_rede() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.erp_usuarios
+                 where user_id = auth.uid() and papel = 'pastor' and filial is null)
+$$;
+
+-- O registro (dados) é da congregação do usuário logado?
+create or replace function public.erp_na_minha_filial(d jsonb) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(nullif(d->>'filial', ''), public.erp_sede())
+       = coalesce(public.erp_minha_filial(), public.erp_sede())
+$$;
+
+-- ---------- Regras de acesso por perfil e congregação ----------
 -- Leitura
 create or replace function public.erp_pode_ler(t text, d jsonb) returns boolean
 language plpgsql stable security definer set search_path = public as $$
 declare p text := public.erp_papel(); g text := public.erp_meu_gc();
 begin
   if p is null then return false; end if;
+  if public.erp_rede() then return true; end if;
+  -- Configurações gerais e a lista de congregações (sem dados pessoais): todos os perfis leem
+  if t = '_meta' then return true; end if;
+  if t = 'filiais' then return true; end if;
+  -- Daqui para baixo: só registros da própria congregação
+  if not public.erp_na_minha_filial(d) then return false; end if;
   if p = 'pastor' then return true; end if;
   -- Gabinete pastoral: só o pastor
   if t = 'pastoral' then return false; end if;
   -- Pedidos de oração sigilosos: só o pastor
   if t = 'oracao' and coalesce(d->>'sigiloso','') = 'Sim' then return false; end if;
-  -- Configurações gerais (sem dados pessoais): todos os perfis leem
-  if t = '_meta' then return true; end if;
   -- Agenda: compromissos de toda a liderança; os marcados "Só o pastor", só ele vê
   if t = 'compromissos' then return coalesce(d->>'para','') <> 'Só o pastor'; end if;
 
@@ -104,6 +138,13 @@ language plpgsql stable security definer set search_path = public as $$
 declare p text := public.erp_papel(); g text := public.erp_meu_gc();
 begin
   if p is null then return false; end if;
+  if public.erp_rede() then return true; end if;
+  -- Congregações: o pastor local só altera o cadastro da própria
+  if t = 'filiais' then return p = 'pastor' and d->>'id' = public.erp_minha_filial(); end if;
+  -- Configurações gerais: pastor e secretaria (como antes)
+  if t = '_meta' then return p in ('pastor','secretaria'); end if;
+  -- Daqui para baixo: só registros da própria congregação
+  if not public.erp_na_minha_filial(d) then return false; end if;
   if p = 'pastor' then return true; end if;
   if t = 'pastoral' then return false; end if;
   if t = 'oracao' and coalesce(d->>'sigiloso','') = 'Sim' then return false; end if;
@@ -147,16 +188,31 @@ create policy "registros: excluir" on public.erp_registros for delete to authent
 drop policy if exists "usuarios: ver"     on public.erp_usuarios;
 drop policy if exists "usuarios: alterar" on public.erp_usuarios;
 drop policy if exists "usuarios: excluir" on public.erp_usuarios;
-create policy "usuarios: ver"     on public.erp_usuarios for select to authenticated
-  using (user_id = auth.uid() or public.erp_papel() = 'pastor');
+-- Vê: a própria conta; o presidente vê todos; o pastor local vê os da congregação dele
+-- e as contas novas ainda sem perfil (para poder liberar quem chegou).
+create policy "usuarios: ver" on public.erp_usuarios for select to authenticated
+  using (user_id = auth.uid() or public.erp_rede()
+         or (public.erp_papel() = 'pastor'
+             and (papel is null or coalesce(filial, public.erp_sede()) = public.erp_minha_filial())));
+-- Altera: o presidente, qualquer um; o pastor local, só para a própria congregação
+-- e sem criar outro pastor.
 create policy "usuarios: alterar" on public.erp_usuarios for update to authenticated
-  using (public.erp_papel() = 'pastor') with check (public.erp_papel() = 'pastor');
+  using (public.erp_rede()
+         or (public.erp_papel() = 'pastor'
+             and (papel is null or coalesce(filial, public.erp_sede()) = public.erp_minha_filial())))
+  with check (public.erp_rede()
+              or (public.erp_papel() = 'pastor' and filial = public.erp_minha_filial()
+                  and (papel is distinct from 'pastor' or user_id = auth.uid())));
 create policy "usuarios: excluir" on public.erp_usuarios for delete to authenticated
-  using (public.erp_papel() = 'pastor' and user_id <> auth.uid());
+  using (public.erp_rede() and user_id <> auth.uid());
+
 
 drop policy if exists "auditoria: pastor le" on public.erp_auditoria;
-create policy "auditoria: pastor le" on public.erp_auditoria for select to authenticated
-  using (public.erp_papel() = 'pastor');
+drop policy if exists "auditoria: ler"       on public.erp_auditoria;
+create policy "auditoria: ler" on public.erp_auditoria for select to authenticated
+  using (public.erp_rede()
+         or (public.erp_papel() = 'pastor' and tabela not in ('_meta','filiais')
+             and public.erp_na_minha_filial(coalesce(depois, antes))));
 -- (nenhuma regra de alterar/excluir na auditoria: ninguém consegue apagar)
 
 -- Visitantes do site (anon) não acessam nada destas tabelas.
@@ -218,8 +274,12 @@ begin
   if old.user_id = auth.uid() and old.papel = 'pastor' and new.papel is distinct from 'pastor' then
     raise exception 'Você não pode tirar o seu próprio acesso de pastor.';
   end if;
+  if old.user_id = auth.uid() and old.papel = 'pastor' and old.filial is null and new.filial is not null then
+    raise exception 'O pastor presidente não pode se mudar para uma congregação. Outro presidente precisa fazer isso.';
+  end if;
   return new;
 end $$;
+
 -- ---------- Site público: lista de GCs ----------
 -- O visitante do site (sem login) só recebe estes campos dos GCs ativos.
 -- Endereço da casa, anfitrião e telefones NUNCA saem daqui.

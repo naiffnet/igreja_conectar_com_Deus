@@ -10,8 +10,10 @@ const dataBR = d => d ? d.split('-').reverse().join('/') : '';
 const mesAtual = () => hojeISO().slice(0, 7);
 /* Com a nuvem ligada (config.js), `db` vem do Supabase e nada fica no navegador.
    Sem a chave, funciona como protótipo, salvando no navegador. */
-let db = Nuvem.ativa ? {} : dbLer();
-const salvar = () => Nuvem.ativa ? Nuvem.salvar(db) : dbSalvar(db);
+/* `dbTodo` tem todas as congregações; `db` é o que a tela mostra (ver filiais.js). */
+let dbTodo = Nuvem.ativa ? {} : dbLer();
+let db = dbTodo;
+const salvar = () => { fundir(); return Nuvem.ativa ? Nuvem.salvar(dbTodo) : dbSalvar(dbTodo); };
 const tabela = k => (db[k] = db[k] || []);
 
 /* ---------- Perfis de acesso ---------- */
@@ -125,7 +127,7 @@ const MODULOS = [
     ],
     colunas: ['nome', 'tipo', 'telefone', 'familia', 'gc', '_passo', 'status'],
     calc: { _passo: r => tagProximoPasso(r) }, rotulos: { _passo: 'Próximo passo' },
-    acoesExtra: r => `<button class="btn peq" onclick="ficha('${r.id}')">Ficha</button>` },
+    acoesExtra: r => `<button class="btn peq" onclick="ficha('${r.id}')">Ficha</button>` + botaoTransferir(r) },
 
   { id: 'familias', nome: 'Famílias', icone: '👨‍👩‍👧',
     desc: 'Agrupe as pessoas da mesma casa. Para incluir alguém, abra o cadastro da pessoa (ou da criança no Kids) e escolha a família. Quem estiver marcado como Responsável ou Cônjuge pode buscar as crianças no Kids.',
@@ -542,6 +544,30 @@ const MODULOS = [
     colunas: ['data', 'titulo', 'publico', 'texto'],
     acoesExtra: r => `<button class="btn peq sec" onclick="copiarAviso('${r.id}')">Copiar</button>` },
 
+  { id: 'filiais', nome: 'Congregações', icone: '⛪', so: 'pastor',
+    desc: 'Cada congregação da Conectar com Deus. O pastor presidente cadastra as novas e define a sede; o pastor de cada uma mantém em dia os dados dela (endereço, contatos e cultos fixos). Os cultos fixos aparecem sozinhos na Agenda.',
+    campos: [
+      { k: 'nome', l: 'Nome da congregação', req: 1, ph: 'Conectar com Deus · Guaíba' },
+      { k: 'cidade', l: 'Cidade', req: 1 },
+      { k: 'uf', l: 'UF', padrao: () => 'RS' },
+      { k: 'status', l: 'Situação', t: 'select', op: ['Em implantação', 'Ativa', 'Inativa'], padrao: () => 'Em implantação' },
+      { k: 'endereco', l: 'Endereço do templo', largo: 1, ph: 'Rua, número (vai aparecer no site)' },
+      { k: 'bairro', l: 'Bairro' },
+      { k: 'inicio', l: 'Início das atividades', t: 'date' },
+      { k: 'pastorNome', l: 'Pastor responsável' },
+      { k: 'whatsapp', l: 'WhatsApp da congregação', t: 'tel' },
+      { k: 'email', l: 'E-mail', t: 'email' },
+      { k: 'instagram', l: 'Instagram', ph: '@conectar...' },
+      { k: 'youtube', l: 'Canal do YouTube', t: 'url' },
+      { k: 'cultos', l: 'Cultos fixos (um por linha: dia, hora e nome)', t: 'textarea', largo: 1, ph: 'Domingo 19:00 Culto Céus e Terra\nQuarta 20:00 Culto Aviva-nos' },
+      { k: 'ceia', l: 'Santa Ceia', t: 'select', op: ['1º domingo do mês', 'A definir'], padrao: () => '1º domingo do mês' },
+      { k: 'financas', l: 'Finanças', t: 'select', op: ['Próprias', 'Pela sede'], padrao: () => 'Pela sede' },
+      { k: 'sede', l: 'É a sede?', t: 'select', op: ['Não', 'Sim'], padrao: () => 'Não' },
+      { k: 'obs', l: 'Observações', t: 'textarea', largo: 1 }
+    ],
+    colunas: ['nome', 'cidade', 'status', 'pastorNome', 'financas', 'sede'],
+    validar: validarFilial, aoSalvar: aoSalvarFilial, acoesExtra: acoesFilial, antesExcluir: bloqueioExcluirFilial, aoExcluir: aoExcluirFilial },
+  { id: 'historico', nome: 'Histórico de alterações', icone: '🕘', custom: renderHistorico, so: 'pastor' },
   { id: 'config', nome: 'Usuários e configurações', icone: '⚙️', custom: renderConfig, so: 'pastor' }
 ];
 const MOD = Object.fromEntries(MODULOS.filter(m => m.id).map(m => [m.id, m]));
@@ -566,7 +592,7 @@ const MENU = [
     { sub: 'Missões e Ação Social' }, 'missoes'] },
   { secao: 'Escolas', icone: '🎓', itens: ['acervo', 'trilha', { sub: 'Seminário Fundamentados no Propósito' }, 'turmas', 'matriculas'] },
   { secao: 'Financeiro', icone: '💰', itens: ['financeiro', 'pagarReceber', 'contas', 'relatoriosFin'] },
-  { secao: 'ADM', icone: '🏛️', itens: ['patrimonio', 'config'] }
+  { secao: 'ADM', icone: '🏛️', itens: ['filiais', 'patrimonio', 'historico', 'config'] }
 ];
 
 /* ---------- Áreas relacionadas: atalhos no topo de cada tela ----------
@@ -586,7 +612,8 @@ const RELACIONADOS = {
   calendario: ['compromissos', 'eventos', 'escalas'], compromissos: ['calendario', 'eventos'],
   eventos: ['calendario', 'inscricoes', 'financeiro'], inscricoes: ['eventos', 'financeiro'],
   financeiro: ['pagarReceber', 'contas', 'relatoriosFin'], pagarReceber: ['financeiro', 'contas'], contas: ['financeiro', 'pagarReceber'],
-  relatoriosFin: ['financeiro', 'contas'], patrimonio: ['financeiro']
+  relatoriosFin: ['financeiro', 'contas'], patrimonio: ['financeiro'],
+  filiais: ['config', 'historico'], historico: ['filiais', 'config'], config: ['filiais', 'historico']
 };
 const ACERVO_ROTULO = { escola: 'apostilas da Escola', faixas: 'material das faixas etárias', ministerios: 'manuais dos ministérios',
   gcs: 'roteiros de GC', processos: 'processos da igreja', lideranca: 'formação de líderes' };
@@ -697,13 +724,13 @@ async function entrarNuvem() {
   if (!u?.papel || !PERFIS[u.papel]) { $('#login-nuvem').hidden = true; $('#login-espera').hidden = false; return; }
   usuario = u; perfil = u.papel;
   $('#conteudo').innerHTML = '<p class="desc-mod">Carregando os dados…</p>';
-  try { db = await Nuvem.carregar(); }
+  try { definirDados(await Nuvem.carregar()); }
   catch (e) { alert('Não foi possível carregar os dados: ' + e.message); return; }
   iniciar();
 }
 async function recarregarNuvem() {
   if (!Nuvem.ativa || !perfil || Nuvem.ocupada()) return;
-  try { db = await Nuvem.carregar(); montarMenu(); rota(); } catch (e) { console.error(e); }
+  try { definirDados(await Nuvem.carregar()); montarMenu(); rota(); } catch (e) { console.error(e); }
 }
 window.addEventListener('nuvem-recarregar', recarregarNuvem);
 /* Ao voltar para a aba depois de um tempo, traz o que os outros lançaram */
@@ -715,7 +742,7 @@ async function sair() {
   if (Nuvem.ativa) {
     if (Nuvem.ocupada() && !confirm('Ainda há alterações sendo salvas. Sair mesmo assim?')) return;
     await Nuvem.sb.auth.signOut();
-    db = {}; usuario = null;
+    definirDados({}); usuario = null;
     $('#login-espera').hidden = true; $('#login-nuvem').hidden = false; $('#lg-senha').value = '';
   }
   sessionStorage.removeItem('conectar_perfil'); perfil = null; location.hash = '';
@@ -723,8 +750,10 @@ async function sair() {
 }
 
 function iniciar() {
+  if (!Nuvem.ativa) definirDados(dbLer());
   semear();
   migrar();
+  migrarFiliais();
   $('#login').hidden = true; $('#app').hidden = false;
   $('#perfil-atual').textContent = PERFIS[perfil].icone + ' ' + (usuario?.nome || PERFIS[perfil].nome);
   $('#perfil-atual').title = PERFIS[perfil].nome + (usuario?.email ? ' · ' + usuario.email : '');
@@ -740,6 +769,7 @@ function contadorMenu(id) {
        : id === 'pagarReceber' ? tabela('financeiro').filter(f => f.situacao === 'Pendente' && f.data < hojeISO()).length : 0;
 }
 function montarMenu() {
+  montarSeletorFilial();
   const link = (href, ids, icone, nome, n) =>
     `<a href="#${href}" data-ids="${ids.join(' ')}">${icone} ${esc(nome)}${n ? `<span class="badge">${n}</span>` : ''}</a>`;
   let html = '';
@@ -787,7 +817,7 @@ function desenharRelacionados(id) {
 /* ---------- Roteamento ---------- */
 function rota() {
   if (!perfil) return;
-  if (!Nuvem.ativa) db = dbLer();
+  if (!Nuvem.ativa) definirDados(dbLer());
   let id = location.hash.slice(1) || 'painel';
   if (!MOD[id] || !visivel(MOD[id])) id = 'painel';
   const m = MOD[id];
@@ -859,8 +889,9 @@ function linhasFiltradas(m) {
 function desenharTabela(m) {
   const rows = linhasFiltradas(m);
   if (!rows.length) { $('#tab').innerHTML = `<div class="vazio">Nenhum registro ainda. Clique em <b>+ Novo</b> para começar.</div>`; return; }
-  $('#tab').innerHTML = `<table><thead><tr>${m.colunas.map(k => `<th>${rotulo(m, k)}</th>`).join('')}<th></th></tr></thead><tbody>
-    ${rows.map(r => `<tr>${m.colunas.map(k => `<td class="${['pedido', 'texto', 'tema', 'ministerios', 'turma', 'modulo'].includes(k) ? 'quebra' : ''}">${valorCel(m, r, k)}</td>`).join('')}
+  const colF = mostrarColunaFilial(m);
+  $('#tab').innerHTML = `<table><thead><tr>${colF ? '<th>Congregação</th>' : ''}${m.colunas.map(k => `<th>${rotulo(m, k)}</th>`).join('')}<th></th></tr></thead><tbody>
+    ${rows.map(r => `<tr>${colF ? `<td>${esc(nomeFilial(filialDe(r)))}</td>` : ''}${m.colunas.map(k => `<td class="${['pedido', 'texto', 'tema', 'ministerios', 'turma', 'modulo'].includes(k) ? 'quebra' : ''}">${valorCel(m, r, k)}</td>`).join('')}
       <td class="acoes">${m.acoesExtra ? m.acoesExtra(r) : ''} ${m.oculta?.(r) ? '' : `<button class="btn peq sec" onclick="editar('${m.id}','${r.id}')">Editar</button>
       <button class="btn peq perigo" onclick="excluir('${m.id}','${r.id}')" aria-label="Excluir">✕</button>`}</td></tr>`).join('')}
     </tbody></table><div class="rodape-tab">${rows.length} registro(s)</div>`;
@@ -883,8 +914,10 @@ function dialogo(titulo, campos, valores, aoSalvar, extraHTML = '') {
 }
 function editar(mid, rid) {
   const m = MOD[mid], r = rid ? tabela(m.id).find(x => x.id === rid) : null;
-  const valores = r || Object.fromEntries(m.campos.filter(c => c.padrao).map(c => [c.k, c.padrao()]));
-  dialogo((rid ? 'Editar · ' : 'Novo · ') + m.nome, m.campos, valores, o => {
+  const campos = camposComFilial(m);   // em "Toda a rede", pergunta de qual congregação é
+  let valores = r || Object.fromEntries(m.campos.filter(c => c.padrao).map(c => [c.k, c.padrao()]));
+  if (campos !== m.campos) valores = { ...valores, filial: r ? filialDe(r) : sedeId() };
+  dialogo((rid ? 'Editar · ' : 'Novo · ') + m.nome, campos, valores, o => {
     const novo = { ...(r || { id: novoId() }), ...o };
     /* validar devolve: texto (regra; só o pastor pode abrir exceção),
        { aviso } (qualquer um pode confirmar) ou { texto } (erro, não salva) */
@@ -919,7 +952,10 @@ function campoHTML(c, v) {
   return `<label class="${cls}">${c.l}${c.req ? ' *' : ''}${inp}</label>`;
 }
 function excluir(mid, rid) {
+  const alvo = tabela(mid).find(r => r.id === rid), bloqueio = MOD[mid].antesExcluir?.(alvo);
+  if (bloqueio) return alert(bloqueio);
   if (!confirm('Excluir este registro? Esta ação não pode ser desfeita.')) return;
+  MOD[mid].aoExcluir?.(alvo);
   db[mid] = tabela(mid).filter(r => r.id !== rid); salvar(); montarMenu(); rota();
 }
 function exportarCSV(mid) {
@@ -956,6 +992,7 @@ function renderPainel() {
     <div class="boas-vindas">
       <div><b>${saud}!</b><p>Cada número deste painel é uma vida que Deus confiou à Conectar. Cuide de cada uma com carinho.</p></div>
     </div>
+    ${painelRede()}
     <div class="kpis">
       <div class="kpi dest"><small>Membros ativos</small><b>${membros}</b></div>
       <div class="kpi"><small>Pessoas cadastradas</small><b>${pessoas.length}</b></div>
@@ -2021,8 +2058,8 @@ function renderConfig() {
         <p class="desc-mod">${Nuvem.ativa ? 'Os dados ficam no banco da igreja (Supabase, São Paulo). O plano gratuito não faz backup automático: baixe uma cópia toda semana e guarde no Drive da igreja.'
           : 'No protótipo os dados ficam só neste navegador. Faça backup com frequência.'}</p>
         <p><button class="btn" onclick="backup()">⬇ Baixar backup (JSON)</button></p>
-        <p><label class="btn sec" style="display:inline-block">⬆ ${Nuvem.ativa ? 'Importar backup para a nuvem' : 'Restaurar backup'}<input type="file" accept=".json" hidden onchange="restaurar(this)"></label></p>
-        <p><button class="btn perigo" onclick="zerar()">Apagar todos os dados</button></p></div>
+        ${ehRede() ? `<p><label class="btn sec" style="display:inline-block">⬆ ${Nuvem.ativa ? 'Importar backup para a nuvem' : 'Restaurar backup'}<input type="file" accept=".json" hidden onchange="restaurar(this)"></label></p>
+        <p><button class="btn perigo" onclick="zerar()">Apagar todos os dados</button></p>` : '<p class="desc-mod">Restaurar backup e apagar dados ficam com o pastor presidente, porque valem para a rede inteira.</p>'}</div>
       <div class="painel"><h3>📱 QR Code para as lives</h3>
         <p class="desc-mod">QR Codes e faixas prontas para colocar na transmissão: quem assiste de casa abre o cadastro ou o pedido de oração direto no celular.</p>
         <p><a class="btn" href="../qr-live.html" target="_blank" rel="noopener">Abrir QR Codes</a></p></div>
@@ -2034,11 +2071,19 @@ async function listarUsuarios() {
   const el = $('#usuarios'); if (!el) return;
   if (error) { el.textContent = 'Erro ao ler usuários: ' + error.message; return; }
   const gcs = tabela('gcs').slice().sort((a, b) => a.nome.localeCompare(b.nome));
-  el.innerHTML = `<div class="tabela-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>GC (só líder de GC)</th><th></th></tr></thead><tbody>
+  /* Congregação: sem valor = sede (e, para o perfil Pastor, pastor presidente da rede inteira) */
+  const rede = ehRede(), colF = rede ? variasFiliais() || data.some(u => u.filial) : true;
+  const opsF = u => rede
+    ? `<option value="" ${!u.filial ? 'selected' : ''}>${u.papel === 'pastor' ? '🏛️ Toda a rede (presidente)' : '⛪ ' + esc(nomeFilial(sedeId())) + ' (sede)'}</option>`
+      + listaFiliais().map(f => `<option value="${esc(f.id)}" ${u.filial === f.id ? 'selected' : ''}>⛪ ${esc(nomeFilial(f.id))}</option>`).join('')
+    : `<option value="${esc(minhaFilial())}">⛪ ${esc(nomeFilial(minhaFilial()))}</option>`;
+  el.innerHTML = `${rede && colF ? '<p class="desc-mod">Um usuário com perfil <b>Pastor</b> e congregação "Toda a rede" é pastor presidente: vê e altera todas as congregações. Com uma congregação escolhida, é o pastor local dela.</p>' : ''}
+    <div class="tabela-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th>${colF ? '<th>Congregação</th>' : ''}<th>GC (só líder de GC)</th><th></th></tr></thead><tbody>
     ${data.map(u => `<tr data-u="${u.user_id}">
       <td><input class="u-nome" value="${esc(u.nome || '')}" placeholder="Nome"></td>
       <td>${esc(u.email || '')}</td>
-      <td><select class="u-papel"><option value="">⛔ Sem acesso</option>${Object.entries(PERFIS).map(([k, p]) => `<option value="${k}" ${u.papel === k ? 'selected' : ''}>${p.icone} ${p.nome}</option>`).join('')}</select></td>
+      <td><select class="u-papel"><option value="">⛔ Sem acesso</option>${Object.entries(PERFIS).filter(([k]) => rede || k !== 'pastor' || u.papel === 'pastor').map(([k, p]) => `<option value="${k}" ${u.papel === k ? 'selected' : ''}>${p.icone} ${p.nome}</option>`).join('')}</select></td>
+      ${colF ? `<td><select class="u-filial" ${rede ? '' : 'disabled'}>${opsF(u)}</select></td>` : ''}
       <td><select class="u-gc"><option value="">—</option>${gcs.map(g => `<option value="${g.id}" ${u.gc === g.id ? 'selected' : ''}>${esc(g.nome)}</option>`).join('')}</select></td>
       <td style="white-space:nowrap"><button class="btn peq" onclick="salvarUsuario('${u.user_id}')">Salvar</button>
         ${u.user_id === usuario.user_id ? '' : `<button class="btn peq perigo" onclick="removerUsuario('${u.user_id}')">Remover</button>`}</td></tr>`).join('')}
@@ -2048,19 +2093,23 @@ async function salvarUsuario(id) {
   const tr = document.querySelector(`tr[data-u="${id}"]`);
   const papel = tr.querySelector('.u-papel').value || null, gc = tr.querySelector('.u-gc').value || null;
   if (papel === 'gc' && !gc) return alert('Escolha o GC que este líder vai acompanhar.');
-  const { error } = await Nuvem.sb.from('erp_usuarios').update({ nome: tr.querySelector('.u-nome').value.trim(), papel, gc: papel === 'gc' ? gc : null }).eq('user_id', id);
+  // Pastor local só cadastra gente na própria congregação; o presidente escolhe qualquer uma
+  const filial = ehRede() ? (tr.querySelector('.u-filial')?.value || null) : minhaFilial();
+  if (!ehRede() && papel === 'pastor' && id !== usuario.user_id) return alert('Só o pastor presidente define quem é pastor de uma congregação.');
+  if (id === usuario.user_id && ehRede() && filial) return alert('Você é o pastor presidente: a sua conta precisa continuar em "Toda a rede".');
+  const { error } = await Nuvem.sb.from('erp_usuarios').update({ nome: tr.querySelector('.u-nome').value.trim(), papel, gc: papel === 'gc' ? gc : null, filial }).eq('user_id', id);
   if (error) return alert('Não foi possível salvar: ' + error.message);
   alert('Usuário atualizado. A mudança vale a partir do próximo login dele.');
   listarUsuarios();
 }
 async function removerUsuario(id) {
   if (!confirm('Remover o acesso desta pessoa ao sistema? A conta de login continua existindo, mas sem perfil.')) return;
-  const { error } = await Nuvem.sb.from('erp_usuarios').update({ papel: null, gc: null }).eq('user_id', id);
+  const { error } = await Nuvem.sb.from('erp_usuarios').update({ papel: null, gc: null, ...(ehRede() ? {} : { filial: minhaFilial() }) }).eq('user_id', id);
   if (error) return alert('Não foi possível remover: ' + error.message);
   listarUsuarios();
 }
 function backup() {
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify(Nuvem.ativa ? db : dbLer(), null, 2)], { type: 'application/json' })), download: `conectar-backup-${hojeISO()}.json` });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify((fundir(), dbTodo), null, 2)], { type: 'application/json' })), download: `conectar-backup-${hojeISO()}.json` });
   a.click();
 }
 function restaurar(inp) {
@@ -2073,17 +2122,17 @@ function restaurar(inp) {
         || Object.entries(novo).some(([k, v]) => !k.startsWith('_') && !Array.isArray(v)))
       return alert('Este arquivo não é um backup do sistema da Conectar. Nada foi alterado.');
     if (!confirm('Substituir TODOS os dados atuais por este backup?')) return;
-    db = novo; salvar(); migrar(); alert('Backup restaurado.'); montarMenu(); rota();
+    definirDados(novo); salvar(); migrar(); migrarFiliais(); alert('Backup restaurado.'); montarMenu(); rota();
   });
   inp.value = '';
 }
 function zerar() {
   if (Nuvem.ativa) {
     if (prompt('Isto apaga TODOS os dados da igreja no banco, para todos os usuários. Baixe um backup antes.\nPara confirmar, digite APAGAR:') !== 'APAGAR') return;
-    db = {}; semear(); salvar(); montarMenu(); rota(); return;
+    definirDados({}); semear(); migrarFiliais(); salvar(); montarMenu(); rota(); return;
   }
   if (!confirm('Apagar TODOS os dados do sistema neste navegador? Faça um backup antes. Esta ação não pode ser desfeita.')) return;
-  localStorage.removeItem(DB_KEY); db = {}; semear(); montarMenu(); rota();
+  localStorage.removeItem(DB_KEY); definirDados({}); semear(); migrarFiliais(); montarMenu(); rota();
 }
 
 /* ---------- Início ---------- */

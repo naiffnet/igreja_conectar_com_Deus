@@ -1,0 +1,271 @@
+/* =========================================================
+   Congregações (filiais) da Conectar com Deus
+   - Cada registro do ERP pertence a uma congregação (campo `filial`).
+     Registro sem o campo é da sede, por isso os dados antigos não mudam.
+   - O pastor presidente (perfil Pastor sem congregação definida) vê a rede
+     inteira e escolhe no topo qual congregação quer ver.
+   - Os demais usuários veem só a sua congregação. Na nuvem quem garante
+     isso é o banco (supabase/filiais.sql); aqui a tela só acompanha.
+   ========================================================= */
+
+const FILIAL_PADRAO = {
+  id: 'eldoradodosul', nome: 'Conectar com Deus · Eldorado do Sul', cidade: 'Eldorado do Sul', uf: 'RS',
+  sede: 'Sim', status: 'Ativa', financas: 'Próprias', ceia: '1º domingo do mês',
+  cultos: 'Domingo 19:00 Culto Céus e Terra\nQuarta 20:00 Culto Aviva-nos'
+};
+/* Tabelas da rede inteira (não pertencem a uma congregação) */
+const GLOBAIS = ['filiais', 'acervo', 'acervoAnexos'];
+
+let visaoDe = '';   // congregação que a tela está mostrando ('' = rede inteira)
+let verFilial = sessionStorage.getItem('conectar_ver_filial') || '';
+
+const listaFiliais = () => (dbTodo.filiais && dbTodo.filiais.length) ? dbTodo.filiais : [FILIAL_PADRAO];
+const filialPorId = id => listaFiliais().find(f => f.id === id);
+const sedeId = () => (listaFiliais().find(f => f.sede === 'Sim') || listaFiliais()[0]).id;
+const filialDe = r => (r && r.filial) || sedeId();
+const nomeFilial = id => { const f = filialPorId(id); return f ? (f.cidade || f.nome) : (id || ''); };
+const variasFiliais = () => listaFiliais().length > 1;
+
+/* Congregação do usuário logado. null = pastor presidente (rede inteira). */
+function minhaFilial() {
+  if (Nuvem.ativa) return usuario?.filial || null;
+  return sessionStorage.getItem('conectar_filial_demo') || null;   // demonstração: simula um usuário de outra congregação
+}
+const ehRede = () => perfil === 'pastor' && !minhaFilial();
+function filialAtual() {
+  if (!ehRede()) return minhaFilial() || sedeId();
+  return verFilial && filialPorId(verFilial) ? verFilial : '';
+}
+
+/* ---------- Visão: `db` mostra só a congregação escolhida; `dbTodo` tem tudo ---------- */
+function aplicarVisao() {
+  visaoDe = filialAtual();
+  if (!visaoDe) { db = dbTodo; return; }
+  db = {};
+  for (const [k, v] of Object.entries(dbTodo))
+    db[k] = Array.isArray(v) && !GLOBAIS.includes(k) ? v.filter(r => filialDe(r) === visaoDe) : v;
+}
+function definirDados(todo) { dbTodo = todo || {}; aplicarVisao(); }
+
+/* Antes de salvar: devolve para `dbTodo` o que mudou na visão (novos, alterados, excluídos) */
+function fundir() {
+  if (db === dbTodo) return;
+  const f = visaoDe, sede = sedeId();
+  for (const [k, v] of Object.entries(db)) {
+    if (!Array.isArray(v) || GLOBAIS.includes(k)) { dbTodo[k] = v; continue; }
+    if (f !== sede) v.forEach(r => { if (r && typeof r === 'object' && !r.filial) r.filial = f; });
+    const naVisao = new Set(v.map(r => r && r.id));
+    dbTodo[k] = (dbTodo[k] || []).filter(r => filialDe(r) !== f && !naVisao.has(r.id)).concat(v);
+  }
+}
+
+/* Primeira vez com congregações: cria o cadastro da sede com os cultos que o site já mostra */
+function migrarFiliais() {
+  if (!ehRede() || (dbTodo.filiais || []).length) return;
+  dbTodo.filiais = [{ ...FILIAL_PADRAO }];
+  if (db !== dbTodo) db.filiais = dbTodo.filiais;
+  salvar();
+}
+
+/* ---------- Seletor no topo ---------- */
+function montarSeletorFilial() {
+  const el = $('#filial-sel');
+  if (!el) return;
+  if (!variasFiliais() && !minhaFilial()) { el.innerHTML = ''; el.hidden = true; return; }
+  el.hidden = false;
+  if (ehRede()) {
+    el.innerHTML = `<select aria-label="Congregação" onchange="trocarFilial(this.value)">
+      <option value="">🏛️ Toda a rede</option>
+      ${listaFiliais().map(f => `<option value="${esc(f.id)}" ${f.id === visaoDe ? 'selected' : ''}>⛪ ${esc(nomeFilial(f.id))}${f.status === 'Ativa' ? '' : ' (' + esc(f.status || '') + ')'}</option>`).join('')}
+    </select>`;
+  } else el.innerHTML = `<span class="filial-fixa">⛪ ${esc(nomeFilial(filialAtual()))}</span>`;
+}
+function trocarFilial(id) {
+  verFilial = id;
+  sessionStorage.setItem('conectar_ver_filial', id);
+  if (Nuvem.ativa) aplicarVisao(); else definirDados(dbLer());
+  montarMenu(); rota();
+}
+
+/* No modo "Toda a rede", formulários e listas mostram de qual congregação é cada registro */
+const mostrarColunaFilial = m => !visaoDe && variasFiliais() && !GLOBAIS.includes(m.id);
+function camposComFilial(m) {
+  if (!mostrarColunaFilial(m)) return m.campos;
+  return [{ k: 'filial', l: 'Congregação', t: 'select', req: 1,
+    op: () => listaFiliais().filter(f => f.status !== 'Inativa').map(f => ({ v: f.id, t: nomeFilial(f.id) })) }, ...m.campos];
+}
+
+/* ---------- Cadastro de congregações ---------- */
+const slug = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+function slugUnico(base) {
+  let s = slug(base) || 'congregacao', n = 2;
+  const usados = new Set(listaFiliais().map(f => f.id));
+  while (usados.has(s)) s = slug(base) + n++;
+  return s;
+}
+const DIA_RX = /^\s*(domingo|segunda|ter[cç]a|quarta|quinta|sexta|s[aá]bado)(?:-feira)?\s*[,·-]?\s*(\d{1,2})\s*[:h]\s*(\d{2})?\s*[-–·,]?\s*(.*)$/i;
+const DIA_IDX = { domingo: 0, segunda: 1, terca: 2, 'terça': 2, quarta: 3, quinta: 4, sexta: 5, sabado: 6, 'sábado': 6 };
+/* "Domingo 19:00 Culto Céus e Terra" → { dia: 0, hora: '19:00', nome } */
+function lerCultos(txt) {
+  const ok = [], ruins = [];
+  for (const l of String(txt || '').split('\n').map(s => s.trim()).filter(Boolean)) {
+    const m = l.match(DIA_RX);
+    if (!m) { ruins.push(l); continue; }
+    ok.push({ dia: DIA_IDX[m[1].toLowerCase()], hora: `${m[2].padStart(2, '0')}:${m[3] || '00'}`, nome: m[4].trim() || 'Culto' });
+  }
+  return { ok, ruins };
+}
+/* Cultos fixos de um dia, das congregações que a tela está mostrando */
+function cultosFixosDo(iso) {
+  const w = diaSemana(iso), fs = visaoDe ? [filialPorId(visaoDe) || FILIAL_PADRAO] : listaFiliais().filter(f => f.status !== 'Inativa');
+  const prefixo = !visaoDe && fs.length > 1;
+  return fs.flatMap(f => lerCultos(f.cultos).ok.filter(c => c.dia === w).map(c => ({
+    hora: c.hora,
+    titulo: (prefixo ? nomeFilial(f.id) + ' · ' : '') + c.nome + (w === 0 && f.ceia === '1º domingo do mês' && +iso.slice(8) <= 7 ? ' · Santa Ceia' : '')
+  })));
+}
+
+function validarFilial(n, antigo) {
+  if (!ehRede()) {
+    if (!antigo) return { texto: 'Só o pastor presidente cadastra congregações.' };
+    if (antigo.id !== minhaFilial()) return { texto: 'Você só pode alterar os dados da sua congregação.' };
+    if (n.sede !== antigo.sede || n.status !== antigo.status || n.financas !== antigo.financas)
+      return { texto: 'Situação, sede e finanças são definidas pelo pastor presidente.' };
+  }
+  if (n.sede === 'Sim' && listaFiliais().some(f => f.sede === 'Sim' && f.id !== (antigo?.id)))
+    return { texto: 'Já existe uma congregação marcada como sede. Desmarque a outra primeiro.' };
+  if (antigo?.sede === 'Sim' && n.sede !== 'Sim') return { texto: 'A rede precisa de uma sede. Marque outra congregação como sede no lugar desta.' };
+  const { ruins } = lerCultos(n.cultos);
+  if (ruins.length) return { aviso: `Estas linhas dos cultos não foram entendidas e não vão aparecer na agenda:\n• ${ruins.join('\n• ')}\n\nUse o formato: Domingo 19:00 Culto Céus e Terra` };
+}
+function aoSalvarFilial(n, antigo) {
+  if (antigo) return;
+  n.id = slugUnico(n.cidade || n.nome);
+  // Ministérios oficiais entram "Em formação": o pastor local ativa os que a congregação já tem
+  const mins = (dbTodo.ministerios = dbTodo.ministerios || []);
+  MINISTERIOS_BASE.forEach(b => mins.push({ id: novoId(), nome: b.nome, icone: b.icone, desc: b.desc, status: 'Em formação', filial: n.id }));
+  if (db !== dbTodo && db.ministerios && db.ministerios !== mins) db.ministerios = mins.filter(r => filialDe(r) === visaoDe);
+}
+/* Congregação com cadastros não pode ser excluída (os dados ficariam sem dono): marque como Inativa */
+function bloqueioExcluirFilial(f) {
+  if (!f) return '';
+  if (!ehRede()) return 'Só o pastor presidente exclui congregações.';
+  if (f.sede === 'Sim') return 'A sede não pode ser excluída.';
+  const n = Object.entries(dbTodo).filter(([k, v]) => Array.isArray(v) && !GLOBAIS.includes(k) && k !== 'ministerios')
+    .reduce((s, [, v]) => s + v.filter(r => filialDe(r) === f.id).length, 0);
+  if (n) return `Esta congregação tem ${n} cadastro(s). Para encerrar, mude a situação para "Inativa": nada se perde.`;
+  return '';
+}
+/* Excluída: os ministérios criados automaticamente para ela saem junto */
+function aoExcluirFilial(f) {
+  dbTodo.ministerios = (dbTodo.ministerios || []).filter(m => filialDe(m) !== f.id);
+  if (db !== dbTodo && db.ministerios) db.ministerios = db.ministerios.filter(m => filialDe(m) !== f.id);
+}
+const acoesFilial = r => ehRede() && variasFiliais() && r.id !== visaoDe
+  ? `<button class="btn peq" onclick="trocarFilial('${esc(r.id)}')">Ver</button>` : '';
+
+/* ---------- Painel da rede (pastor presidente, "Toda a rede") ---------- */
+function painelRede() {
+  if (!ehRede() || visaoDe || !variasFiliais()) return '';
+  const mes = mesAtual(), de = (k, fid) => (dbTodo[k] || []).filter(r => filialDe(r) === fid);
+  const linhas = listaFiliais().map(f => {
+    const pes = de('pessoas', f.id), cultos = de('cultos', f.id).filter(c => c.adultos || c.criancas).sort((a, b) => a.data.localeCompare(b.data)).slice(-8);
+    const fin = de('financeiro', f.id).filter(x => (x.data || '').startsWith(mes) && realizado(x));
+    return {
+      f, membros: pes.filter(p => p.tipo === 'Membro' && p.status === 'Ativo').length, pessoas: pes.length,
+      gcs: de('gcs', f.id).filter(g => g.status !== 'Inativo').length,
+      novos: de('visitantes', f.id).filter(v => (v.data || '').startsWith(mes)).length,
+      media: cultos.length ? Math.round(cultos.reduce((s, c) => s + (+c.adultos || 0) + (+c.criancas || 0), 0) / cultos.length) : 0,
+      saldo: somaTipo(fin, 'Entrada') - somaTipo(fin, 'Saída')
+    };
+  });
+  const soma = k => linhas.reduce((s, l) => s + l[k], 0);
+  const saldoCel = l => l.f.financas === 'Pela sede' ? '<small style="color:var(--muted)">pela sede</small>'
+    : `<b style="color:${l.saldo >= 0 ? 'var(--verde)' : 'var(--vermelho)'}">${brl(l.saldo)}</b>`;
+  return `<div class="painel rede"><h3>🏛️ Rede de congregações</h3>
+    <div class="tabela-wrap"><table><thead><tr><th>Congregação</th><th>Situação</th><th>Membros ativos</th><th>Pessoas</th><th>GCs</th><th>Novos no mês</th><th>Média por culto</th><th>Saldo do mês</th><th></th></tr></thead><tbody>
+    ${linhas.map(l => `<tr><td><b>${esc(nomeFilial(l.f.id))}</b>${l.f.sede === 'Sim' ? ' <span class="tag azul">Sede</span>' : ''}</td>
+      <td><span class="tag ${corTag(l.f.status === 'Ativa' ? 'Ativo' : l.f.status === 'Inativa' ? 'Inativo' : 'Em formação')}">${esc(l.f.status || '')}</span></td>
+      <td>${l.membros}</td><td>${l.pessoas}</td><td>${l.gcs}</td><td>${l.novos}</td><td>${l.media}</td><td>${saldoCel(l)}</td>
+      <td class="acoes"><button class="btn peq" onclick="trocarFilial('${esc(l.f.id)}')">Ver</button></td></tr>`).join('')}
+    <tr class="total"><td><b>Total da rede</b></td><td></td><td><b>${soma('membros')}</b></td><td><b>${soma('pessoas')}</b></td><td><b>${soma('gcs')}</b></td><td><b>${soma('novos')}</b></td><td></td><td></td><td></td></tr>
+    </tbody></table></div></div>`;
+}
+
+/* ---------- Transferência de membro entre congregações (pastor presidente) ---------- */
+const botaoTransferir = r => ehRede() && variasFiliais() ? `<button class="btn peq sec" onclick="transferirPessoa('${r.id}')">↪ Transferir</button>` : '';
+function transferirPessoa(pid) {
+  const p = (dbTodo.pessoas || []).find(x => x.id === pid); if (!p) return;
+  const origem = filialDe(p), fam = p.familia && (dbTodo.familias || []).find(f => f.id === p.familia);
+  const campos = [
+    { k: 'destino', l: 'Para a congregação', t: 'select', req: 1,
+      op: () => listaFiliais().filter(f => f.id !== origem && f.status !== 'Inativa').map(f => ({ v: f.id, t: nomeFilial(f.id) })) },
+    ...(fam ? [{ k: 'familia', l: `Levar a família junto (${fam.nome})?`, t: 'select', op: ['Sim', 'Não'] }] : []),
+    { k: 'motivo', l: 'Observação (opcional)', t: 'textarea', largo: 1 }
+  ];
+  dialogo('Transferir · ' + p.nome, campos, { familia: 'Sim' }, o => {
+    if (!o.destino) { alert('Escolha a congregação de destino.'); return false; }
+    const nota = `Transferido(a) de ${nomeFilial(origem)} para ${nomeFilial(o.destino)} em ${dataBR(hojeISO())}.${o.motivo ? ' ' + o.motivo : ''}`;
+    const juntos = fam && o.familia === 'Sim';
+    const pessoas = juntos ? (dbTodo.pessoas || []).filter(x => x.familia === fam.id) : [p];
+    const kids = juntos ? (dbTodo.criancas || []).filter(x => x.familia === fam.id) : [];
+    // GC e ministérios são da congregação de origem: a pessoa entra sem eles na nova
+    pessoas.forEach(x => { x.filial = o.destino; x.gc = ''; x.ministerios = []; x.obs = [x.obs, nota].filter(Boolean).join('\n'); });
+    kids.forEach(x => { x.filial = o.destino; x.obs = [x.obs, nota].filter(Boolean).join('\n'); });
+    if (juntos) fam.filial = o.destino;
+    setTimeout(() => { aplicarVisao(); rota(); alert(`${pessoas.length + kids.length} cadastro(s) transferido(s) para ${nomeFilial(o.destino)}. Lá, o pastor local escolhe o GC e os ministérios.`); });
+  }, `<p class="desc-mod" style="margin:0">A ficha vai para a outra congregação com todo o histórico. O GC e os ministérios ficam em branco, porque são da congregação de origem.</p>`);
+}
+
+/* ---------- Histórico de alterações (vem do banco: erp_auditoria) ---------- */
+let historico = [];
+async function renderHistorico() {
+  const st = estado.historico = estado.historico || { tabela: '', acao: '' };
+  const mods = MODULOS.filter(m => m.id && m.campos).sort((a, b) => a.nome.localeCompare(b.nome));
+  $('#conteudo').innerHTML = `<p class="desc-mod">Toda criação, alteração e exclusão fica registrada pelo banco, com quem fez e quando. Ninguém consegue apagar este histórico.</p>
+    ${Nuvem.ativa ? `<div class="ferramentas">
+      <select id="h-tab"><option value="">Módulo: todos</option>${mods.map(m => `<option value="${m.id}" ${st.tabela === m.id ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}<option value="filiais" ${st.tabela === 'filiais' ? 'selected' : ''}>Congregações</option></select>
+      <select id="h-acao"><option value="">Ação: todas</option>${['criou', 'alterou', 'excluiu'].map(a => `<option ${st.acao === a ? 'selected' : ''}>${a}</option>`).join('')}</select>
+    </div><div class="caixa"><div class="tabela-wrap" id="tab">Carregando…</div></div>`
+    : '<div class="caixa"><div class="vazio">No modo demonstração não há histórico: ele é gravado pelo banco quando o sistema está na nuvem.</div></div>'}`;
+  if (!Nuvem.ativa) return;
+  $('#h-tab').onchange = e => { st.tabela = e.target.value; renderHistorico(); };
+  $('#h-acao').onchange = e => { st.acao = e.target.value; renderHistorico(); };
+  let q = Nuvem.sb.from('erp_auditoria').select('n,quando,quem,acao,tabela,id,antes,depois').order('n', { ascending: false }).limit(300);
+  if (st.tabela) q = q.eq('tabela', st.tabela);
+  if (st.acao) q = q.eq('acao', st.acao);
+  const [{ data, error }, us] = await Promise.all([q, Nuvem.sb.from('erp_usuarios').select('user_id,nome,email')]);
+  const el = $('#tab'); if (!el) return;
+  if (error) { el.textContent = 'Não foi possível ler o histórico: ' + error.message; return; }
+  const quem = Object.fromEntries((us.data || []).map(u => [u.user_id, u.nome || u.email]));
+  historico = (data || []).filter(h => h.tabela === '_meta' ? false : !visaoDe || h.tabela === 'filiais' || filialDe(h.depois || h.antes) === visaoDe);
+  if (!historico.length) { el.innerHTML = '<div class="vazio">Nenhuma alteração encontrada.</div>'; return; }
+  const cor = { criou: 'verde', alterou: 'azul', excluiu: 'vermelho' };
+  el.innerHTML = `<table><thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Módulo</th><th>Registro</th>${!visaoDe && variasFiliais() ? '<th>Congregação</th>' : ''}<th></th></tr></thead><tbody>
+    ${historico.map((h, i) => `<tr><td>${new Date(h.quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</td>
+      <td>${esc(quem[h.quem] || (h.quem ? 'usuário removido' : 'sistema'))}</td>
+      <td><span class="tag ${cor[h.acao] || ''}">${esc(h.acao)}</span></td>
+      <td>${esc(MOD[h.tabela]?.nome || (h.tabela === 'filiais' ? 'Congregações' : h.tabela))}</td>
+      <td class="quebra">${esc(rotuloRegistro(h.tabela, h.depois || h.antes))}</td>
+      ${!visaoDe && variasFiliais() ? `<td>${esc(h.tabela === 'filiais' ? '' : nomeFilial(filialDe(h.depois || h.antes)))}</td>` : ''}
+      <td class="acoes"><button class="btn peq sec" onclick="verAlteracao(${i})">Ver</button></td></tr>`).join('')}
+    </tbody></table><div class="rodape-tab">Últimas ${historico.length} alterações</div>`;
+}
+function rotuloRegistro(t, d) {
+  if (!d) return '';
+  if (t === 'oracao' && d.sigiloso === 'Sim') return '🔒 Pedido sigiloso';
+  return String(d.nome || d.titulo || d.descricao || d.tema || d.modulo || (d.data ? dataBR(d.data) : '') || d.id || '').slice(0, 80);
+}
+function verAlteracao(i) {
+  const h = historico[i], a = h.antes || {}, d = h.depois || {};
+  const campos = MOD[h.tabela]?.campos || [];
+  const rot = k => campos.find(c => c.k === k)?.l || (k === 'filial' ? 'Congregação' : k);
+  const txt = (k, v) => { const c = campos.find(c => c.k === k); const s = c ? textoCampo(c, v) : (typeof v === 'object' && v ? JSON.stringify(v) : String(v ?? ''));
+    return k === 'filial' ? nomeFilial(v) : s.length > 200 ? s.slice(0, 200) + '…' : s; };
+  const chaves = [...new Set([...Object.keys(a), ...Object.keys(d)])].filter(k => k !== 'id' && JSON.stringify(a[k]) !== JSON.stringify(d[k]));
+  abrirFicha(`<h3>${esc(h.acao[0].toUpperCase() + h.acao.slice(1))} · ${esc(MOD[h.tabela]?.nome || h.tabela)}</h3>
+    <p class="desc-mod">${new Date(h.quando).toLocaleString('pt-BR')} · ${esc(rotuloRegistro(h.tabela, d.id ? d : a))}</p>
+    ${chaves.length ? `<div class="tabela-wrap"><table><thead><tr><th>Campo</th><th>Antes</th><th>Depois</th></tr></thead><tbody>
+      ${chaves.map(k => `<tr><td>${esc(rot(k))}</td><td class="quebra">${esc(txt(k, a[k])) || '—'}</td><td class="quebra">${esc(txt(k, d[k])) || '—'}</td></tr>`).join('')}
+    </tbody></table></div>` : '<p class="desc-mod">Nenhum campo mudou.</p>'}`);
+}

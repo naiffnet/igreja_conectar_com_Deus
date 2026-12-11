@@ -69,6 +69,11 @@ button{font:inherit;cursor:pointer}
 .barra{display:flex;align-items:center;gap:1rem;background:#fff;border-bottom:1px solid var(--borda);padding:.8rem 1.5rem;position:sticky;top:0;z-index:5}
 .barra h2{margin:0;font-size:1.15rem;flex:1}
 .usuario{display:flex;align-items:center;gap:.8rem;font-size:.85rem;color:var(--muted)}
+.filial-sel select{padding:.35rem .6rem;border:1.5px solid var(--teal);border-radius:9px;font:inherit;font-weight:600;color:var(--teal-d);background:#fff;max-width:230px}
+.filial-fixa{font-weight:600;color:var(--teal-d);white-space:nowrap}
+.painel.rede{margin-bottom:1.2rem}
+.painel.rede table td,.painel.rede table th{padding:.5rem .6rem}
+.painel.rede tr.total td{background:#fafcfc;border-bottom:0}
 .icone{display:none;background:none;border:0;font-size:1.4rem}
 .link{background:none;border:0;color:var(--teal-d);font-weight:600}
 .conteudo{padding:1.5rem;max-width:1300px;width:100%}
@@ -227,6 +232,9 @@ td.passo i.meio{color:var(--amarelo)}
   .campos{grid-template-columns:1fr}
   .conteudo{padding:1rem}
   .relacionados{padding:.8rem 1rem 0}
+  .barra{flex-wrap:wrap;row-gap:.5rem}
+  .usuario{flex-wrap:wrap;gap:.5rem}
+  .filial-sel select{max-width:170px}
 }
 
 /* ===== Acervo de Ensino ===== */

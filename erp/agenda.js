@@ -50,11 +50,9 @@ function agendaItens(ini, fim) {
   const it = [], add = (tipo, data, hora, titulo, link, det = '') => it.push({ tipo, data, hora: hora || '', titulo, link, det });
   const ativo = r => r.status !== 'Inativo';
 
-  // Cultos fixos (horários do site) e o registro de cada culto
+  // Cultos fixos (cadastro de cada congregação) e o registro de cada culto
   for (const d of diasDoPeriodo(ini, fim)) {
-    const w = diaSemana(d);
-    if (w === 0) add('culto', d, '19:00', 'Culto Céus e Terra' + (+d.slice(8) <= 7 ? ' · Santa Ceia' : ''), pode('cultos') ? 'cultos' : '');
-    if (w === 3) add('culto', d, '20:00', 'Culto Aviva-nos', pode('cultos') ? 'cultos' : '');
+    cultosFixosDo(d).forEach(c => add('culto', d, c.hora, c.titulo, pode('cultos') ? 'cultos' : ''));
   }
   if (pode('cultos')) tabela('cultos').filter(c => c.data >= ini && c.data <= fim && /especial|Batismo/i.test(c.tipo || ''))
     .forEach(c => add('culto', c.data, '', c.tipo + (c.tema ? ' – ' + c.tema : ''), 'cultos'));
