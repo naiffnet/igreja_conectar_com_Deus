@@ -804,3 +804,8 @@ table.esp tr:nth-child(even) td{background:#f8fcfb}
 .esc-longe{font-size:.82rem;margin-top:1rem;text-align:center}
 .cid-assunto{display:flex;align-items:center;gap:.5rem;justify-content:space-between}
 .cid-tirar{border:0;background:none;color:var(--muted);cursor:pointer;font-size:.9rem;padding:.2rem .4rem}
+/* Contato da página da cidade (mesmo desenho do Contato da página principal) */
+.rede-ig{background:linear-gradient(45deg,#f09433,#dc2743 55%,#bc1888)}
+.contato-grid.sem-mapa{grid-template-columns:minmax(0,640px)}
+.cid-rede-nota{margin:1.6rem 0 0;color:var(--muted);font-size:.92rem}
+.cid-rede-nota a{color:var(--teal-d);font-weight:600}

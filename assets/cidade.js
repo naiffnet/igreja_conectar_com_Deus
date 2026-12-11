@@ -155,6 +155,10 @@
         <div class="cid-avisos">${avisos.map(a => `<article class="card"><p class="kicker">${a.data ? esc(dataLonga(a.data)) : ''}</p><h3>${esc(a.titulo)}</h3>${par(a.texto)}</article>`).join('')}</div>
       </div></section>` : '';
 
+    const enderCompleto = f.endereco ? [f.endereco, f.bairro, f.cidade, f.uf].filter(Boolean).join(', ') : '';
+    const rota = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(enderCompleto);
+    const fone = zapNum.replace(/^55(?=\d{10,11}$)/, '');
+    const foneBR = fone.length === 11 ? `(${fone.slice(0, 2)}) ${fone.slice(2, 7)}-${fone.slice(7)}` : fone.length === 10 ? `(${fone.slice(0, 2)}) ${fone.slice(2, 6)}-${fone.slice(6)}` : 'Fale com a gente';
     const insta = f.instagram ? 'https://instagram.com/' + String(f.instagram).replace(/^@|https?:\/\/(www\.)?instagram\.com\//g, '').replace(/\/$/, '') : '';
     el.innerHTML = `
       <section class="hero hero-foto" style="--foto:url(fotos/${esc(f.capa || 'hero.jpg')})">
@@ -185,16 +189,34 @@
         <div class="card" id="cid-form"></div>
       </div></section>
       <section class="sec sec-alt" id="contato"><div class="wrap">
-        <p class="kicker">Fale com a gente</p><h2>Contato</h2>
-        <div class="cid-contato card">
-          ${ender ? `<p>📍 <b>${esc(ender)}</b><br>${esc(local)}${mapa ? ` · <a href="${mapa}" target="_blank" rel="noopener">abrir no mapa</a>` : ''}</p>` : ''}
-          <p>💬 <a href="${zap(`Olá! Vim pela página da Conectar em ${f.cidade}.`)}" target="_blank" rel="noopener">WhatsApp</a>
-            ${f.email ? ` · ✉️ <a href="mailto:${esc(f.email)}">${esc(f.email)}</a>` : ''}
-            ${insta ? ` · 📷 <a href="${esc(insta)}" target="_blank" rel="noopener">Instagram</a>` : ''}
-            ${f.youtube ? ` · ▶ <a href="${esc(f.youtube)}" target="_blank" rel="noopener">YouTube</a>` : ''}
-            ${f.facebook ? ` · <a href="${esc(f.facebook)}" target="_blank" rel="noopener">Facebook</a>` : ''}</p>
-          <p class="muted">A Conectar em ${esc(f.cidade)} faz parte da Igreja Conectar com Deus. <a href="index.html">Conheça a igreja →</a></p>
+        <div class="contato-topo">
+          <p class="kicker">Fale com a gente</p><h2>Venha nos visitar</h2>
+          <p class="sub">Será uma alegria receber você na Conectar ${esc(f.cidade)}. Fale com a gente ou venha a um culto.</p>
         </div>
+        <div class="contato-grid${enderCompleto ? '' : ' sem-mapa'}">
+          <ul class="contato-lista">
+            ${ender ? `<li><span class="contato-ic" aria-hidden="true">📍</span>
+              <div><b>Endereço</b><p>${esc(f.endereco)}${f.bairro ? ' – Bairro ' + esc(f.bairro) : ''}<br>${esc(local)}</p>
+              <a href="${rota}" target="_blank" rel="noopener">Como chegar →</a></div></li>` : ''}
+            ${cultos.length ? `<li><span class="contato-ic" aria-hidden="true">⛪</span>
+              <div><b>Cultos</b><p>${cultos.map(c => `${DIAS[c.dia]}, ${hora(c.hora)} · ${esc(c.nome)}`).join('<br>')}</p></div></li>` : ''}
+            <li><span class="contato-ic" aria-hidden="true">💬</span>
+              <div><b>WhatsApp</b><p><a href="${zap(`Olá! Vim pela página da Conectar em ${f.cidade}.`)}" target="_blank" rel="noopener">${esc(foneBR)}</a></p></div></li>
+            ${f.email ? `<li><span class="contato-ic" aria-hidden="true">✉️</span>
+              <div><b>E-mail</b><p><a href="mailto:${esc(f.email)}">${esc(f.email)}</a></p></div></li>` : ''}
+            ${f.pastorNome ? `<li><span class="contato-ic" aria-hidden="true">🙏</span>
+              <div><b>Pastor responsável</b><p>${esc(f.pastorNome)}</p></div></li>` : ''}
+            ${f.youtube || f.facebook || insta ? `<li class="contato-redes">
+              ${f.youtube ? `<a class="rede rede-yt" href="${esc(f.youtube)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3-5.8 3z"/></svg>YouTube</a>` : ''}
+              ${f.facebook ? `<a class="rede rede-fb" href="${esc(f.facebook)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4h-3V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>Facebook</a>` : ''}
+              ${insta ? `<a class="rede rede-ig" href="${esc(insta)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 4.9a4.9 4.9 0 1 0 0 9.8 4.9 4.9 0 0 0 0-9.8zm0 8.1a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zm5.1-9.4a1.1 1.1 0 1 0 0 2.3 1.1 1.1 0 0 0 0-2.3z"/></svg>Instagram</a>` : ''}
+            </li>` : ''}
+          </ul>
+          ${enderCompleto ? `<div class="contato-mapa">
+            <iframe class="mapa" title="Mapa da Conectar ${esc(f.cidade)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              src="https://www.google.com/maps?q=${encodeURIComponent(enderCompleto)}&amp;output=embed"></iframe></div>` : ''}
+        </div>
+        <p class="cid-rede-nota">A Conectar em ${esc(f.cidade)} faz parte da Igreja Conectar com Deus. <a href="index.html">Conheça a igreja →</a></p>
       </div></section>`;
     $rodape(local);
     montarConecte(f, zap);
