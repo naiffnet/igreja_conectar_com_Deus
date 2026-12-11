@@ -87,6 +87,16 @@ const AcervoDados = {
     if (error) throw error;
     return data;
   },
+  async gravarVarios(lista) {
+    if (!Nuvem.ativa) {
+      const agora = new Date().toISOString();
+      lista.forEach(c => tabela('acervo').push({ id: novoId(), versao: 1, autor: acervoEu(), autor_nome: PERFIS[perfil].nome,
+        criado_em: agora, atualizado_em: agora, nota_revisao: '', ...c }));
+      salvar(); return;
+    }
+    const { error } = await Nuvem.sb.from('acervo_itens').insert(lista);
+    if (error) throw error;
+  },
   async excluir(id) {
     if (!Nuvem.ativa) { db.acervo = tabela('acervo').filter(x => x.id !== id); db.acervoAnexos = tabela('acervoAnexos').filter(a => a.item !== id); salvar(); return; }
     const arqs = (await this.anexos(id)).filter(a => a.tipo === 'arquivo').map(a => a.caminho);
@@ -222,6 +232,7 @@ function acInicio() {
       ${acervoEscritor() ? '<button class="btn" data-ac="novo">+ Novo material</button>' : ''}
     </div>
     <div id="ac-result">${acResultados()}</div>
+    ${acBlocoBase()}
     ${revisar.length ? `<div class="painel atencao ac-bloco"><h3>📝 Para revisar (${revisar.length})</h3><ul class="lista-p ac-lista">${revisar.map(linhaItem).join('')}</ul></div>` : ''}
     ${meus.length ? `<div class="painel ac-bloco"><h3>✏️ Meus materiais em andamento (${meus.length})</h3><ul class="lista-p ac-lista">${meus.map(linhaItem).join('')}</ul></div>` : ''}
     <div class="ac-areas">
@@ -232,6 +243,16 @@ function acInicio() {
           <em>${cols} coleções · ${n} material(is) publicado(s)</em></button>`;
       }).join('')}
     </div>`;
+}
+const acBaseFaltando = () => acervoDocumentosBase().filter(d => !ac.itens.some(i => i.area === d.area && i.colecao === d.colecao && i.tipo === d.tipo));
+function acBlocoBase() {
+  if (!acervoPastor()) return '';
+  const n = acBaseFaltando().length;
+  if (!n) return '';
+  return `<div class="painel ac-bloco ac-base"><h3>🧱 Documentos-base</h3>
+    <p class="desc-mod">Cria um rascunho de <b>Propósito e processo</b> para cada setor que ainda não tem (${n}), com o propósito, a base bíblica,
+      o passo a passo e o roteiro do manual para completar. Tudo fica como <b>Rascunho</b>: só vai para os líderes depois que você revisar e aprovar.</p>
+    <button class="btn" data-ac="criarbase">Criar ${n} documentos-base</button></div>`;
 }
 function acResultados() {
   const b = ac.busca.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -413,6 +434,14 @@ async function acClique(e) {
         return acIr('editar', { area, col: d.col || null });
       }
       case 'editar': ac.rascunho = { ...i }; return acIr('editar');
+      case 'criarbase': {
+        const lista = acBaseFaltando();
+        if (!lista.length || !confirm(`Criar ${lista.length} documentos-base como rascunho?`)) return;
+        b.disabled = true; b.textContent = 'Criando…';
+        await AcervoDados.gravarVarios(lista);
+        await acRecarregar();
+        return alert(`${lista.length} documentos-base criados como rascunho. Abra cada setor para revisar, completar e aprovar.`);
+      }
       case 'imprimir': return acImprimir();
       case 'status': {
         const s = d.s;
