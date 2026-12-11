@@ -341,7 +341,10 @@ function dadosPublicos(fid) {
     filial: { id: fid, ...pick(f, ['nome', 'cidade', 'uf', 'endereco', 'bairro', 'whatsapp', 'email', 'instagram', 'youtube', 'facebook', 'tiktok', 'outraRede', 'outraRedeNome', 'transmissao', 'linkLive', 'pix', 'cultos', 'ceia', 'pastorNome', 'sede', 'boasVindas', 'sobre', 'capa', 'mostrar']) },
     eventos: de('eventos').filter(e => e.site === 'Sim' && e.status !== 'Cancelado' && (e.data || '9999') >= hoje)
       .sort((a, b) => (a.data || '').localeCompare(b.data || '')).slice(0, 30)
-      .map(e => pick(e, ['id', 'titulo', 'data', 'hora', 'local', 'desc', 'valor', 'vagas', 'status'])),
+      .map(e => limpo({ ...pick(e, ['id', 'titulo', 'data', 'hora', 'local', 'desc', 'valor', 'vagas', 'status', 'foto', 'inscSite', 'inscAte', 'perguntas']),
+        inscritos: (dbTodo.inscricoes || []).filter(i => i.evento === e.id).length })),
+    // na prévia entram também os rascunhos e as que ainda vão começar (o site marca com uma faixa)
+    secoes: de('secoes').filter(s => !s.fim || s.fim >= hoje).map(s => pick(s, CAMPOS_SECAO_SITE)),
     ministerios: de('ministerios').filter(m => m.status === 'Ativo').sort((a, b) => (a.nome || '').localeCompare(b.nome || ''))
       .map(m => limpo({ ...pick(m, ['nome', 'icone', 'desc', 'reuniao']), lider: nome1(m.lider) })),
     gcs: de('gcs').filter(g => (g.status || 'Ativo') !== 'Inativo').sort((a, b) => (a.bairro || '').localeCompare(b.bairro || '') || (a.nome || '').localeCompare(b.nome || ''))
@@ -439,7 +442,10 @@ function renderPaginaFilial() {
         ${linha('🏠', 'GCs ativos', D.gcs.length, 'gcs', 'GCs')}
         ${linha('▶', 'Mensagens com vídeo (as 6 últimas)', D.mensagens.length, 'cultos', 'Mensagens')}
         ${linha('📢', 'Avisos marcados para o site (últimos 60 dias)', D.avisos.length, 'avisos', 'Avisos')}
-      </ul></div>
+        ${linha('🧩', 'Seções próprias no ar', D.secoes.filter(s => s.status === 'Publicada' && (!s.inicio || s.inicio <= hojeISO())).length, 'secoes')}
+        ${linha('📷', 'Fotos da congregação', tabela('fotosSite').filter(x => filialDe(x) === fid).length, 'fotosSite')}
+      </ul>
+      <p style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0 0"><a class="btn peq" href="#secoes">🧩 Criar uma seção</a><a class="btn peq sec" href="#fotosSite">📷 Enviar fotos</a></p></div>
       ${painelRedes(fid)}
       ${faltas.length ? `<div class="painel atencao"><h3>Falta preencher</h3><ul class="lista-p">${faltas.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ul>
         <p class="desc-mod" style="margin:.6rem 0 0">Endereço, contatos e cultos ficam em <a href="#filiais">Congregações</a>.</p></div>` : ''}
@@ -449,8 +455,8 @@ function renderPaginaFilial() {
       <label>Boas-vindas (frase de abertura, no topo)<textarea name="boasVindas" rows="2" maxlength="220" placeholder="Uma igreja para você se conectar com Deus e com uma família, em ${esc(f.cidade || '')}.">${esc(f.boasVindas || '')}</textarea></label>
       <label>Sobre a congregação (história, jeito de ser, quem cuida)<textarea name="sobre" rows="5" placeholder="Opcional. Deixe uma linha em branco entre os parágrafos.">${esc(f.sobre || '')}</textarea></label>
       <fieldset><legend>Foto de capa</legend><div class="pg-capas">
-        ${FOTOS_CAPA.map(x => `<label class="pg-capa"><input type="radio" name="capa" value="${x}" ${(f.capa || 'hero.jpg') === x ? 'checked' : ''}><img src="../assets/fotos/${x}" alt="" loading="lazy"></label>`).join('')}
-      </div><small class="desc-mod">Fotos ilustrativas do site. Para usar fotos da própria congregação, é preciso a autorização por escrito de quem aparece (das crianças, dos pais).</small></fieldset>
+        ${fotosDisponiveis().map(o => o.v).map(x => `<label class="pg-capa"><input type="radio" name="capa" value="${esc(x)}" ${(f.capa || 'hero.jpg') === x ? 'checked' : ''}><img src="${esc(urlFoto(x))}" alt="" loading="lazy"></label>`).join('')}
+      </div><small class="desc-mod">As primeiras são as <a href="#fotosSite">fotos da congregação</a> (envie lá, com a autorização por escrito de quem aparece); depois vêm as fotos do site.</small></fieldset>
       <fieldset><legend>Seções da página</legend><div class="multi">
         ${SECOES_PAGINA.map(s => `<label><input type="checkbox" name="mostrar" value="${s}" ${mostrar.includes(s) ? 'checked' : ''}>${s}</label>`).join('')}
       </div><small class="desc-mod">Cultos e contato sempre aparecem. Uma seção marcada mas sem nada para mostrar fica escondida.</small></fieldset>

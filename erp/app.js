@@ -346,8 +346,14 @@ const MODULOS = [
       { k: 'valor', l: 'Valor da inscrição', t: 'money' },
       { k: 'status', l: 'Status', t: 'select', op: ['Planejado', 'Inscrições abertas', 'Realizado', 'Cancelado'] },
       { k: 'site', l: 'Mostrar na página da congregação?', t: 'select', op: ['Não', 'Sim'], padrao: () => 'Não' },
-      { k: 'desc', l: 'Descrição (aparece no site, se marcado)', t: 'textarea', largo: 1 }
+      { k: 'desc', l: 'Descrição (aparece no site, se marcado)', t: 'textarea', largo: 1 },
+      { k: 'foto', l: 'Foto do evento (no site)', t: 'foto', largo: 1 },
+      { k: 'inscSite', l: 'Inscrição pelo site?', t: 'select', op: ['Não', 'Sim'], padrao: () => 'Não' },
+      { k: 'inscAte', l: 'Inscrições pelo site até', t: 'date' },
+      { k: 'perguntas', l: 'Perguntas da inscrição (uma por linha)', t: 'textarea', largo: 1,
+        ph: 'Idade\nTamanho da camiseta: P, M, G, GG\nAlguma alergia ou restrição?\n(com opções depois dos dois-pontos vira lista; termine com * para ser obrigatória)' }
     ],
+    validar: r => r.inscSite === 'Sim' && r.site !== 'Sim' ? { aviso: 'Para receber inscrições pelo site, o evento também precisa estar marcado "Mostrar na página da congregação".' } : null,
     colunas: ['data', 'hora', 'titulo', 'ministerio', 'local', '_insc', 'status', '_site'],
     calc: { _insc: r => { const n = inscritosDe(r.id).length || +r.inscritos || 0;
       return `${n}${r.vagas ? ' / ' + r.vagas : ''}${r.vagas && n >= +r.vagas ? ' <span class="tag vermelho">lotado</span>' : ''}`; },
@@ -579,6 +585,36 @@ const MODULOS = [
     colunas: ['nome', 'cidade', 'status', 'pastorNome', 'financas', 'sede'],
     validar: validarFilial, aoSalvar: aoSalvarFilial, acoesExtra: acoesFilial, antesExcluir: bloqueioExcluirFilial, aoExcluir: aoExcluirFilial },
   { id: 'paginaFilial', nome: 'Página da congregação', icone: '🌐', custom: renderPaginaFilial, so: 'pastor' },
+  { id: 'secoes', nome: 'Seções da página', icone: '🧩', so: 'pastor', ordem: 'inicio',
+    desc: 'Blocos que só a página desta congregação tem: um destaque no topo (com contagem regressiva para um evento), textos com imagem, perguntas frequentes, galeria de fotos ou um vídeo. Escolha onde cada um aparece e por quanto tempo. Use 👁 Prévia para ver antes de publicar.',
+    campos: [
+      { k: 'tipo', l: 'Tipo de bloco', t: 'select', op: TIPOS_SECAO, req: 1, padrao: () => 'Texto e imagem' },
+      { k: 'status', l: 'Situação', t: 'select', op: ['Rascunho', 'Publicada'], padrao: () => 'Rascunho' },
+      { k: 'titulo', l: 'Título', req: 1, largo: 1 },
+      { k: 'chamada', l: 'Chamada pequena acima do título', ph: 'Ex.: Conferência 2027, Projeto social' },
+      { k: 'posicao', l: 'Onde aparece na página (vazio: o destaque no topo, os outros antes do Conecte-se)', t: 'select', op: POSICOES_SECAO, vazio: 1 },
+      { k: 'texto', l: 'Texto (nas perguntas frequentes: a pergunta na 1ª linha, a resposta embaixo, e uma linha em branco entre elas)', t: 'textarea', largo: 1 },
+      { k: 'imagem', l: 'Imagem (destaque e texto)', t: 'foto', largo: 1 },
+      { k: 'fotos', l: 'Fotos da galeria', t: 'fotos', largo: 1 },
+      { k: 'video', l: 'Link do vídeo no YouTube (bloco de vídeo)', t: 'url', largo: 1 },
+      { k: 'lado', l: 'Imagem do lado', t: 'select', op: ['Direita', 'Esquerda'] },
+      { k: 'estilo', l: 'Cor do fundo', t: 'select', op: ['Clara', 'Cinza', 'Escura', 'Verde'] },
+      { k: 'evento', l: 'Evento ligado (contagem regressiva e inscrição)', t: 'select', ref: 'eventos', vazio: 1, largo: 1 },
+      { k: 'contagem', l: 'Ou contagem regressiva até', t: 'datetime-local' },
+      { k: 'acao', l: 'Botão', t: 'select', op: ACOES_SECAO, padrao: () => 'Sem botão' },
+      { k: 'botao', l: 'Texto do botão', ph: 'Ex.: Quero ajudar' },
+      { k: 'link', l: 'Link do botão (se for "Abrir um link")', t: 'url' },
+      { k: 'inicio', l: 'Aparece a partir de', t: 'date' },
+      { k: 'fim', l: 'Sai do ar depois de', t: 'date' },
+      { k: 'ordem', l: 'Ordem (no mesmo lugar, o menor vem antes)', t: 'number' }
+    ],
+    colunas: ['tipo', 'titulo', 'posicao', '_periodo', 'status'],
+    calc: { _periodo: r => periodoSecao(r),
+            status: r => `<span class="tag ${r.status === 'Publicada' ? 'verde' : 'amarelo'}">${esc(r.status || 'Rascunho')}</span>` },
+    rotulos: { _periodo: 'No ar', posicao: 'Onde aparece' },
+    validar: validarSecao,
+    acoesExtra: r => `<button class="btn peq sec" onclick="previaPagina('${esc(filialDe(r))}')">👁 Prévia</button>` },
+  { id: 'fotosSite', nome: 'Fotos da congregação', icone: '📷', custom: renderFotosSite, so: 'pastor' },
   { id: 'historico', nome: 'Histórico de alterações', icone: '🕘', custom: renderHistorico, so: 'pastor' },
   { id: 'config', nome: 'Usuários e configurações', icone: '⚙️', custom: renderConfig, so: 'pastor' }
 ];
@@ -604,7 +640,7 @@ const MENU = [
     { sub: 'Missões e Ação Social' }, 'missoes'] },
   { secao: 'Escolas', icone: '🎓', itens: ['acervo', 'trilha', { sub: 'Seminário Fundamentados no Propósito' }, 'turmas', 'matriculas'] },
   { secao: 'Financeiro', icone: '💰', itens: ['financeiro', 'pagarReceber', 'contas', 'relatoriosFin'] },
-  { secao: 'ADM', icone: '🏛️', itens: ['filiais', 'paginaFilial', 'patrimonio', 'historico', 'config'] }
+  { secao: 'ADM', icone: '🏛️', itens: ['filiais', { sub: 'Site da congregação' }, 'paginaFilial', 'secoes', 'fotosSite', { sub: 'Administração' }, 'patrimonio', 'historico', 'config'] }
 ];
 
 /* ---------- Áreas relacionadas: atalhos no topo de cada tela ----------
@@ -625,7 +661,7 @@ const RELACIONADOS = {
   eventos: ['calendario', 'inscricoes', 'financeiro', 'paginaFilial'], inscricoes: ['eventos', 'financeiro'],
   financeiro: ['pagarReceber', 'contas', 'relatoriosFin'], pagarReceber: ['financeiro', 'contas'], contas: ['financeiro', 'pagarReceber'],
   relatoriosFin: ['financeiro', 'contas'], patrimonio: ['financeiro'],
-  filiais: ['paginaFilial', 'config', 'historico'], paginaFilial: ['filiais', 'eventos', 'avisos', 'ministerios'], historico: ['filiais', 'config'], config: ['filiais', 'historico']
+  filiais: ['paginaFilial', 'config', 'historico'], paginaFilial: ['secoes', 'fotosSite', 'eventos', 'avisos', 'filiais'], secoes: ['paginaFilial', 'fotosSite', 'eventos'], fotosSite: ['secoes', 'paginaFilial'], historico: ['filiais', 'config'], config: ['filiais', 'historico']
 };
 const ACERVO_ROTULO = { escola: 'apostilas da Escola', faixas: 'material das faixas etárias', ministerios: 'manuais dos ministérios',
   gcs: 'roteiros de GC', processos: 'processos da igreja', lideranca: 'formação de líderes' };
@@ -944,6 +980,7 @@ function editar(mid, rid) {
   });
 }
 function campoHTML(c, v) {
+  if (c.t === 'foto' || c.t === 'fotos') return campoFotoHTML(c, v);
   const ops = (c.t === 'select' || c.t === 'multi') ? opsDe(c) : [];
   const req = c.req ? 'required' : '', cls = c.largo ? 'largo' : '', val = esc(v ?? '');
   // valor gravado que não está mais nas opções (ex.: pessoa inativa) continua aparecendo

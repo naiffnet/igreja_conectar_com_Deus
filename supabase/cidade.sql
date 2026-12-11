@@ -28,7 +28,7 @@ language sql stable security definer set search_path = public as $$
       and dados->>'pagina' = 'Publicada' and coalesce(dados->>'status', '') <> 'Inativa'
   ), r as (
     select x.tabela, x.dados d from public.erp_registros x, f
-    where x.tabela in ('eventos', 'ministerios', 'gcs', 'cultos', 'avisos', 'pessoas')
+    where x.tabela in ('eventos', 'ministerios', 'gcs', 'cultos', 'avisos', 'pessoas', 'secoes', 'inscricoes')
       and coalesce(nullif(x.dados->>'filial', ''), public.erp_sede()) = f.id
   ), nome1 as (   -- só o primeiro nome de quem lidera
     select d->>'id' id, split_part(coalesce(d->>'nome', ''), ' ', 1) n from r where tabela = 'pessoas'
@@ -43,7 +43,9 @@ language sql stable security definer set search_path = public as $$
         'boasVindas', d->>'boasVindas', 'sobre', d->>'sobre', 'capa', d->>'capa', 'mostrar', d->'mostrar')) from f),
     'eventos', coalesce((select jsonb_agg(e order by e->>'data') from (
         select jsonb_strip_nulls(jsonb_build_object('id', d->>'id', 'titulo', d->>'titulo', 'data', d->>'data', 'hora', d->>'hora',
-          'local', d->>'local', 'desc', d->>'desc', 'valor', d->>'valor', 'vagas', d->>'vagas', 'status', d->>'status')) e
+          'local', d->>'local', 'desc', d->>'desc', 'valor', d->>'valor', 'vagas', d->>'vagas', 'status', d->>'status',
+          'foto', d->>'foto', 'inscSite', d->>'inscSite', 'inscAte', d->>'inscAte', 'perguntas', d->>'perguntas',
+          'inscritos', (select count(*) from r i where i.tabela = 'inscricoes' and i.d->>'evento' = r.d->>'id'))) e
         from r where tabela = 'eventos' and d->>'site' = 'Sim' and coalesce(d->>'status', '') <> 'Cancelado'
           and coalesce(nullif(d->>'data', ''), '9999') >= public.site_hoje()
         order by d->>'data' limit 30) s), '[]'::jsonb),
@@ -65,7 +67,17 @@ language sql stable security definer set search_path = public as $$
         from r where tabela = 'avisos' and d->>'site' = 'Sim'
           and coalesce(d->>'data', '') <= public.site_hoje()
           and coalesce(d->>'data', '') >= to_char((now() at time zone 'America/Sao_Paulo')::date - 60, 'YYYY-MM-DD')
-        order by d->>'data' desc limit 10) s), '[]'::jsonb)
+        order by d->>'data' desc limit 10) s), '[]'::jsonb),
+    -- Seções próprias (ERP → Seções da página): só as publicadas, dentro do período
+    'secoes', coalesce((select jsonb_agg(s) from (
+        select jsonb_strip_nulls(jsonb_build_object('id', d->>'id', 'tipo', d->>'tipo', 'titulo', d->>'titulo', 'chamada', d->>'chamada',
+          'posicao', d->>'posicao', 'texto', d->>'texto', 'imagem', d->>'imagem', 'fotos', d->>'fotos', 'video', d->>'video',
+          'lado', d->>'lado', 'estilo', d->>'estilo', 'evento', d->>'evento', 'contagem', d->>'contagem', 'acao', d->>'acao',
+          'botao', d->>'botao', 'link', d->>'link', 'ordem', d->>'ordem', 'status', d->>'status')) s
+        from r where tabela = 'secoes' and d->>'status' = 'Publicada'
+          and coalesce(nullif(d->>'inicio', ''), '0000') <= public.site_hoje()
+          and coalesce(nullif(d->>'fim', ''), '9999') >= public.site_hoje()
+        limit 40) s), '[]'::jsonb)
   )
   where exists (select 1 from f)
 $$;

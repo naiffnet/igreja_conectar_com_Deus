@@ -332,3 +332,24 @@ button.ac-falta:hover{border-color:var(--teal);background:#f3fbfa}
 .rede-at:hover{filter:brightness(1.1)}
 .rede-at i{font-style:normal;font-weight:800}
 .rede-at small{background:rgba(255,255,255,.22);border-radius:999px;padding:.05rem .45rem;font-size:.7rem;text-transform:uppercase;letter-spacing:.04em}
+/* Campo de foto nos formulários e Fotos da congregação */
+.campo-foto{display:flex;flex-direction:column;gap:.35rem;font-size:.78rem;font-weight:600;color:var(--muted)}
+.campo-foto.largo{grid-column:1/-1}
+.campo-foto-sel{display:flex;flex-wrap:wrap;gap:.4rem;min-height:2rem;align-items:center}
+.campo-foto-sel img{width:84px;height:56px;object-fit:cover;border-radius:8px}
+.campo-foto-acoes{display:flex;gap:.4rem;margin:0}
+.foto-escolha{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.45rem;max-height:260px;overflow:auto;padding:.5rem;border:1.5px solid var(--borda);border-radius:10px}
+.foto-escolha[hidden]{display:none}
+.foto-op{position:relative;padding:0;border:3px solid transparent;border-radius:10px;background:none;cursor:pointer;overflow:hidden}
+.foto-op img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.foto-op.marcada{border-color:var(--teal)}
+.foto-op.marcada::after{content:'✓';position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--teal);color:#fff;font-size:.75rem;display:grid;place-items:center}
+.foto-op small{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:0 .3rem;font-size:.62rem}
+.foto-escolha-nota{grid-column:1/-1;margin:.2rem 0 0;font-weight:400}
+.fotos-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.8rem}
+.fotos-grade figure{margin:0;border-radius:12px;overflow:hidden;background:var(--fundo,#f4f6f6)}
+.fotos-grade img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.fotos-grade figcaption{display:flex;justify-content:space-between;align-items:center;gap:.4rem;padding:.45rem .55rem;font-size:.82rem}
+.fotos-grade figcaption small{color:var(--muted)}
+.check-linha{flex-direction:row!important;align-items:flex-start;gap:.5rem!important}
+.pg-capa img{object-fit:cover}

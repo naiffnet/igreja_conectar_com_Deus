@@ -53,7 +53,29 @@
   }
   const botaoRede = r => `<a class="rede ${r.cls}" href="${esc(r.url)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SVG[r.k]}"/></svg>${esc(r.nome)}</a>`;
   // link da live: o fixo, se houver; no YouTube, a página /live do canal (cai na transmissão quando está no ar)
-  const urlLive = (f, r) => f.linkLive || (r && r.k === 'youtube' && !/watch\?v=|youtu\.be\//.test(r.url) ? r.url.replace(/\/+$/, '') + '/live' : r ? r.url : '');
+  const urlLive = (f, r) => seguro(f.linkLive) || (r && r.k === 'youtube' && !/watch\?v=|youtu\.be\//.test(r.url) ? r.url.replace(/\/+$/, '') + '/live' : r ? r.url : '');
+
+  // links escritos no ERP: só http(s), e-mail e telefone
+  const seguro = u => { u = String(u || '').trim(); return /^(https?:|mailto:|tel:)/i.test(u) ? u : ''; };
+  // fotos: "pasta/arquivo.jpg" = enviada pela congregação (Storage público); "arquivo.jpg" = foto do site
+  const fotoUrl = x => { x = String(x || ''); if (!x) return '';
+    if (/^(data:image\/|https:)/.test(x)) return x;
+    return x.includes('/') ? (cfg.url || '') + '/storage/v1/object/public/site-fotos/' + x.split('/').map(encodeURIComponent).join('/') : 'assets/fotos/' + encodeURIComponent(x); };
+  const fotoAbs = x => { try { return new URL(fotoUrl(x), document.baseURI).href; } catch { return ''; } };
+  const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const brl = v => (+v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const inscStatus = e => {   // inscrição pelo site: aberta, encerrada ou lotada
+    if (e.inscSite !== 'Sim') return '';
+    if (['Cancelado', 'Realizado'].includes(e.status) || (e.inscAte && e.inscAte < hojeISO())) return 'encerrada';
+    if (+e.vagas && +(e.inscritos || 0) >= +e.vagas) return 'lotada';
+    return 'aberta';
+  };
+  /* "Tamanho da camiseta: P, M, G" vira lista; termina com * = obrigatória */
+  const lerPerguntas = t => String(t || '').split('\n').map(l => l.trim()).filter(Boolean).slice(0, 12).map(l => {
+    const obrig = /\*\s*$/.test(l); l = l.replace(/\s*\*\s*$/, '');
+    const m = l.match(/^([^:]{2,80}):\s*(.+)$/), ops = m ? m[2].split(',').map(x => x.trim()).filter(Boolean) : [];
+    return ops.length >= 2 ? { rot: m[1].trim(), ops, obrig } : { rot: l.slice(0, 120), ops: [], obrig };
+  });
 
   function slugDaPagina() {
     if (q.get('c')) return slug(q.get('c'));
@@ -63,7 +85,7 @@
   async function rpc(nome, corpo) {
     const r = await fetch(cfg.url + '/rest/v1/rpc/' + nome, { method: 'POST',
       headers: { apikey: cfg.chave, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo || {}) });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
+    if (!r.ok) { let m = ''; try { m = (await r.json()).message || ''; } catch { /* sem corpo */ } throw new Error(m || 'HTTP ' + r.status); }
     return r.json();
   }
 
@@ -207,8 +229,60 @@
     const rota = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(enderCompleto);
     const fone = zapNum.replace(/^55(?=\d{10,11}$)/, '');
     const foneBR = fone.length === 11 ? `(${fone.slice(0, 2)}) ${fone.slice(2, 7)}-${fone.slice(7)}` : fone.length === 10 ? `(${fone.slice(0, 2)}) ${fone.slice(2, 6)}-${fone.slice(6)}` : 'Fale com a gente';
+    /* Seções próprias desta congregação (ERP → Seções da página) */
+    const POS = { 'Logo abaixo da capa': 'capa', 'Depois de "Quem somos"': 'sobre', 'Depois dos cultos': 'cultos', 'Depois da agenda': 'agenda',
+      'Depois dos ministérios': 'ministerios', 'Depois dos GCs': 'gcs', 'Depois de "Assista"': 'assista', 'Depois dos avisos': 'avisos',
+      'Antes do Conecte-se': 'conecte', 'Antes do contato': 'contato' };
+    const secoes = (D.secoes || []).slice().sort((a, b) => (+a.ordem || 0) - (+b.ordem || 0) || String(a.titulo).localeCompare(String(b.titulo)));
+    const posDe = x => POS[x.posicao] || (x.tipo === 'Destaque no topo' ? 'capa' : 'conecte');
+    const botaoSecao = x => {
+      const ev = x.evento && eventos.find(e => e.id === x.evento), t = p => esc(x.botao || p);
+      switch (x.acao) {
+        case 'Quero me conectar (formulário)': return `<a class="btn" href="${quero(x.titulo)}">${t('Quero participar')}</a>`;
+        case 'Inscrição no evento ligado':
+          if (ev && inscStatus(ev) === 'aberta') return `<a class="btn" href="${aqui('#inscricao-' + encodeURIComponent(ev.id))}">${t('Fazer minha inscrição')}</a>`;
+          return ev ? `<a class="btn" href="${aqui('#evento-' + encodeURIComponent(ev.id))}">Ver o evento</a>` : `<a class="btn" href="${quero(x.titulo)}">${t('Quero participar')}</a>`;
+        case 'Ver o evento ligado': return ev ? `<a class="btn" href="${aqui('#evento-' + encodeURIComponent(ev.id))}">${t('Ver o evento')}</a>` : '';
+        case 'Abrir um link': return seguro(x.link) ? `<a class="btn" href="${esc(seguro(x.link))}" target="_blank" rel="noopener">${t('Saiba mais')}</a>` : '';
+        case 'Falar no WhatsApp': return `<a class="btn" href="${zap(`Olá! Vi na página da Conectar ${f.cidade}: ${x.titulo}`)}" target="_blank" rel="noopener">${t('Falar no WhatsApp')}</a>`;
+        default: return '';
+      }
+    };
+    const alvoDe = x => { const ev = x.evento && eventos.find(e => e.id === x.evento);
+      return x.contagem || (ev && ev.data ? ev.data + 'T' + (ev.hora || '00:00') : ''); };
+    const secaoHTML = x => {
+      const id = 'secao-' + slug(x.id), cor = { Cinza: 'sec-alt', Escura: 'sec-dark', Verde: 'sec-verde' }[x.estilo] || '';
+      const faixa = previa && (x.status !== 'Publicada' || (x.inicio && x.inicio > hojeISO()))
+        ? `<p class="sec-rasc">${x.status !== 'Publicada' ? '✏️ Rascunho: só aparece na prévia' : '⏳ Entra no ar em ' + x.inicio.split('-').reverse().join('/')}</p>` : '';
+      const cab = `${faixa}${x.chamada ? `<p class="kicker">${esc(x.chamada)}</p>` : ''}<h2>${esc(x.titulo)}</h2>`;
+      const alvo = alvoDe(x), cont = alvo ? `<div class="contagem" data-alvo="${esc(alvo)}" aria-live="off"></div>` : '';
+      const btn = botaoSecao(x), acoes = btn ? `<p class="sec-acoes">${btn}</p>` : '';
+      if (x.tipo === 'Destaque no topo') return `
+      <section class="cid-destaque${x.imagem ? ' com-foto' : ''}" id="${id}"${x.imagem ? ` style="--foto:url('${esc(fotoAbs(x.imagem))}')"` : ''}>
+        <div class="wrap cid-destaque-in">${cab}${x.texto ? par(x.texto) : ''}${cont}${acoes}</div></section>`;
+      if (x.tipo === 'Perguntas frequentes') return `
+      <section class="sec ${cor}" id="${id}"><div class="wrap">${cab}
+        <div class="cid-faq">${String(x.texto || '').split(/\n\s*\n/).map(b => b.trim()).filter(Boolean).map(b => { const [q, ...r] = b.split('\n');
+          return `<details><summary>${esc(q)}</summary>${par(r.join('\n'))}</details>`; }).join('')}</div>${acoes}</div></section>`;
+      if (x.tipo === 'Galeria de fotos') { const fs = String(x.fotos || '').split('|').filter(Boolean); return `
+      <section class="sec ${cor}" id="${id}"><div class="wrap">${cab}${x.texto ? `<div class="sub">${par(x.texto)}</div>` : ''}
+        <div class="cid-galeria">${fs.map((p, i) => `<button type="button" class="cid-gal-item" data-gal="${i}" aria-label="Ver foto ${i + 1} de ${fs.length}">
+          <img src="${esc(fotoUrl(p))}" alt="" loading="lazy"></button>`).join('')}</div>${acoes}</div></section>`; }
+      if (x.tipo === 'Vídeo') { const yt = idYoutube(x.video); return `
+      <section class="sec ${cor}" id="${id}"><div class="wrap cid-bloco${x.texto ? ' com-img' : ''}${x.lado === 'Esquerda' ? ' img-esq' : ''}">
+        <div class="cid-bloco-txt">${cab}${x.texto ? par(x.texto) : ''}${cont}${acoes}</div>
+        ${yt ? `<div class="cid-video-bloco"><button type="button" class="capa" data-yt="${yt}" style="background-image:url(https://i.ytimg.com/vi/${yt}/hqdefault.jpg)" aria-label="Assistir ao vídeo"><i aria-hidden="true">▶</i></button></div>` : ''}
+      </div></section>`; }
+      return `
+      <section class="sec ${cor}" id="${id}"><div class="wrap cid-bloco${x.imagem ? ' com-img' : ''}${x.lado === 'Esquerda' ? ' img-esq' : ''}">
+        <div class="cid-bloco-txt">${cab}${x.texto ? par(x.texto) : ''}${cont}${acoes}</div>
+        ${x.imagem ? `<img class="cid-bloco-img" src="${esc(fotoUrl(x.imagem))}" alt="" loading="lazy">` : ''}
+      </div></section>`;
+    };
+    const em = k => secoes.filter(x => posDe(x) === k).map(secaoHTML).join('');
+
     el.innerHTML = `
-      <section class="hero hero-foto" style="--foto:url(fotos/${esc(f.capa || 'hero.jpg')})">
+      <section class="hero hero-foto" style="--foto:url('${esc(fotoAbs(f.capa || 'hero.jpg'))}')">
         <div class="wrap hero-in">
           <p class="kicker">Conectar com Deus · ${esc(local)}</p>
           <h1>Conectar <span>${esc(f.cidade || f.nome)}</span></h1>
@@ -220,13 +294,14 @@
           </div>
         </div>
       </section>
+      ${em('capa')}
       ${f.sobre || f.pastorNome ? `<section class="sec" id="sobre"><div class="wrap cid-sobre">
         <p class="kicker">Quem somos aqui</p><h2>A Conectar em ${esc(f.cidade)}</h2>
         ${par(f.sobre)}
         ${f.pastorNome ? `<p class="muted">Pastor responsável: <b>${esc(f.pastorNome)}</b></p>` : ''}
         <p><a href="index.html#sobre">Conheça a visão da Conectar com Deus →</a> · <a href="credo.html">No que cremos →</a></p>
       </div></section>` : ''}
-      ${secCultos}${secAgenda}${secMin}${secGcs}${secVid}${secAvisos}${secDoar}
+      ${em('sobre')}${secCultos}${em('cultos')}${secAgenda}${em('agenda')}${secMin}${em('ministerios')}${secGcs}${em('gcs')}${secVid}${em('assista')}${secAvisos}${em('avisos')}${secDoar}${em('conecte')}
       <section class="sec" id="conecte"><div class="wrap cid-conecte">
         <p class="kicker">Queremos te conhecer</p><h2>Conecte-se com a Conectar ${esc(f.cidade)}</h2>
         <div class="cid-abas" role="tablist">
@@ -235,6 +310,7 @@
         </div>
         <div class="card" id="cid-form"></div>
       </div></section>
+      ${em('contato')}
       <section class="sec sec-alt" id="contato"><div class="wrap">
         <div class="contato-topo">
           <p class="kicker">Fale com a gente</p><h2>Venha nos visitar</h2>
@@ -264,6 +340,7 @@
     $rodape(local);
     montarConecte(f, zap);
     montarAssista(cultos, live, rLive, vids);
+    montarSecoes(secoes);
     const pix = el.querySelector('[data-pix]');
     if (pix) pix.onclick = () => navigator.clipboard.writeText(pix.dataset.pix).then(() => { pix.textContent = 'Copiada ✓'; setTimeout(() => pix.textContent = 'Copiar chave', 2000); });
     // Área do Membro: abre o ERP desta congregação
@@ -277,41 +354,132 @@
     // Página de cada evento: .../cidade#evento-ID abre os detalhes
     const dlg = document.getElementById('ev-dlg');
     const abrir = () => {
-      const m = location.hash.match(/^#evento-(.+)$/); if (!m) return dlg.open && dlg.close();
-      const e = eventos.find(x => x.id === decodeURIComponent(m[1])); if (!e) return;
+      const m = location.hash.match(/^#(evento|inscricao)-(.+)$/); if (!m) return dlg.open && dlg.close();
+      const e = eventos.find(x => x.id === decodeURIComponent(m[2])); if (!e) return;
+      if (m[1] === 'inscricao' && inscStatus(e) === 'aberta') { formInscricao(e); if (!dlg.open) dlg.showModal(); return; }
+      const st = inscStatus(e), resta = +e.vagas ? Math.max(0, +e.vagas - +(e.inscritos || 0)) : 0;
       const gratis = !+e.valor;
       const cal = e.data ? 'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=America/Sao_Paulo&text=' + encodeURIComponent(e.titulo)
         + '&dates=' + (e.hora ? `${e.data.replace(/-/g, '')}T${e.hora.replace(':', '').slice(0, 4)}00/${e.data.replace(/-/g, '')}T${String(Math.min(23, +e.hora.slice(0, 2) + 2)).padStart(2, '0')}${e.hora.slice(3, 5)}00`
           : `${e.data.replace(/-/g, '')}/${e.data.replace(/-/g, '')}`)
         + '&location=' + encodeURIComponent(e.local || ender) : '';
-      dlg.querySelector('.min-dlg-corpo').innerHTML = `<div class="min-dlg-txt">
+      dlg.querySelector('.min-dlg-corpo').innerHTML = `${e.foto ? `<img class="ev-foto" src="${esc(fotoUrl(e.foto))}" alt="">` : ''}<div class="min-dlg-txt">
         <p class="kicker">Evento · Conectar ${esc(f.cidade)}</p>
         <h2 tabindex="-1">${esc(e.titulo)}</h2>
         <ul class="culto-info">
           ${e.data ? `<li>🗓️ ${esc(dataLonga(e.data))}${e.hora ? ', às ' + esc(hora(e.hora)) : ''}</li>` : '<li>🗓️ Data a definir</li>'}
           ${e.local || ender ? `<li>📍 ${esc(e.local || ender)}</li>` : ''}
-          <li>🎟️ ${gratis ? 'Gratuito' : 'Inscrição: ' + (+e.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}${e.vagas ? ` · ${esc(e.vagas)} vagas` : ''}</li>
+          <li>🎟️ ${gratis ? 'Gratuito' : 'Inscrição: ' + (+e.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}${+e.vagas ? (st === 'aberta' ? ` · ${resta} ${resta === 1 ? 'vaga restante' : 'vagas restantes'}` : ` · ${esc(e.vagas)} vagas`) : ''}</li>
+          ${st === 'encerrada' ? '<li>🔒 Inscrições pelo site encerradas</li>' : st === 'lotada' ? '<li>🔒 Vagas esgotadas</li>' : ''}
         </ul>
         ${e.desc ? `<section>${par(e.desc)}</section>` : ''}
         <div class="min-dlg-acoes">
-          <a class="btn" href="${quero(`Participar do evento ${e.titulo}${e.data ? ' (' + e.data.split('-').reverse().join('/') + ')' : ''}`)}" data-fechar>Quero participar</a>
+          ${st === 'aberta' ? '<button type="button" class="btn" data-inscrever>🎟️ Fazer minha inscrição</button>'
+            : `<a class="btn" href="${quero(`Participar do evento ${e.titulo}${e.data ? ' (' + e.data.split('-').reverse().join('/') + ')' : ''}`)}" data-fechar>${st ? 'Falar com a equipe' : 'Quero participar'}</a>`}
           ${cal ? `<a class="btn btn-volta" href="${cal}" target="_blank" rel="noopener">Salvar na agenda</a>` : ''}
           <button type="button" class="btn btn-volta" data-fechar>Voltar</button>
         </div></div>`;
+      const ins = dlg.querySelector('[data-inscrever]'); if (ins) ins.onclick = () => formInscricao(e);
       if (!dlg.open) dlg.showModal();
       setTimeout(() => dlg.querySelector('h2').focus({ preventScroll: true }), 30);
     };
+    /* Inscrição pelo site: grava direto em Inscrições no ERP desta congregação (função site_inscrever) */
+    const formInscricao = e => {
+      const perg = lerPerguntas(e.perguntas), valor = +e.valor || 0, corpo = dlg.querySelector('.min-dlg-corpo');
+      const campo = (rot, html, obrig) => `<label class="cx-campo"><span>${esc(rot)}${obrig ? '' : ' <small>(opcional)</small>'}</span>${html}</label>`;
+      corpo.innerHTML = `<form class="min-dlg-txt cx-form ev-insc" novalidate>
+        <p class="kicker">Inscrição · Conectar ${esc(f.cidade)}</p>
+        <h2 tabindex="-1">${esc(e.titulo)}</h2>
+        <p class="min-dlg-desc">${[e.data ? dataLonga(e.data) + (e.hora ? ', às ' + hora(e.hora) : '') : '', valor ? 'Inscrição: ' + brl(valor) : 'Gratuito'].filter(Boolean).map(esc).join(' · ')}</p>
+        ${campo('Nome completo', '<input name="nome" maxlength="60" autocomplete="name" required>', 1)}
+        ${campo('WhatsApp', '<input name="telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(51) 9 9999-9999" required>', 1)}
+        ${perg.map((p, i) => campo(p.rot, p.ops.length
+          ? `<select name="p${i}" ${p.obrig ? 'required' : ''}><option value="">Escolha</option>${p.ops.map(o => `<option>${esc(o)}</option>`).join('')}</select>`
+          : `<input name="p${i}" maxlength="120" ${p.obrig ? 'required' : ''}>`, p.obrig)).join('')}
+        <label class="cx-check"><input type="checkbox" name="lgpd" required> Autorizo a Igreja Conectar a guardar estes dados para a inscrição e falar comigo sobre o evento (LGPD).</label>
+        <p class="cx-erro" role="alert" hidden></p>
+        <div class="min-dlg-acoes"><button class="btn" type="submit">Confirmar inscrição</button>
+          <button type="button" class="btn btn-volta ev-voltar">Voltar</button></div>
+      </form>`;
+      const form = corpo.querySelector('form'), erro = form.querySelector('.cx-erro');
+      form.querySelector('.ev-voltar').onclick = () => { location.hash = '#evento-' + encodeURIComponent(e.id); abrir(); };
+      setTimeout(() => form.querySelector('h2').focus({ preventScroll: true }), 30);
+      form.onsubmit = async ev => {
+        ev.preventDefault(); erro.hidden = true;
+        const falta = [...form.querySelectorAll('[required]')].find(x => x.type === 'checkbox' ? !x.checked : !x.value.trim());
+        const dig = form.telefone.value.replace(/\D/g, '');
+        const msg = falta ? (falta.name === 'lgpd' ? 'Marque a autorização para continuar.' : 'Preencha os campos obrigatórios.') : dig.length < 10 ? 'Confira o número de WhatsApp, com DDD.' : '';
+        if (msg) { erro.textContent = msg; erro.hidden = false; (falta || form.telefone).focus(); return; }
+        const respostas = perg.map((p, i) => { const v = form['p' + i].value.trim(); return v ? `${p.rot}: ${v}` : ''; }).filter(Boolean).join(' · ');
+        const btn = form.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Enviando…';
+        let r;
+        try {
+          r = previa ? { ok: true, previa: true } : await rpc('site_inscrever', { p: { evento: e.id, nome: form.nome.value.trim(), telefone: form.telefone.value.trim(), respostas } });
+        } catch (x) {
+          btn.disabled = false; btn.textContent = 'Confirmar inscrição';
+          erro.textContent = /Failed to fetch|NetworkError|HTTP 5/.test(x.message) ? 'Sem conexão agora. Tente de novo em instantes.' : x.message;
+          erro.hidden = false; return;
+        }
+        if (!r.repetida && !r.previa) e.inscritos = +(e.inscritos || 0) + 1;
+        corpo.innerHTML = `<div class="min-dlg-txt ev-ok">
+          <p class="ev-ok-ic" aria-hidden="true">🎉</p>
+          <h2 tabindex="-1">${r.previa ? 'Prévia: a inscrição não foi enviada' : r.repetida ? 'Você já está inscrito(a)!' : 'Inscrição feita!'}</h2>
+          <p>${r.repetida ? 'Encontramos a sua inscrição neste evento. Não precisa fazer de novo.' : `A equipe da Conectar ${esc(f.cidade)} recebeu a sua inscrição em <b>${esc(e.titulo)}</b>.`}</p>
+          ${valor ? `<div class="cid-doar ev-pagar"><p><b>Valor: ${brl(valor)}</b>${f.pix ? '. Pague pelo PIX e envie o comprovante pelo WhatsApp:' : '. A equipe vai combinar o pagamento com você.'}</p>
+            ${f.pix ? `<p class="pix"><code>${esc(f.pix)}</code> <button type="button" class="btn btn-sm" data-pix-ev="${esc(f.pix)}">Copiar chave</button></p>` : ''}
+            <a class="btn btn-sm" href="${zap(`Olá! Fiz a inscrição em "${e.titulo}" pela página da Conectar ${f.cidade}. Segue o comprovante.`)}" target="_blank" rel="noopener">💬 Enviar comprovante</a></div>` : ''}
+          <div class="min-dlg-acoes"><button type="button" class="btn" data-fechar>Fechar</button></div></div>`;
+        const px = corpo.querySelector('[data-pix-ev]');
+        if (px) px.onclick = () => navigator.clipboard.writeText(px.dataset.pixEv).then(() => { px.textContent = 'Copiada ✓'; });
+        corpo.querySelector('h2').focus({ preventScroll: true });
+      };
+    };
     dlg.onclick = e => { if (e.target === dlg || e.target.closest('[data-fechar]')) dlg.close(); };
-    dlg.onclose = () => { if (location.hash.startsWith('#evento-')) history.replaceState(null, '', location.pathname + location.search); };
+    dlg.onclose = () => { if (/^#(evento|inscricao)-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); };
     window.onhashchange = abrir;
     abrir();
-    if (location.hash && !location.hash.startsWith('#evento-')) document.querySelector(location.hash)?.scrollIntoView();
+    if (/^#[\w-]+$/.test(location.hash) && !/^#(evento|inscricao)-/.test(location.hash)) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }
 
   /* Conecte-se e pedido de oração: gravam direto no ERP desta congregação (função site_enviar,
      que só cria; não lê nada). Sem conexão, abre o WhatsApp da congregação com a mensagem pronta.
      Nada fica guardado no navegador. */
   const MOMENTOS = ['É a minha primeira vez', 'Entreguei minha vida a Jesus', 'Estou voltando para Deus', 'Já venho há algum tempo', 'Sou de outra igreja, estou visitando'];
+  /* Seções próprias: contagem regressiva, galeria (foto grande) e vídeo que só carrega no clique */
+  function montarSecoes(secoes) {
+    const conts = [...document.querySelectorAll('.contagem[data-alvo]')];
+    if (conts.length) {
+      const pintar = () => conts.forEach(c => {
+        const alvo = new Date(c.dataset.alvo), ms = alvo - new Date();
+        if (isNaN(alvo)) { c.hidden = true; return; }
+        if (ms <= 0) {
+          const hoje = new Date().toDateString() === alvo.toDateString();
+          c.innerHTML = hoje ? '<p class="contagem-hoje">É hoje! 🎉</p>' : ''; c.hidden = !hoje; return;
+        }
+        const p = [[Math.floor(ms / 864e5), 'dias', 'dia'], [Math.floor(ms / 36e5) % 24, 'horas', 'hora'], [Math.floor(ms / 6e4) % 60, 'min', 'min'], [Math.floor(ms / 1e3) % 60, 'seg', 'seg']];
+        c.innerHTML = p.map(([n, pl, sg]) => `<span><b>${String(n).padStart(2, '0')}</b><small>${n === 1 ? sg : pl}</small></span>`).join('');
+      });
+      pintar(); setInterval(pintar, 1000);
+    }
+    document.querySelectorAll('.cid-video-bloco .capa').forEach(b => b.onclick = () => {
+      b.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    });
+    const gal = document.querySelectorAll('.cid-galeria'); if (!gal.length) return;
+    let dg = document.getElementById('gal-dlg');
+    if (!dg) {
+      dg = Object.assign(document.createElement('dialog'), { id: 'gal-dlg', className: 'gal-dlg' });
+      dg.innerHTML = '<button type="button" class="gal-x" aria-label="Fechar">✕</button><button type="button" class="gal-ant" aria-label="Foto anterior">‹</button><img alt=""><button type="button" class="gal-prox" aria-label="Próxima foto">›</button><p class="gal-n"></p>';
+      document.body.appendChild(dg);
+    }
+    let fotos = [], i = 0;
+    const mostrar = n => { i = (n + fotos.length) % fotos.length; dg.querySelector('img').src = fotos[i]; dg.querySelector('.gal-n').textContent = `${i + 1} de ${fotos.length}`; };
+    dg.onclick = e => { if (e.target === dg || e.target.closest('.gal-x')) dg.close(); else if (e.target.closest('.gal-ant')) mostrar(i - 1); else if (e.target.closest('.gal-prox')) mostrar(i + 1); };
+    dg.onkeydown = e => { if (e.key === 'ArrowLeft') mostrar(i - 1); if (e.key === 'ArrowRight') mostrar(i + 1); };
+    gal.forEach(g => g.querySelectorAll('.cid-gal-item').forEach(b => b.onclick = () => {
+      fotos = [...g.querySelectorAll('img')].map(x => x.src); dg.showModal(); mostrar(+b.dataset.gal);
+    }));
+  }
+
   function montarAssista(cultos, live, rLive, vids) {
     const av = document.getElementById('ao-vivo');
     if (av) {
