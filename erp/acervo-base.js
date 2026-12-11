@@ -208,6 +208,7 @@ function acervoDocumentosBase() {
   };
   for (const a of ACERVO_AREAS) {
     for (const col of a.colecoes) {
+      if (/ – Ano \d+$/.test(col)) continue;   // coleções de ano de GC vêm por importação, com o próprio guia
       if (a.k === 'ministerios') {
         const m = MINISTERIOS_BASE.find(x => x.nome === col) || {};
         const prop = [m.desc, m.pensamos, m.atua ? `**Onde atua:** ${m.atua}` : ''].filter(Boolean).join('\n\n');
