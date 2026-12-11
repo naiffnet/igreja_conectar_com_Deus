@@ -28,7 +28,9 @@ const PERFIS = {
 };
 let perfil = Nuvem.ativa ? null : sessionStorage.getItem('conectar_perfil');
 let usuario = null; // na nuvem: { user_id, email, nome, papel, gc }
-const pode = m => perfil && (PERFIS[perfil].mods === '*' || PERFIS[perfil].mods.includes(m));
+// Telas que seguem a permissão de outro módulo (ex.: A pagar e a receber = quem vê o Financeiro).
+const PODE_COMO = { pagarReceber: 'financeiro', relatoriosFin: 'financeiro' };
+const pode = m => { m = PODE_COMO[m] || m; return !!perfil && (PERFIS[perfil].mods === '*' || PERFIS[perfil].mods.includes(m)); };
 
 /* ---------- Opções reutilizadas ---------- */
 /* Vínculos entre cadastros: o campo com `ref` grava o ID do registro,
@@ -93,11 +95,9 @@ const EXP_PRESENCA_MIN = 75; // % de presença para subir de nível
 /* ---------- Definição dos módulos ----------
    Cada módulo vira automaticamente: lista + busca + filtro + formulário.  */
 const MODULOS = [
-  { grupo: 'Geral' },
   { id: 'painel', nome: 'Painel', icone: '📊', custom: renderPainel },
   { id: 'acervo', nome: 'Acervo de Ensino', icone: '📘', custom: () => renderAcervo() },
 
-  { grupo: 'Pessoas' },
   { id: 'pessoas', nome: 'Membros e Pessoas', icone: '👥',
     desc: 'Cadastro único de membros, congregados e visitantes frequentes.',
     filtro: 'tipo',
@@ -166,7 +166,6 @@ const MODULOS = [
     calc: { _prazo: r => tagPrazo(r) }, rotulos: { _prazo: 'Próximo contato' },
     acoesExtra: r => `<button class="btn peq" onclick="registrarContato('${r.id}')">📞 Contato</button>` + linkZap(r.telefone) },
 
-  { grupo: 'Ministérios' },
   { id: 'ministerios', nome: 'Ministérios', icone: '🎯',
     desc: 'Os ministérios da Conectar, seus líderes e reuniões. O número de voluntários vem do cadastro de pessoas.',
     campos: [
@@ -212,7 +211,6 @@ const MODULOS = [
 
   { id: 'kids', nome: 'Kids – Check-in', icone: '🧸', custom: renderKids },
 
-  { grupo: 'Expedição 2:52' },
   { id: 'expedicionarios', nome: 'Expedicionários', icone: '🧭',
     desc: 'Pré-adolescentes de 10 a 13 anos. Marque as especialidades concluídas: o sistema mostra quem já pode subir de nível (uma especialidade nova em cada área, o projeto de serviço e ' + EXP_PRESENCA_MIN + '% de presença no nível). Dados de menores: só quem cuida da Expedição deve ver.',
     filtro: 'nivel', topo: renderTopoExpedicao, validar: validarExpedicionario,
@@ -282,7 +280,6 @@ const MODULOS = [
     ],
     colunas: ['data', 'equipe', 'motivo', 'pontos', 'obs'] },
 
-  { grupo: 'Comunidade' },
   { id: 'gcs', nome: "GC's – Grupos de Conexão", icone: '🏠',
     desc: 'Grupos de Conexão ativos aparecem automaticamente no site. Use ✓ Presença depois de cada encontro: com a lista de quem veio, o sistema avisa quem está faltando.',
     topo: renderAlertasGc,
@@ -375,7 +372,6 @@ const MODULOS = [
     rotulos: { _nome: 'Nome', _fone: 'WhatsApp' },
     acoesExtra: r => r.presente === 'Chegou' ? '' : `<button class="btn peq" onclick="marcarChegada('${r.id}')">✓ Chegou</button>` },
 
-  { grupo: 'Discipulado' },
   { id: 'trilha', nome: 'Trilha de Discipulado', icone: '🧭', custom: renderTrilha },
   { id: 'turmas', nome: 'Escola – Turmas', icone: '🎓',
     desc: 'Escola Fundamentados no Propósito: turmas de cada um dos 5 módulos.',
@@ -427,7 +423,6 @@ const MODULOS = [
     ],
     colunas: ['data', 'pessoa', 'tipo', 'responsavel', 'retorno'] },
 
-  { grupo: 'Secretaria' },
   { id: 'documentos', nome: 'Documentos', icone: '📜', custom: renderDocumentos },
   { id: 'atas', nome: 'Atas e Assembleias', icone: '📖',
     desc: 'Livro de atas da Assembleia Geral, da Diretoria e do Conselho Ministerial. Para Assembleia, o sistema confere a antecedência de 10 dias do edital e o quórum da 1ª chamada (Estatuto, art. 23).',
@@ -453,8 +448,9 @@ const MODULOS = [
       + (r.tipo?.startsWith('Assembleia') ? ` <button class="btn peq sec" onclick="imprimirEdital('${r.id}')">📣 Edital</button> <button class="btn peq sec" onclick="listaAssembleia('${r.id}')">✍ Lista</button>` : '') },
   { id: 'listas', nome: 'Listas e WhatsApp', icone: '📇', custom: renderListas },
 
-  { grupo: 'Administração' },
-  { id: 'financeiro', nome: 'Financeiro', icone: '💰',
+  { id: 'pagarReceber', nome: 'A pagar e a receber', icone: '⏳', custom: renderPagarReceber },
+  { id: 'relatoriosFin', nome: 'Relatórios financeiros', icone: '📄', custom: renderRelatoriosFin },
+  { id: 'financeiro', nome: 'Lançamentos', icone: '💰',
     desc: 'Dízimos, ofertas e despesas. Lance também o que ainda vai pagar ou receber (situação "Pendente") e dê baixa quando acontecer. Use o ministério como centro de custo.', filtro: 'tipo', ordem: 'data', topo: renderResumoFin,
     acoesExtra: r => r.situacao === 'Pendente' ? `<button class="btn peq" onclick="darBaixa('${r.id}')">✓ Baixa</button>` : '',
     campos: [
@@ -524,9 +520,57 @@ const MODULOS = [
     colunas: ['data', 'titulo', 'publico', 'texto'],
     acoesExtra: r => `<button class="btn peq sec" onclick="copiarAviso('${r.id}')">Copiar</button>` },
 
-  { id: 'config', nome: 'Configurações', icone: '⚙️', custom: renderConfig, so: 'pastor' }
+  { id: 'config', nome: 'Usuários e configurações', icone: '⚙️', custom: renderConfig, so: 'pastor' }
 ];
 const MOD = Object.fromEntries(MODULOS.filter(m => m.id).map(m => [m.id, m]));
+
+/* ---------- Menu: 6 áreas, com subgrupos ----------
+   Um item pode ser o id de um módulo, { sub: 'título' } ou { abas: [...] } (vários módulos num item só, com abas no topo). */
+const EXPEDICAO = { abas: ['expedicionarios', 'expEquipes', 'expEncontros', 'expPontos'], nome: 'Expedição 2:52', icone: '🧭',
+  rotulos: { expedicionarios: 'Expedicionários', expEquipes: 'Equipes', expEncontros: 'Encontros', expPontos: 'Pontos' } };
+const MENU = [
+  { itens: ['painel'] },
+  { secao: 'Agenda', icone: '📅', itens: ['eventos', 'inscricoes'] },
+  { secao: 'Secretaria', icone: '🗂️', itens: [
+    { sub: 'Pessoas' }, 'pessoas', 'familias',
+    { sub: 'Registros oficiais' }, 'cultos', 'documentos', 'atas',
+    { sub: 'Comunicação' }, 'avisos', 'listas'] },
+  { secao: 'Ministérios', icone: '🎯', itens: [
+    { sub: 'Gestão dos ministérios' }, 'ministerios', 'escalas', 'bloqueios',
+    { sub: 'Pastoral e Intercessão' }, 'pastoral', 'oracao',
+    { sub: 'Evangelismo e Consolidação' }, 'visitantes',
+    { sub: 'Grupos de Conexão' }, 'gcs', 'relatoriosGc',
+    { sub: 'Novas Gerações' }, 'kids', EXPEDICAO,
+    { sub: 'Missões e Ação Social' }, 'missoes'] },
+  { secao: 'Escolas', icone: '🎓', itens: ['acervo', 'trilha', { sub: 'Seminário Fundamentados no Propósito' }, 'turmas', 'matriculas'] },
+  { secao: 'Financeiro', icone: '💰', itens: ['financeiro', 'pagarReceber', 'contas', 'relatoriosFin'] },
+  { secao: 'ADM', icone: '🏛️', itens: ['patrimonio', 'config'] }
+];
+
+/* ---------- Áreas relacionadas: atalhos no topo de cada tela ----------
+   'acervo:area' abre o Acervo já na área certa. */
+const RELACIONADOS = {
+  pessoas: ['familias', 'documentos', 'atas'], familias: ['pessoas', 'kids'],
+  visitantes: ['trilha', 'gcs', 'acervo:processos'],
+  cultos: ['escalas', 'avisos'], documentos: ['pessoas', 'atas'], atas: ['pessoas', 'documentos'],
+  avisos: ['listas', 'eventos'], listas: ['avisos', 'pessoas'],
+  ministerios: ['escalas', 'bloqueios', 'acervo:ministerios'], escalas: ['bloqueios', 'ministerios', 'cultos'], bloqueios: ['escalas', 'ministerios'],
+  pastoral: ['oracao', 'pessoas'], oracao: ['pastoral', 'acervo:ministerios'],
+  gcs: ['relatoriosGc', 'visitantes', 'acervo:gcs'], relatoriosGc: ['gcs', 'acervo:gcs'],
+  kids: ['familias', 'acervo:faixas'], expedicionarios: ['familias', 'acervo:faixas'], expEquipes: ['acervo:faixas'],
+  expEncontros: ['acervo:faixas'], expPontos: ['acervo:faixas'],
+  missoes: ['financeiro'],
+  trilha: ['turmas', 'gcs', 'visitantes', 'acervo:escola'], turmas: ['matriculas', 'trilha', 'acervo:escola'], matriculas: ['turmas', 'trilha'],
+  eventos: ['inscricoes', 'financeiro'], inscricoes: ['eventos', 'financeiro'],
+  financeiro: ['pagarReceber', 'contas', 'relatoriosFin'], pagarReceber: ['financeiro', 'contas'], contas: ['financeiro', 'pagarReceber'],
+  relatoriosFin: ['financeiro', 'contas'], patrimonio: ['financeiro']
+};
+const ACERVO_ROTULO = { escola: 'apostilas da Escola', faixas: 'material das faixas etárias', ministerios: 'manuais dos ministérios',
+  gcs: 'roteiros de GC', processos: 'processos da igreja', lideranca: 'formação de líderes' };
+function abrirAcervo(area) {
+  Object.assign(ac, { v: 'area', area, col: null, id: null });
+  if (location.hash === '#acervo') renderAcervo(); else location.hash = 'acervo';
+}
 MOD.pastoral.so = 'pastor';
 
 /* ---------- Dados iniciais ---------- */
@@ -665,18 +709,56 @@ function iniciar() {
   rota();
 }
 function visivel(m) { return pode(m.id) && (!m.so || m.so === perfil); }
+const menuFechadas = new Set();   // seções recolhidas (só nesta aba do navegador)
+function contadorMenu(id) {
+  return id === 'oracao' ? tabela('oracao').filter(o => o.status === 'Aberto' && !MOD.oracao.oculta(o)).length
+       : id === 'visitantes' ? tabela('visitantes').filter(v => ['atrasado', 'hoje'].includes(situacaoPrazo(v).s)).length
+       : id === 'gcs' ? alertasGc().ausentes.length
+       : id === 'pagarReceber' ? tabela('financeiro').filter(f => f.situacao === 'Pendente' && f.data < hojeISO()).length : 0;
+}
 function montarMenu() {
-  let html = '', grupoPend = '';
-  for (const m of MODULOS) {
-    if (m.grupo) { grupoPend = `<div class="grupo">${m.grupo}</div>`; continue; }
-    if (!visivel(m)) continue;
-    html += grupoPend; grupoPend = '';
-    const n = m.id === 'oracao' ? tabela('oracao').filter(o => o.status === 'Aberto' && !MOD.oracao.oculta(o)).length
-            : m.id === 'visitantes' ? tabela('visitantes').filter(v => ['atrasado', 'hoje'].includes(situacaoPrazo(v).s)).length
-            : m.id === 'gcs' ? alertasGc().ausentes.length : 0;
-    html += `<a href="#${m.id}" data-id="${m.id}">${m.icone} ${m.nome}${n ? `<span class="badge">${n}</span>` : ''}</a>`;
+  const link = (href, ids, icone, nome, n) =>
+    `<a href="#${href}" data-ids="${ids.join(' ')}">${icone} ${esc(nome)}${n ? `<span class="badge">${n}</span>` : ''}</a>`;
+  let html = '';
+  for (const s of MENU) {
+    let corpo = '', subPend = '';
+    for (const it of s.itens) {
+      if (typeof it === 'object' && it.sub) { subPend = `<div class="sub">${esc(it.sub)}</div>`; continue; }
+      let a = '';
+      if (typeof it === 'object' && it.abas) {
+        const vis = it.abas.filter(id => MOD[id] && visivel(MOD[id]));
+        if (vis.length) a = link(vis[0], vis, it.icone, it.nome, 0);
+      } else if (MOD[it] && visivel(MOD[it])) a = link(it, [it], MOD[it].icone, MOD[it].nome, contadorMenu(it));
+      if (a) { corpo += subPend + a; subPend = ''; }
+    }
+    if (!corpo) continue;   // seção sem nenhum item liberado para este perfil não aparece
+    html += s.secao
+      ? `<details class="secao" data-secao="${s.secao}" ${menuFechadas.has(s.secao) ? '' : 'open'}><summary>${s.icone} ${s.secao}</summary>${corpo}</details>`
+      : corpo;
   }
   $('#menu').innerHTML = html;
+  $('#menu').querySelectorAll('details.secao').forEach(d => d.ontoggle = () => d.open ? menuFechadas.delete(d.dataset.secao) : menuFechadas.add(d.dataset.secao));
+  marcarMenu();
+}
+function marcarMenu(id = location.hash.slice(1) || 'painel') {
+  $('#menu').querySelectorAll('a').forEach(a => a.classList.toggle('ativo', a.dataset.ids.split(' ').includes(id)));
+}
+// Abas (Expedição) e atalhos para as áreas relacionadas, acima do conteúdo da tela.
+function desenharRelacionados(id) {
+  const el = $('#relacionados');
+  let html = '';
+  if (EXPEDICAO.abas.includes(id)) {
+    const vis = EXPEDICAO.abas.filter(x => visivel(MOD[x]));
+    html += `<div class="abas">${vis.map(x => `<a href="#${x}" class="${x === id ? 'ativa' : ''}">${MOD[x].icone} ${EXPEDICAO.rotulos[x]}</a>`).join('')}</div>`;
+  }
+  const atalhos = (RELACIONADOS[id] || []).map(r => {
+    if (r.startsWith('acervo:')) { const area = r.slice(7);
+      return pode('acervo') ? `<button type="button" class="atalho" onclick="abrirAcervo('${area}')">📘 ${ACERVO_ROTULO[area]}</button>` : ''; }
+    return MOD[r] && visivel(MOD[r]) ? `<a class="atalho" href="#${r}">${MOD[r].icone} ${esc(MOD[r].nome)}</a>` : '';
+  }).filter(Boolean);
+  if (atalhos.length) html += `<div class="atalhos"><small>Relacionados:</small>${atalhos.join('')}</div>`;
+  el.innerHTML = html;
+  el.hidden = !html;
 }
 
 /* ---------- Roteamento ---------- */
@@ -686,7 +768,8 @@ function rota() {
   let id = location.hash.slice(1) || 'painel';
   if (!MOD[id] || !visivel(MOD[id])) id = 'painel';
   const m = MOD[id];
-  document.querySelectorAll('#menu a').forEach(a => a.classList.toggle('ativo', a.dataset.id === id));
+  marcarMenu(id);
+  desenharRelacionados(id);
   $('#titulo').textContent = m.icone + ' ' + m.nome;
   $('#lateral').classList.remove('aberta');
   m.custom ? m.custom(m) : renderLista(m);
@@ -941,6 +1024,36 @@ function renderResumoFin(el) {
         <p><button class="btn" onclick="prestacaoContas()">Prestação de contas do mês</button></p>
         <p><button class="btn sec" onclick="extratoContribuinte()">Declaração de contribuições (por pessoa)</button></p>
         <p class="desc-mod" style="margin:0">Saem prontos para imprimir ou salvar em PDF, com espaço para as assinaturas.</p></div>
+    </div>`;
+}
+// Tela própria para o que ainda vai ser pago ou recebido (lançamentos com situação "Pendente").
+function renderPagarReceber() {
+  const st = estado.pagarReceber ||= { ver: 'todos' }, hoje = hojeISO();
+  const pend = tabela('financeiro').filter(x => !realizado(x)).sort((a, b) => a.data.localeCompare(b.data));
+  const venc = pend.filter(x => x.data < hoje);
+  const lista = pend.filter(x => st.ver === 'todos' || (st.ver === 'vencidos' ? x.data < hoje : x.tipo === st.ver));
+  const filtro = (v, t) => `<button class="btn peq ${st.ver === v ? '' : 'sec'}" onclick="estado.pagarReceber.ver='${v}';rota()">${t}</button>`;
+  $('#conteudo').innerHTML = `<p class="desc-mod">Contas que ainda vão ser pagas ou recebidas. Para lançar uma nova, use <b>+ Novo lançamento</b> com a situação "Pendente" e a data de vencimento. Quando acontecer, clique em ✓ Baixa.</p>
+    <div class="kpis">
+      <div class="kpi"><small>A pagar</small><b style="color:var(--vermelho)">${brl(somaTipo(pend, 'Saída'))}</b></div>
+      <div class="kpi"><small>A receber</small><b style="color:var(--verde)">${brl(somaTipo(pend, 'Entrada'))}</b></div>
+      <div class="kpi ${venc.length ? 'dest' : ''}"><small>Vencidos</small><b>${venc.length}</b></div></div>
+    <div class="barra-acoes" style="display:flex;gap:.4rem;flex-wrap:wrap;margin:1rem 0">
+      ${filtro('todos', 'Todos')}${filtro('Saída', 'A pagar')}${filtro('Entrada', 'A receber')}${filtro('vencidos', 'Vencidos')}
+      <button class="btn peq" style="margin-left:auto" onclick="editar('financeiro')">+ Novo lançamento</button></div>
+    <div class="painel">${lista.length ? `<ul class="lista-p">${lista.map(x => `<li><span>${dataBR(x.data)} · ${esc(x.descricao || x.categoria || '')}
+        ${x.data < hoje ? ' <span class="tag vermelho">vencido</span>' : ''} <small>${x.tipo === 'Saída' ? 'a pagar' : 'a receber'}</small></span>
+        <span><b style="color:${x.tipo === 'Saída' ? 'var(--vermelho)' : 'var(--verde)'}">${x.tipo === 'Saída' ? '−' : '+'}${brl(x.valor)}</b>
+        <button class="btn peq" onclick="darBaixa('${x.id}')">✓ Baixa</button> <button class="btn peq sec" onclick="editar('financeiro','${x.id}')">Editar</button></span></li>`).join('')}</ul>`
+      : '<p class="desc-mod" style="margin:0">Nada pendente aqui.</p>'}</div>`;
+}
+function renderRelatoriosFin() {
+  $('#conteudo').innerHTML = `<p class="desc-mod">Relatórios prontos para imprimir ou salvar em PDF, com espaço para as assinaturas.</p>
+    <div class="paineis">
+      <div class="painel"><h3>📊 Prestação de contas do mês</h3><p class="desc-mod">Saldo inicial e final, entradas e saídas por categoria, contas pendentes e todos os lançamentos do mês. Os dízimos aparecem somados, sem identificar quem deu.</p>
+        <button class="btn" onclick="prestacaoContas()">Gerar prestação de contas</button></div>
+      <div class="painel"><h3>🧾 Declaração de contribuições</h3><p class="desc-mod">Comprovante anual do que uma pessoa contribuiu, para quem pedir (por exemplo, para o imposto de renda).</p>
+        <button class="btn" onclick="extratoContribuinte()">Gerar declaração</button></div>
     </div>`;
 }
 function darBaixa(id) {

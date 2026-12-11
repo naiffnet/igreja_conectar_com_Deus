@@ -44,7 +44,23 @@ button{font:inherit;cursor:pointer}
 .lateral .marca b{font-family:Caveat,cursive;font-size:1.7rem;line-height:.8}
 .lateral .marca .logo{height:46px;width:auto;background:#fff;border-radius:10px;padding:3px 8px;box-sizing:content-box}
 .login-card img{max-width:200px;height:auto}
-#menu .grupo{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:#7f9396;margin:1rem .6rem .3rem}
+#menu .secao{margin-top:.6rem;border-top:1px solid rgba(255,255,255,.07);padding-top:.4rem}
+#menu .secao>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border-radius:9px;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#b9cbcc}
+#menu .secao>summary::-webkit-details-marker{display:none}
+#menu .secao>summary::after{content:'▾';margin-left:auto;font-size:.8rem;transition:.15s}
+#menu .secao:not([open])>summary::after{transform:rotate(-90deg)}
+#menu .secao>summary:hover{background:var(--grafite-2)}
+#menu .sub{font-size:.64rem;text-transform:uppercase;letter-spacing:.1em;color:#7f9396;margin:.7rem .7rem .2rem}
+#menu .secao a{padding-left:1rem}
+.relacionados{display:flex;flex-direction:column;gap:.5rem;padding:1rem 1.5rem 0;max-width:1300px}
+.relacionados[hidden]{display:none}
+.relacionados .abas{display:flex;gap:.3rem;flex-wrap:wrap;border-bottom:2px solid var(--borda)}
+.relacionados .abas a{padding:.45rem .9rem;border-radius:9px 9px 0 0;text-decoration:none;color:var(--muted);font-weight:600;font-size:.88rem;margin-bottom:-2px;border-bottom:2px solid transparent}
+.relacionados .abas a.ativa{color:var(--teal-d);border-bottom-color:var(--teal)}
+.relacionados .atalhos{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.relacionados .atalhos small{color:var(--muted);margin-right:.2rem}
+.relacionados .atalho{font:inherit;font-size:.8rem;padding:.25rem .7rem;border-radius:999px;border:1px solid var(--borda);background:#fff;color:var(--teal-d);text-decoration:none;cursor:pointer}
+.relacionados .atalho:hover{border-color:var(--teal);background:#eef6f6}
 #menu a{display:flex;gap:.6rem;align-items:center;padding:.5rem .7rem;border-radius:9px;color:#dfe9e8;text-decoration:none;font-size:.88rem}
 #menu a:hover{background:var(--grafite-2)}
 #menu a.ativo{background:var(--teal);color:#fff}
@@ -210,6 +226,7 @@ td.passo i.meio{color:var(--amarelo)}
   .icone{display:block}
   .campos{grid-template-columns:1fr}
   .conteudo{padding:1rem}
+  .relacionados{padding:.8rem 1rem 0}
 }
 
 /* ===== Acervo de Ensino ===== */
