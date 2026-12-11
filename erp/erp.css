@@ -211,3 +211,44 @@ td.passo i.meio{color:var(--amarelo)}
   .campos{grid-template-columns:1fr}
   .conteudo{padding:1rem}
 }
+
+/* ===== Acervo de Ensino ===== */
+.ac-trilha{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:-.3rem 0 1rem;font-size:.85rem;color:var(--muted)}
+.ac-trilha .link{padding:0}
+.ac-bloco{margin-bottom:1rem}
+.ac-lista li{justify-content:flex-start;flex-wrap:wrap;align-items:center}
+.ac-lista li small,.ac-mut{color:var(--muted)}
+.ac-lista li .tag{margin-left:auto}
+.ac-areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.ac-area,.ac-col{display:flex;flex-direction:column;gap:.3rem;text-align:left;background:#fff;border:1px solid var(--borda);border-radius:var(--raio);padding:1.1rem;color:var(--texto);transition:border-color .15s,box-shadow .15s}
+.ac-area:hover,.ac-col:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(15,127,120,.12)}
+.ac-area .ac-ic{font-size:1.8rem}
+.ac-area b{font-size:1rem}
+.ac-area small,.ac-col small{color:var(--muted)}
+.ac-area em,.ac-col em{font-style:normal;font-size:.75rem;color:var(--teal-d);font-weight:600;margin-top:auto}
+.ac-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem;margin-bottom:1rem}
+.ac-barra{display:block;height:6px;border-radius:99px;background:#e7eeee;overflow:hidden;margin-top:.4rem}
+.ac-barra i{display:block;height:100%;background:var(--teal)}
+.ac-h{margin:0;flex:1;font-size:1.1rem}
+.ac-faltam{display:flex;flex-wrap:wrap;gap:.5rem}
+.ac-falta{border:1.5px dashed #b9cfcf;background:#fff;border-radius:9px;padding:.45rem .8rem;color:var(--teal-d);font-weight:600;font-size:.85rem}
+button.ac-falta:hover{border-color:var(--teal);background:#f3fbfa}
+.ac-doc{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);padding:1.6rem 1.8rem;max-width:860px}
+.ac-doc header small{color:var(--teal-d);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:.72rem}
+.ac-doc h2{margin:.2rem 0 .4rem;font-size:1.5rem}
+.ac-meta{margin:0 0 .6rem;color:var(--muted);font-size:.82rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.ac-resumo{font-size:1rem;color:#3a4649;margin:.4rem 0 0}
+.ac-sec{border-top:1px solid var(--borda);margin-top:1.2rem;padding-top:1rem;line-height:1.7}
+.ac-sec h3{margin:0 0 .5rem;font-size:1rem;color:var(--teal-d)}
+.ac-sec h3+p{margin-top:0}
+.ac-sec h4,.ac-sec h5{margin:1rem 0 .3rem}
+.ac-sec blockquote,.ac-versao blockquote{margin:.5rem 0;padding:.4rem .9rem;border-left:3px solid var(--teal);background:#f3fbfa;border-radius:0 8px 8px 0;font-style:italic}
+.ac-prop{background:#f3fbfa;border:0;border-radius:12px;padding:1rem 1.2rem}
+.ac-acoes{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.ac-anexar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0 0}
+.ac-form{padding:1.2rem;max-width:960px}
+.ac-form textarea{font-family:inherit;line-height:1.6}
+.ac-ajuda code{background:#eef4f4;border-radius:5px;padding:0 .3rem}
+.ac-versao{border:1px solid var(--borda);border-radius:10px;padding:.6rem .9rem;margin-bottom:.6rem}
+.ac-versao summary{cursor:pointer;font-weight:600}
+@media (max-width:700px){.ac-doc{padding:1.1rem}}

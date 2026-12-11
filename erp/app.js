@@ -18,13 +18,13 @@ const tabela = k => (db[k] = db[k] || []);
 const PERFIS = {
   pastor:     { nome: 'Pastor / Administrador', icone: '👑', desc: 'Acesso total, inclusive gabinete pastoral', mods: '*' },
   secretaria: { nome: 'Secretaria', icone: '🗂️', desc: 'Pessoas, cultos, eventos, escola, comunicação',
-                mods: ['painel','pessoas','familias','visitantes','ministerios','bloqueios','gcs','relatoriosGc','cultos','eventos','inscricoes','escalas','kids','expedicionarios','expEquipes','expEncontros','expPontos','trilha','turmas','matriculas','oracao','avisos','patrimonio','documentos','atas','listas'] },
+                mods: ['painel','acervo','pessoas','familias','visitantes','ministerios','bloqueios','gcs','relatoriosGc','cultos','eventos','inscricoes','escalas','kids','expedicionarios','expEquipes','expEncontros','expPontos','trilha','turmas','matriculas','oracao','avisos','patrimonio','documentos','atas','listas'] },
   tesouraria: { nome: 'Tesouraria', icone: '💰', desc: 'Financeiro, missões e patrimônio',
-                mods: ['painel','financeiro','contas','missoes','patrimonio','eventos','inscricoes'] },
+                mods: ['painel','acervo','financeiro','contas','missoes','patrimonio','eventos','inscricoes'] },
   lider:      { nome: 'Líder de Ministério', icone: '🎯', desc: 'Ministérios, escalas, eventos, kids',
-                mods: ['painel','ministerios','escalas','bloqueios','eventos','inscricoes','kids','expedicionarios','expEquipes','expEncontros','expPontos','avisos','oracao'] },
+                mods: ['painel','acervo','ministerios','escalas','bloqueios','eventos','inscricoes','kids','expedicionarios','expEquipes','expEncontros','expPontos','avisos','oracao'] },
   gc:         { nome: 'Líder de GC', icone: '🏠', desc: 'Seu Grupo de Conexão e relatórios',
-                mods: ['painel','gcs','relatoriosGc','visitantes','trilha','oracao'] }
+                mods: ['painel','acervo','gcs','relatoriosGc','visitantes','trilha','oracao'] }
 };
 let perfil = Nuvem.ativa ? null : sessionStorage.getItem('conectar_perfil');
 let usuario = null; // na nuvem: { user_id, email, nome, papel, gc }
@@ -95,6 +95,7 @@ const EXP_PRESENCA_MIN = 75; // % de presença para subir de nível
 const MODULOS = [
   { grupo: 'Geral' },
   { id: 'painel', nome: 'Painel', icone: '📊', custom: renderPainel },
+  { id: 'acervo', nome: 'Acervo de Ensino', icone: '📘', custom: () => renderAcervo() },
 
   { grupo: 'Pessoas' },
   { id: 'pessoas', nome: 'Membros e Pessoas', icone: '👥',
