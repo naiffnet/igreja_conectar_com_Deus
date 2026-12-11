@@ -784,3 +784,10 @@ table.esp tr:nth-child(even) td{background:#f8fcfb}
 .cid-contato{max-width:760px;margin-top:1.2rem}
 .cid-contato p{margin:.3rem 0 .7rem;line-height:1.7}
 .previa-faixa{background:#fff3d4;color:#6b4c00;text-align:center;font-weight:600;padding:.55rem 1rem;font-size:.9rem;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+/* Conecte-se na página da congregação */
+.cid-conecte{max-width:640px}
+.cid-abas{display:flex;gap:.5rem;margin:1.2rem 0 .8rem;flex-wrap:wrap}
+.cid-abas button{font:inherit;font-weight:600;padding:.6rem 1rem;border-radius:999px;border:1.5px solid #d6e3e2;background:#fff;color:var(--texto);cursor:pointer}
+.cid-abas button[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.cid-conecte .cx-nav{position:static;background:none}
+.cid-conecte .cx-fim{outline:none}

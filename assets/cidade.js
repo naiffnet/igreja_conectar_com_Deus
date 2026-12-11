@@ -141,7 +141,8 @@
           <h1>Conectar <span>${esc(f.cidade || f.nome)}</span></h1>
           <p class="lead">${esc(f.boasVindas || `Uma igreja para você se conectar com Deus e com uma família, em ${f.cidade}.`)}</p>
           <div class="hero-cta">
-            <a class="btn" href="${zap(`Olá! Quero conhecer a Conectar em ${f.cidade}.`)}" target="_blank" rel="noopener">Quero visitar</a>
+            <a class="btn" href="${aqui('#conecte')}">Conecte-se com a gente</a>
+            <a class="btn btn-ghost" href="${zap(`Olá! Quero conhecer a Conectar em ${f.cidade}.`)}" target="_blank" rel="noopener">💬 WhatsApp</a>
             ${mapa ? `<a class="btn btn-ghost" href="${mapa}" target="_blank" rel="noopener">📍 Como chegar</a>` : ''}
           </div>
         </div>
@@ -153,6 +154,14 @@
         <p><a href="index.html#sobre">Conheça a visão da Conectar com Deus →</a> · <a href="credo.html">No que cremos →</a></p>
       </div></section>` : ''}
       ${secCultos}${secAgenda}${secMin}${secGcs}${secVid}${secAvisos}
+      <section class="sec" id="conecte"><div class="wrap cid-conecte">
+        <p class="kicker">Queremos te conhecer</p><h2>Conecte-se com a Conectar ${esc(f.cidade)}</h2>
+        <div class="cid-abas" role="tablist">
+          <button type="button" role="tab" data-aba="conecte" aria-selected="true">👋 Quero me conectar</button>
+          <button type="button" role="tab" data-aba="oracao" aria-selected="false">🙏 Pedido de oração</button>
+        </div>
+        <div class="card" id="cid-form"></div>
+      </div></section>
       <section class="sec sec-alt" id="contato"><div class="wrap">
         <p class="kicker">Fale com a gente</p><h2>Contato</h2>
         <div class="cid-contato card">
@@ -165,6 +174,7 @@
         </div>
       </div></section>`;
     $rodape(local);
+    montarConecte(f, zap);
 
     // Página de cada evento: .../cidade#evento-ID abre os detalhes
     const dlg = document.getElementById('ev-dlg');
@@ -198,6 +208,86 @@
     window.onhashchange = abrir;
     abrir();
     if (location.hash && !location.hash.startsWith('#evento-')) document.querySelector(location.hash)?.scrollIntoView();
+  }
+
+  /* Conecte-se e pedido de oração: gravam direto no ERP desta congregação (função site_enviar,
+     que só cria; não lê nada). Sem conexão, abre o WhatsApp da congregação com a mensagem pronta.
+     Nada fica guardado no navegador. */
+  const MOMENTOS = ['É a minha primeira vez', 'Entreguei minha vida a Jesus', 'Estou voltando para Deus', 'Já venho há algum tempo', 'Sou de outra igreja, estou visitando'];
+  function montarConecte(f, zap) {
+    const caixa = document.getElementById('cid-form'); if (!caixa) return;
+    let aba = 'conecte';
+    const campo = (rot, html) => `<label class="cx-campo"><span>${rot}</span>${html}</label>`;
+    const sig = '<label class="cx-check"><input type="checkbox" name="sigiloso"> Pedido sigiloso: peço que fique só com o pastor</label>';
+    function form() {
+      caixa.innerHTML = `<form class="cx-form" novalidate>${aba === 'conecte' ? `
+          <p class="cx-sentido">Deixe seu contato e alguém da equipe da Conectar ${esc(f.cidade)} vai falar com você.</p>
+          ${campo('Seu nome', '<input name="nome" maxlength="60" autocomplete="name" required>')}
+          ${campo('Seu WhatsApp', '<input name="telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(51) 9 9999-9999" required>')}
+          ${campo('Bairro <small>(opcional)</small>', '<input name="bairro" maxlength="60">')}
+          ${campo('Em que momento você está?', `<select name="momento"><option value="">Escolha</option>${MOMENTOS.map(m => `<option>${m}</option>`).join('')}</select>`)}
+          ${campo('Pedido de oração <small>(opcional)</small>', '<textarea name="pedido" rows="3" maxlength="800" placeholder="Escreva com liberdade..."></textarea>')}
+          ${sig}
+          ${campo('Melhor horário para falarmos com você', `<select name="horario">${['Qualquer horário', 'Manhã', 'Tarde', 'Noite'].map(x => `<option>${x}</option>`).join('')}</select>`)}
+          <label class="cx-check"><input type="checkbox" name="lgpd"> Autorizo a Igreja Conectar a guardar estes dados e falar comigo. Posso pedir para apagá-los quando quiser (LGPD).</label>`
+        : `<p class="cx-sentido">Ninguém precisa carregar o peso sozinho. O pedido fica guardado no sistema da igreja e só a equipe de intercessão vê (o sigiloso, só o pastor).</p>
+          ${campo('Seu pedido', '<textarea name="pedido" rows="4" maxlength="800" placeholder="Escreva com liberdade..." required></textarea>')}
+          ${campo('Seu nome <small>(opcional)</small>', '<input name="nome" maxlength="60" autocomplete="given-name">')}
+          ${sig}`}
+        <p class="cx-erro" role="alert"></p>
+        <div class="cx-nav"><button class="btn">${aba === 'conecte' ? 'Enviar' : 'Enviar pedido'}</button></div></form>`;
+      caixa.querySelector('form').onsubmit = enviar;
+    }
+    function mensagem(d) {
+      const titPedido = d.sigiloso ? '🔒 *PEDIDO SIGILOSO – para o pastor*' : '🙏 *Pedido de oração*';
+      const l = [];
+      if (d.tipo === 'oracao') {
+        l.push(`${titPedido} (página de ${f.cidade})`, '');
+        if (d.nome) l.push(`*Nome:* ${d.nome}`);
+      } else {
+        l.push(`Olá! Fiz meu cadastro na página da Conectar em ${f.cidade}. 😊`, '', `*Nome:* ${d.nome}`);
+        if (d.bairro) l.push(`*Bairro:* ${d.bairro}`);
+        if (d.momento) l.push(`*Momento:* ${d.momento}`);
+        l.push(`*WhatsApp:* ${d.telefone}`, `*Melhor horário:* ${d.horario}`);
+        if (d.pedido) l.push('', titPedido);
+      }
+      if (d.pedido) l.push(`*Pedido:* ${d.pedido}`);
+      return l.join('\n');
+    }
+    async function enviar(ev) {
+      ev.preventDefault();
+      const fm = ev.target, v = k => (fm.elements[k]?.value || '').trim(), erro = fm.querySelector('.cx-erro');
+      const d = { tipo: aba, filial: f.id, nome: v('nome'), pedido: v('pedido'), sigiloso: !!fm.elements.sigiloso?.checked };
+      if (aba === 'conecte') {
+        Object.assign(d, { telefone: v('telefone'), bairro: v('bairro'), momento: v('momento'), horario: v('horario'),
+          participa: `Na Conectar em ${f.cidade}`,
+          interesse: /Entreguei/.test(d.momento) ? 'Aceitei Jesus e quero acompanhamento' : /voltando/i.test(d.momento) ? 'Reconciliação' : 'Quero visitar um culto' });
+        if (d.nome.length < 2) { erro.textContent = 'Conte pra gente o seu nome. 🙂'; return fm.elements.nome.focus(); }
+        if (d.telefone.replace(/\D/g, '').length < 10) { erro.textContent = 'Confira o seu WhatsApp, com DDD.'; return fm.elements.telefone.focus(); }
+        if (!fm.elements.lgpd.checked) { erro.textContent = 'Para falarmos com você, marque a autorização.'; return fm.elements.lgpd.focus(); }
+      } else if (d.pedido.length < 3) { erro.textContent = 'Escreva o seu pedido. 🙂'; return fm.elements.pedido.focus(); }
+      const b = fm.querySelector('.cx-nav .btn'); b.disabled = true; b.textContent = 'Enviando…';
+      let direto = false;
+      try { if (!previa && cfg.url && cfg.chave) { await rpc('site_enviar', { p: d }); direto = true; } } catch { /* cai no WhatsApp */ }
+      const url = zap(mensagem(d));
+      if (!direto && !previa) window.open(url, '_blank', 'noopener');
+      const nome = d.nome.split(' ')[0];
+      caixa.innerHTML = `<div class="cx-fim" tabindex="-1"><span class="cx-fim-ic" aria-hidden="true">${aba === 'oracao' ? '🙏' : '🎉'}</span>
+        <h3>${aba === 'oracao' ? `Estamos orando por você${nome ? ', ' + esc(nome) : ''}!` : `Que alegria, ${esc(nome)}!`}</h3>
+        <p class="ok">${previa ? 'Prévia: nada foi enviado.' : direto
+          ? (aba === 'oracao' ? 'Seu pedido chegou à nossa equipe de intercessão.' : `Seu cadastro chegou à equipe da Conectar ${esc(f.cidade)}. Vamos falar com você em breve.`)
+            + ` Quer falar agora? <a href="${url}" target="_blank" rel="noopener">Abrir o WhatsApp</a>.`
+          : `Abrimos o WhatsApp com a sua mensagem pronta: <b>é só tocar em enviar</b>. Não abriu? <a href="${url}" target="_blank" rel="noopener">Clique aqui</a>.`}</p>
+        <button type="button" class="btn btn-volta">Enviar outro</button></div>`;
+      caixa.querySelector('.btn-volta').onclick = form;
+      caixa.firstElementChild.focus({ preventScroll: true });
+    }
+    document.querySelectorAll('.cid-abas [data-aba]').forEach(t => t.onclick = () => {
+      aba = t.dataset.aba;
+      document.querySelectorAll('.cid-abas [data-aba]').forEach(x => x.setAttribute('aria-selected', String(x === t)));
+      form();
+    });
+    form();
   }
 
   function $rodape(local) {
