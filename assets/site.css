@@ -798,3 +798,9 @@ table.esp tr:nth-child(even) td{background:#f8fcfb}
 .cong-grade{margin-top:1.4rem}
 .tag-sede{display:inline-block;margin-left:.35rem;padding:.1rem .5rem;border-radius:999px;background:var(--teal);color:#fff;font-size:.68rem;font-weight:700;letter-spacing:.04em;vertical-align:middle}
 .ancora{display:block;position:relative;top:-80px;visibility:hidden}
+/* Escolha da cidade (páginas gerais) e assunto no formulário da cidade */
+.esc-ic{font-size:2.2rem}
+.esc-lista{grid-template-columns:1fr;gap:.6rem;margin-top:.4rem}
+.esc-longe{font-size:.82rem;margin-top:1rem;text-align:center}
+.cid-assunto{display:flex;align-items:center;gap:.5rem;justify-content:space-between}
+.cid-tirar{border:0;background:none;color:var(--muted);cursor:pointer;font-size:.9rem;padding:.2rem .4rem}

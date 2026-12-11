@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=202612111756">
+<link rel="stylesheet" href="assets/site.css?v=202612111811">
 </head>
 <body>
 
@@ -118,14 +118,15 @@
         <img src="assets/fotos/abraco.jpg" alt="Dois irmãos se cumprimentando com um abraço" loading="lazy">
       </div>
     </div>
-    <!-- Abre o pop-up "Conecte-se" (assets/site.js). Links diretos: #conecte, #conecte-online, #pedir-oracao -->
+    <!-- Pergunta a cidade e leva para o formulário da página da congregação (assets/escolha.js).
+         Links diretos: #conecte, #conecte-online, #pedir-oracao, #pedir-oracao-online, #conecte-gc, #servir-louvor... -->
     <div class="card conecte-cta">
       <span class="conecte-ic" aria-hidden="true">👋</span>
       <h3>Conecte-se com a gente</h3>
-      <p>Leva menos de 1 minuto. Conte quem você é, de onde participa e como podemos orar por você.</p>
+      <p>Leva menos de 1 minuto. Escolha a sua cidade e conte quem você é e como podemos orar por você: a equipe da congregação vai falar com você.</p>
       <a class="btn" href="#conecte">Quero me conectar</a>
       <a class="btn btn-volta" href="#pedir-oracao">🙏 Só quero pedir oração</a>
-      <noscript><p>Fale com a gente pelo <a href="https://wa.me/5551986110176">WhatsApp (51) 98611-0176</a>.</p></noscript>
+      <noscript><p>Escolha a sua cidade em <a href="#congregacoes">Encontre uma Conectar</a>.</p></noscript>
     </div>
   </div>
 </section>
@@ -271,8 +272,7 @@
           <p>Fale com a gente: indicamos o GC mais perto de você ou de quem você conhece.</p>
         </div>
         <div class="gc-acoes">
-          <a class="btn" href="https://wa.me/5551986110176?text=Ol%C3%A1!%20Quero%20participar%20de%20um%20GC." target="_blank" rel="noopener">Chamar no WhatsApp</a>
-          <a class="btn btn-linha" href="#conecte-gc">Deixar meu contato</a>
+          <a class="btn" href="#conecte-gc">Deixar meu contato</a>
         </div>
       </div>
     </div>
@@ -280,7 +280,7 @@
     <div class="gc-anfitriao">
       <span aria-hidden="true">🏡</span>
       <div><b>Quer abrir a sua casa para um GC?</b><small>Você recebe o grupo, e a liderança cuida do resto: líder, material e acompanhamento.</small></div>
-      <a class="btn btn-sm" href="https://wa.me/5551986110176?text=Ol%C3%A1!%20Quero%20ser%20anfitri%C3%A3o%20de%20um%20GC." target="_blank" rel="noopener">Quero ser anfitrião</a>
+      <a class="btn btn-sm" href="#congregacoes" data-capta="#quero-Ser%20anfitri%C3%A3o%20de%20um%20GC">Quero ser anfitrião</a>
     </div>
   </div>
 </section>
@@ -445,16 +445,13 @@
 </footer>
 
 
-<!-- Pop-up "Conecte-se": cadastro e pedido de oração -->
+<!-- Pop-up de cada ministério (o "Quero participar" pergunta a cidade: assets/escolha.js) -->
 <dialog id="min-dlg" class="min-dlg" aria-labelledby="min-dlg-titulo"><button type="button" class="cx-x" data-fechar-min aria-label="Fechar">✕</button><div class="min-dlg-corpo"></div></dialog>
-<dialog id="cx-dlg" class="cx-dlg" aria-labelledby="cx-titulo">
-  <button type="button" class="cx-x" data-fechar aria-label="Fechar">✕</button>
-  <div id="cx-corpo"></div>
-</dialog>
 
-<script src="erp/config.js?v=202612111756"></script>
-<script src="assets/dados.js?v=202612111756"></script>
-<script src="assets/site.js?v=202612111756"></script>
-<script src="assets/menu.js?v=202612111756"></script>
+<script src="erp/config.js?v=202612111811"></script>
+<script src="assets/dados.js?v=202612111811"></script>
+<script src="assets/site.js?v=202612111811"></script>
+<script src="assets/escolha.js?v=202612111811"></script>
+<script src="assets/menu.js?v=202612111811"></script>
 </body>
 </html>

@@ -27,6 +27,7 @@
   const dataLonga = iso => { const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }); };
   const dia = iso => { const [a, m, d] = iso.split('-').map(Number); const x = new Date(a, m - 1, d); return { d: String(d).padStart(2, '0'), m: x.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '') }; };
   const aqui = h => location.pathname + location.search + h;   // links internos (a 404.html usa <base>)
+  const quero = t => aqui('#quero-' + encodeURIComponent(t));  // abre o formulário com o assunto já escrito
   const slug = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
   const idYoutube = url => { const s = String(url || ''); const m = s.match(/(?:v=|youtu\.be\/|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/) || s.match(/^([\w-]{11})$/); return m ? m[1] : ''; };
 
@@ -73,7 +74,7 @@
             <div class="culto-corpo"><p class="culto-freq">${c.dia === 0 || c.dia === 6 ? 'Todo' : 'Toda'} ${DIAS[c.dia].toLowerCase()}</p>
               <h3>${esc(c.nome)}</h3>
               ${ender ? `<ul class="culto-info"><li><span aria-hidden="true">📍</span> ${esc(ender)}</li></ul>` : ''}
-              <a class="culto-link" href="${zap(`Olá! Quero visitar o ${c.nome} da Conectar em ${f.cidade}.`)}" target="_blank" rel="noopener">Quero visitar <span aria-hidden="true">→</span></a></div>
+              <a class="culto-link" href="${quero(`Visitar o ${c.nome}`)}">Quero visitar <span aria-hidden="true">→</span></a></div>
           </article>`).join('')}
           ${f.ceia === '1º domingo do mês' && domingo ? `<article class="culto destaque">
             <div class="culto-foto"><img src="assets/fotos/ceia.jpg" alt="" loading="lazy" width="1000" height="625">
@@ -104,7 +105,7 @@
           <h3><span aria-hidden="true">${esc(m.icone || '✨')}</span> ${esc(m.nome)}</h3>
           ${m.desc ? `<p>${esc(m.desc)}</p>` : ''}
           <p class="muted">${[m.lider ? '👤 Líder: ' + m.lider : '', m.reuniao ? '🗓️ ' + m.reuniao : ''].filter(Boolean).map(esc).join('<br>')}</p>
-          <a class="btn btn-sm" href="${zap(`Olá! Quero servir no ministério ${m.nome}, na Conectar em ${f.cidade}.`)}" target="_blank" rel="noopener">Quero servir</a>
+          <a class="btn btn-sm" href="${quero(`Servir no ministério ${m.nome}`)}">Quero servir</a>
         </article>`).join('')}</div>
       </div></section>` : '';
 
@@ -118,7 +119,7 @@
             ${g.publico ? `<span class="gc-pub">${esc(g.publico)}</span>` : ''}</div>
           <h4>${esc(g.nome)}</h4><p>📍 ${esc(g.bairro || 'Bairro a combinar')}</p>
           ${g.lider ? `<p>👤 Líder: ${esc(g.lider)}</p>` : ''}
-          <a class="btn btn-sm" href="${zap(`Olá! Quero participar do GC ${g.nome}${g.bairro ? ' (' + g.bairro + ')' : ''}.`)}" target="_blank" rel="noopener">Quero participar</a>
+          <a class="btn btn-sm" href="${quero(`Participar do GC ${g.nome}${g.bairro ? ' (' + g.bairro + ')' : ''}`)}">Quero participar</a>
         </article>`).join('')}</div>
       </div></section>` : '';
 
@@ -227,7 +228,7 @@
         </ul>
         ${e.desc ? `<section>${par(e.desc)}</section>` : ''}
         <div class="min-dlg-acoes">
-          <a class="btn" href="${zap(`Olá! Quero participar do evento ${e.titulo}${e.data ? ' (' + e.data.split('-').reverse().join('/') + ')' : ''}.`)}" target="_blank" rel="noopener">Quero participar</a>
+          <a class="btn" href="${quero(`Participar do evento ${e.titulo}${e.data ? ' (' + e.data.split('-').reverse().join('/') + ')' : ''}`)}" data-fechar>Quero participar</a>
           ${cal ? `<a class="btn btn-volta" href="${cal}" target="_blank" rel="noopener">Salvar na agenda</a>` : ''}
           <button type="button" class="btn btn-volta" data-fechar>Voltar</button>
         </div></div>`;
@@ -247,15 +248,17 @@
   const MOMENTOS = ['É a minha primeira vez', 'Entreguei minha vida a Jesus', 'Estou voltando para Deus', 'Já venho há algum tempo', 'Sou de outra igreja, estou visitando'];
   function montarConecte(f, zap) {
     const caixa = document.getElementById('cid-form'); if (!caixa) return;
-    let aba = 'conecte';
+    // assunto: o que a pessoa escolheu antes (servir num ministério, um GC, um evento...); online: veio da live
+    let aba = 'conecte', assunto = '', online = false;
     const campo = (rot, html) => `<label class="cx-campo"><span>${rot}</span>${html}</label>`;
     const sig = '<label class="cx-check"><input type="checkbox" name="sigiloso"> Pedido sigiloso: peço que fique só com o pastor</label>';
     function form() {
       caixa.innerHTML = `<form class="cx-form" novalidate>${aba === 'conecte' ? `
-          <p class="cx-sentido">Deixe seu contato e alguém da equipe da Conectar ${esc(f.cidade)} vai falar com você.</p>
+          ${assunto ? `<p class="cx-festa cid-assunto">📌 Você quer: <b>${esc(assunto)}</b> <button type="button" class="cid-tirar" aria-label="Tirar o assunto">✕</button></p>` : ''}
+          <p class="cx-sentido">${online ? `Que bom ter você com a gente na live! ` : ''}Deixe seu contato e alguém da equipe da Conectar ${esc(f.cidade)} vai falar com você.</p>
           ${campo('Seu nome', '<input name="nome" maxlength="60" autocomplete="name" required>')}
           ${campo('Seu WhatsApp', '<input name="telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(51) 9 9999-9999" required>')}
-          ${campo('Bairro <small>(opcional)</small>', '<input name="bairro" maxlength="60">')}
+          ${campo(online ? 'De qual cidade você assiste? <small>(opcional)</small>' : 'Bairro <small>(opcional)</small>', '<input name="bairro" maxlength="60">')}
           ${campo('Em que momento você está?', `<select name="momento"><option value="">Escolha</option>${MOMENTOS.map(m => `<option>${m}</option>`).join('')}</select>`)}
           ${campo('Pedido de oração <small>(opcional)</small>', '<textarea name="pedido" rows="3" maxlength="800" placeholder="Escreva com liberdade..."></textarea>')}
           ${sig}
@@ -268,6 +271,8 @@
         <p class="cx-erro" role="alert"></p>
         <div class="cx-nav"><button class="btn">${aba === 'conecte' ? 'Enviar' : 'Enviar pedido'}</button></div></form>`;
       caixa.querySelector('form').onsubmit = enviar;
+      const tirar = caixa.querySelector('.cid-tirar');
+      if (tirar) tirar.onclick = () => { assunto = ''; tirar.parentElement.remove(); };
     }
     function mensagem(d) {
       const titPedido = d.sigiloso ? '🔒 *PEDIDO SIGILOSO – para o pastor*' : '🙏 *Pedido de oração*';
@@ -277,7 +282,9 @@
         if (d.nome) l.push(`*Nome:* ${d.nome}`);
       } else {
         l.push(`Olá! Fiz meu cadastro na página da Conectar em ${f.cidade}. 😊`, '', `*Nome:* ${d.nome}`);
-        if (d.bairro) l.push(`*Bairro:* ${d.bairro}`);
+        if (assunto) l.push(`*Quero:* ${assunto}`);
+        if (online) l.push('*Participa:* Online, pela live');
+        if (d.bairro) l.push(online ? `*Cidade:* ${d.bairro}` : `*Bairro:* ${d.bairro}`);
         if (d.momento) l.push(`*Momento:* ${d.momento}`);
         l.push(`*WhatsApp:* ${d.telefone}`, `*Melhor horário:* ${d.horario}`);
         if (d.pedido) l.push('', titPedido);
@@ -290,9 +297,14 @@
       const fm = ev.target, v = k => (fm.elements[k]?.value || '').trim(), erro = fm.querySelector('.cx-erro');
       const d = { tipo: aba, filial: f.id, nome: v('nome'), pedido: v('pedido'), sigiloso: !!fm.elements.sigiloso?.checked };
       if (aba === 'conecte') {
-        Object.assign(d, { telefone: v('telefone'), bairro: v('bairro'), momento: v('momento'), horario: v('horario'),
-          participa: `Na Conectar em ${f.cidade}`,
-          interesse: /Entreguei/.test(d.momento) ? 'Aceitei Jesus e quero acompanhamento' : /voltando/i.test(d.momento) ? 'Reconciliação' : 'Quero visitar um culto' });
+        const mom = v('momento');
+        Object.assign(d, { telefone: v('telefone'), momento: mom, horario: v('horario'),
+          [online ? 'cidade' : 'bairro']: v('bairro'),
+          participa: online ? `Online, pela live (Conectar ${f.cidade})` : `Na Conectar em ${f.cidade}`,
+          interesse: /Entreguei/.test(mom) ? 'Aceitei Jesus e quero acompanhamento' : /voltando/i.test(mom) ? 'Reconciliação'
+            : /^Servir/i.test(assunto) ? 'Quero servir em um ministério' : /GC|anfitri/i.test(assunto) ? 'Quero participar de um GC'
+            : /batiz/i.test(assunto) ? 'Quero me batizar' : 'Quero visitar um culto',
+          obs: assunto ? `Pelo site, quer: ${assunto}.` : '' });
         if (d.nome.length < 2) { erro.textContent = 'Conte pra gente o seu nome. 🙂'; return fm.elements.nome.focus(); }
         if (d.telefone.replace(/\D/g, '').length < 10) { erro.textContent = 'Confira o seu WhatsApp, com DDD.'; return fm.elements.telefone.focus(); }
         if (!fm.elements.lgpd.checked) { erro.textContent = 'Para falarmos com você, marque a autorização.'; return fm.elements.lgpd.focus(); }
@@ -313,13 +325,27 @@
       caixa.querySelector('.btn-volta').onclick = form;
       caixa.firstElementChild.focus({ preventScroll: true });
     }
-    document.querySelectorAll('.cid-abas [data-aba]').forEach(t => t.onclick = () => {
-      aba = t.dataset.aba;
-      document.querySelectorAll('.cid-abas [data-aba]').forEach(x => x.setAttribute('aria-selected', String(x === t)));
-      form();
-    });
-    form();
+    const marcarAba = () => document.querySelectorAll('.cid-abas [data-aba]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.aba === aba)));
+    document.querySelectorAll('.cid-abas [data-aba]').forEach(t => t.onclick = () => { aba = t.dataset.aba; marcarAba(); form(); });
+    /* Links que chegam da página da rede, do QR Code das lives e dos botões desta página:
+       #conecte, #conecte-online, #pedir-oracao, #pedir-oracao-online, #conecte-gc, #quero-<assunto> */
+    rotearConecte = () => {
+      const h = location.hash;
+      const m = h.match(/^#(conecte|pedir-oracao)(-online|-gc)?$/) || h.match(/^#quero-(.+)$/);
+      if (!m) return false;
+      online = /-online$/.test(h);
+      aba = m[1] === 'pedir-oracao' ? 'oracao' : 'conecte';
+      assunto = h.startsWith('#quero-') ? decodeURIComponent(m[1]).slice(0, 120) : m[2] === '-gc' ? 'Participar de um GC' : '';
+      history.replaceState(null, '', location.pathname + location.search);
+      marcarAba(); form();
+      document.getElementById('conecte').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => caixa.querySelector('input, textarea')?.focus({ preventScroll: true }), 400);
+      return true;
+    };
+    if (!rotearConecte()) form();
   }
+  let rotearConecte = () => false;
+  window.addEventListener('hashchange', () => rotearConecte());
 
   function $rodape(local) {
     const r = document.getElementById('rodape-local');
