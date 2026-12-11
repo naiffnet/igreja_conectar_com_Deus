@@ -28,8 +28,8 @@ const ACERVO_AREAS = [
     colecoes: MINISTERIOS_BASE.map(m => m.nome),
     esperados: ['Propósito e processo', 'Manual do líder', 'Treinamento', 'Funções e escalas'] },
   { k: 'gcs', nome: "GC's – Grupos de Conexão", icone: '🏠',
-    desc: 'Visão dos GCs, roteiros de estudo para os encontros e formação de líderes.',
-    colecoes: ['Visão dos GCs', 'Roteiros de estudo', 'Formação de líderes de GC', 'Multiplicação'],
+    desc: 'Visão dos GCs, o ano completo de encontros (Família, Adolescentes e Jovens, Adultos) e formação de líderes.',
+    colecoes: ['Visão dos GCs', 'GC com Família – Ano 1', 'GC Adolescentes e Jovens – Ano 1', 'GC Adultos – Ano 1', 'Roteiros de estudo', 'Formação de líderes de GC', 'Multiplicação'],
     esperados: ['Propósito e processo', 'Roteiro de GC', 'Manual do líder'] },
   { k: 'processos', nome: 'Processos da igreja', icone: '🔁',
     desc: 'Como e por que fazemos cada ação da igreja, passo a passo. Lista inicial para a liderança ajustar.',
@@ -96,6 +96,22 @@ const AcervoDados = {
     }
     const { error } = await Nuvem.sb.from('acervo_itens').insert(lista);
     if (error) throw error;
+  },
+  /* Pacote de materiais (.json): apaga as coleções indicadas em "substituir" e grava os itens */
+  async importar(pacote) {
+    const limpos = pacote.itens.map(i => Object.fromEntries(ACERVO_CAMPOS.filter(k => k in i).map(k => [k, i[k]])));
+    if (!Nuvem.ativa) {
+      db.acervo = tabela('acervo').filter(i => !pacote.substituir.some(s => s.area === i.area && s.colecao === i.colecao));
+      return this.gravarVarios(limpos);
+    }
+    for (const s of pacote.substituir) {
+      const { error } = await Nuvem.sb.from('acervo_itens').delete().eq('area', s.area).eq('colecao', s.colecao);
+      if (error) throw error;
+    }
+    for (let i = 0; i < limpos.length; i += 40) {
+      const { error } = await Nuvem.sb.from('acervo_itens').insert(limpos.slice(i, i + 40));
+      if (error) throw error;
+    }
   },
   async excluir(id) {
     if (!Nuvem.ativa) { db.acervo = tabela('acervo').filter(x => x.id !== id); db.acervoAnexos = tabela('acervoAnexos').filter(a => a.item !== id); salvar(); return; }
@@ -211,6 +227,7 @@ function acDesenhar() {
   const el = $('#conteudo');
   if (ac.erro) { el.innerHTML = `<div class="painel atencao"><h3>Acervo indisponível</h3><p>${esc(ac.erro)}</p></div>`; return; }
   el.innerHTML = ({ inicio: acInicio, area: acArea, colecao: acColecao, item: acItem, editar: acEditor })[ac.v]?.() || acInicio();
+  if (ac.v === 'inicio' && $('#ac-importar')) $('#ac-importar').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) acImportar(f); };
   if (ac.v === 'inicio') { const b = $('#ac-busca'); b.oninput = () => { ac.busca = b.value; $('#ac-result').innerHTML = acResultados(); }; }
   if (ac.v === 'item') acCarregarAnexos();
   if (ac.v === 'editar') acPrepararEditor();
@@ -232,7 +249,7 @@ function acInicio() {
       ${acervoEscritor() ? '<button class="btn" data-ac="novo">+ Novo material</button>' : ''}
     </div>
     <div id="ac-result">${acResultados()}</div>
-    ${acBlocoBase()}
+    ${acBlocoBase()}${acBlocoImportar()}
     ${revisar.length ? `<div class="painel atencao ac-bloco"><h3>📝 Para revisar (${revisar.length})</h3><ul class="lista-p ac-lista">${revisar.map(linhaItem).join('')}</ul></div>` : ''}
     ${meus.length ? `<div class="painel ac-bloco"><h3>✏️ Meus materiais em andamento (${meus.length})</h3><ul class="lista-p ac-lista">${meus.map(linhaItem).join('')}</ul></div>` : ''}
     <div class="ac-areas">
@@ -253,6 +270,30 @@ function acBlocoBase() {
     <p class="desc-mod">Cria um rascunho de <b>Propósito e processo</b> para cada setor que ainda não tem (${n}), com o propósito, a base bíblica,
       o passo a passo e o roteiro do manual para completar. Tudo fica como <b>Rascunho</b>: só vai para os líderes depois que você revisar e aprovar.</p>
     <button class="btn" data-ac="criarbase">Criar ${n} documentos-base</button></div>`;
+}
+function acBlocoImportar() {
+  if (!acervoPastor()) return '';
+  return `<p class="ac-importar"><label class="btn sec peq">⬆ Importar materiais (arquivo .json)<input type="file" id="ac-importar" accept=".json,application/json" hidden></label>
+    <small class="ac-mut">Para pacotes prontos, como o ano de GC. Substitui as coleções que o pacote indicar.</small></p>`;
+}
+async function acImportar(f) {
+  let p;
+  try { p = JSON.parse(await f.text()); } catch { return alert('Arquivo inválido: não é um JSON.'); }
+  const areas = ACERVO_AREAS.map(a => a.k);
+  const ok = p && p.formato === 'acervo-v1' && Array.isArray(p.itens) && p.itens.length && Array.isArray(p.substituir || [])
+    && p.itens.every(i => areas.includes(i.area) && i.colecao && i.titulo && i.tipo)
+    && (p.substituir || []).every(s => areas.includes(s.area) && s.colecao);
+  if (!ok) return alert('Este arquivo não é um pacote de materiais do Acervo. Nada foi alterado.');
+  p.substituir = p.substituir || [];
+  const atuais = ac.itens.filter(i => p.substituir.some(s => s.area === i.area && s.colecao === i.colecao)).length;
+  const cols = [...new Set(p.itens.map(i => i.colecao))];
+  if (!confirm(`Importar ${p.itens.length} materiais${p.descricao ? `:\n${p.descricao}` : ''}\n\nColeções: ${cols.join(', ')}` +
+    (atuais ? `\n\nOs ${atuais} materiais que já existem nessas coleções serão substituídos.` : ''))) return;
+  $('#conteudo').insertAdjacentHTML('afterbegin', '<div class="aviso" id="ac-importando">Importando… não feche esta página.</div>');
+  try { await AcervoDados.importar(p); }
+  catch (e) { $('#ac-importando')?.remove(); return alert(acervoErro(e)); }
+  await acRecarregar();
+  alert(`${p.itens.length} materiais importados.`);
 }
 function acResultados() {
   const b = ac.busca.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');

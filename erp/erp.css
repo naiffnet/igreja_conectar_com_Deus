@@ -251,4 +251,4 @@ button.ac-falta:hover{border-color:var(--teal);background:#f3fbfa}
 .ac-ajuda code{background:#eef4f4;border-radius:5px;padding:0 .3rem}
 .ac-versao{border:1px solid var(--borda);border-radius:10px;padding:.6rem .9rem;margin-bottom:.6rem}
 .ac-versao summary{cursor:pointer;font-weight:600}
-@media (max-width:700px){.ac-doc{padding:1.1rem}}
+@media (max-width:700px){.ac-doc{padding:1.1rem}}.ac-importar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:-.4rem 0 1rem}
