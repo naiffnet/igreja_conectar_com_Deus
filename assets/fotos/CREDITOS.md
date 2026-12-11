@@ -2,6 +2,9 @@
 
 ## Fotos reais da igreja
 - `culto-2020-10-18.jpg`, `culto-2020-11-11.jpg`, `culto-2020-11-22.jpg`: quadros das transmissões ao vivo do canal da igreja no YouTube. O de 18/10/2020 também é a capa da Nossa História.
+- Também quadros das lives do canal (recortados para tirar o QR code e o logo do canto):
+  `hero.jpg` (Santa Ceia 03/10/2021), `louvor.jpg` (Culto Todos 01/09/2021), `oracao.jpg` (Santa Ceia 07/11/2021),
+  `intercessao.jpg` (Aviva-nos 15/09/2021) e `ceia.jpg` (Santa Ceia 07/02/2021).
 
 ## Fotos ilustrativas (trocar por fotos reais)
 Estas fotos vêm do Unsplash e podem ser usadas de graça, inclusive em site: https://unsplash.com/license
@@ -9,11 +12,6 @@ Para trocar uma foto, salve a foto real com o **mesmo nome de arquivo** e o site
 
 | Arquivo | Onde aparece | Foto original |
 |---|---|---|
-| hero.jpg | Capa da página inicial | images.unsplash.com/photo-1770097043369-4ee5a231ecc0 |
-| louvor.jpg | Culto Céus e Terra | images.unsplash.com/photo-1579975096649-e773152b04cb |
-| oracao.jpg | Culto Aviva-nos | images.unsplash.com/photo-1550633600-4cfc6929e592 |
-| ceia.jpg | Santa Ceia | photo-1776144010869-c10012b8d4d4 |
-| intercessao.jpg | Ministério de Intercessão (pop-up) | photo-1663162550974-bda1571650cb |
 | boas-vindas.jpg, abraco.jpg | Primeira vez?, Próximos passos e painel do ERP | photo-1570884148852-156d41055e8a, photo-1570884148924-54f2e9def21c |
 | batismo.jpg, servir.jpg | Próximos passos | photo-1663230910616-8381f5d5190d, photo-1732194438313-40cb4261f49b |
 | biblia.jpg | Capa do Credo | photo-1504052434569-70ad5836ab65 |
