@@ -524,6 +524,9 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 @media (hover:hover) and (min-width:1021px){
   .nav-grupo:hover>.nav-sub{opacity:1;visibility:visible;transform:translate(-50%,0)}
   .nav-grupo:hover>.nav-link{color:var(--menta);background:rgba(255,255,255,.07)}
+  /* só um submenu por vez: o grupo sob o mouse tem prioridade */
+  .nav-lista:hover .nav-grupo:not(:hover)>.nav-sub{opacity:0;visibility:hidden;transform:translate(-50%,8px)}
+  .nav-lista:hover .nav-grupo:not(:hover)>.nav-link{color:#e6f4f2;background:none}
 }
 .nav-sub a{display:flex;flex-direction:column;gap:.05rem;padding:.6rem .85rem;border-radius:12px;text-decoration:none;color:var(--texto);position:relative;z-index:1}
 .nav-sub a b{font-size:.92rem;font-weight:600}

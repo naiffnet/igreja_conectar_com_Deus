@@ -25,6 +25,14 @@
     b.setAttribute('aria-expanded', abrir);
   }));
 
+  // computador: passar o mouse em outro grupo fecha o que estava aberto pelo clique (só um submenu por vez)
+  const comMouse = matchMedia('(hover: hover) and (min-width: 1021px)');
+  grupos.forEach(b => b.parentElement.addEventListener('mouseenter', () => {
+    if (comMouse.matches) fecharGrupos(b);
+  }));
+  // ...e sair do menu com o mouse fecha o submenu aberto pelo clique
+  nav.addEventListener('mouseleave', () => { if (comMouse.matches) fecharGrupos(); });
+
   // escolher um link fecha tudo
   nav.addEventListener('click', e => { if (e.target.closest('a')) abrirMenu(false); });
   // clicar fora fecha os submenus
