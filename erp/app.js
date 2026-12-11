@@ -484,7 +484,7 @@ const MODULOS = [
       { k: 'situacao', l: 'Situação', t: 'select', op: ['Realizado', 'Pendente'] },
       { k: 'tipo', l: 'Tipo', t: 'select', op: ['Entrada', 'Saída'] },
       { k: 'conta', l: 'Conta / caixa', t: 'select', ref: 'contas', vazio: 1 },
-      { k: 'categoria', l: 'Categoria', t: 'select', op: ['Dízimo', 'Oferta', 'Oferta missionária', 'Oferta de GC', 'Inscrição de evento', 'Doação', 'Aluguel', 'Energia / Água', 'Internet', 'Manutenção', 'Material', 'Ação social', 'Sustento missionário', 'Prebenda pastoral', 'Outros'] },
+      { k: 'categoria', l: 'Categoria', t: 'select', op: ['Dízimo', 'Oferta', 'Oferta missionária', 'Oferta de GC', 'Inscrição de evento', 'Doação', 'Aluguel', 'Energia / Água', 'Internet', 'Manutenção', 'Material', 'Ação social', 'Sustento missionário', 'Prebenda pastoral', 'Repasse à sede', 'Repasse de congregação', 'Outros'] },
       { k: 'valor', l: 'Valor', t: 'money', req: 1 },
       { k: 'forma', l: 'Forma', t: 'select', op: ['PIX', 'Dinheiro', 'Cartão', 'Transferência', 'Boleto'] },
       { k: 'pessoa', l: 'Contribuinte / fornecedor', t: 'select', ref: 'pessoas', vazio: 1 },
@@ -1008,6 +1008,7 @@ function renderPainel() {
     </div>
     <div class="paineis">
       ${painelCuidado()}
+      ${painelMensagensDia()}
       <div class="painel"><h3>Presença nos cultos</h3>
         ${cultos.some(c => c.adultos || c.criancas) ? `<div class="barras">${cultos.map(c => { const t = (+c.adultos || 0) + (+c.criancas || 0);
           return `<div><em>${t}</em><i style="height:${t / maxC * 100}%"></i>${dataBR(c.data).slice(0, 5)}</div>`; }).join('')}</div>`
@@ -1120,6 +1121,7 @@ function renderRelatoriosFin() {
         <button class="btn" onclick="prestacaoContas()">Gerar prestação de contas</button></div>
       <div class="painel"><h3>🧾 Declaração de contribuições</h3><p class="desc-mod">Comprovante anual do que uma pessoa contribuiu, para quem pedir (por exemplo, para o imposto de renda).</p>
         <button class="btn" onclick="extratoContribuinte()">Gerar declaração</button></div>
+      ${painelFinRede()}
     </div>`;
 }
 function darBaixa(id) {
@@ -1206,7 +1208,7 @@ const SALAS_KIDS = [
 function renderKids() {
   const kids = tabela('criancas'), ck = tabela('checkins').filter(c => c.data === hojeISO());
   $('#conteudo').innerHTML = `
-    <p class="desc-mod">Check-in das crianças no culto de hoje (${dataBR(hojeISO())}). Cada entrada gera um código; a criança só é entregue a quem apresentar o código.</p>
+    <p class="desc-mod">Check-in das crianças no culto de hoje (${dataBR(hojeISO())}). Cada entrada gera um código; a criança só é entregue a quem apresentar o código. Irmãos recebem o mesmo código, e o responsável leva uma etiqueta só para buscar todos.</p>
     <div class="ferramentas"><input id="busca-k" placeholder="Buscar criança ou responsável...">
       <button class="btn sec" onclick="listaPapelKids()" title="Para usar se faltar internet ou energia">🖨 Lista de papel</button>
       <button class="btn" onclick="editarCrianca()">+ Cadastrar criança</button></div>
@@ -1221,8 +1223,10 @@ function renderKids() {
       return `<div class="kid ${c ? 'dentro' : ''}"><b>${esc(k.nome)}</b><small>${esc(k.sala || '')}${fam ? ' · ' + esc(fam.nome) : ''} ${tel ? '· ' + esc(tel) : ''}</small>
         <small>Podem buscar: <b>${esc(quemBusca(k).join(', ') || '— cadastre a família ou o responsável')}</b></small>
         ${k.alergias ? `<span class="alergia">⚠ ${esc(k.alergias)}</span>` : ''}
-        ${c ? `<span class="cod">#${c.codigo}</span><small>Entrou às ${c.entrada}</small><div class="kid-acoes"><button class="btn sec" onclick="etiquetaKids('${c.id}')">🖨 Etiqueta</button><button class="btn" onclick="checkout('${c.id}')">Check-out</button></div>`
-            : `<button class="btn" onclick="checkin('${k.id}')">Check-in</button>`}
+        ${c ? `<span class="cod">#${c.codigo}</span><small>Entrou às ${c.entrada}</small><div class="kid-acoes"><button class="btn sec" onclick="etiquetaKids(dentroHoje().filter(x => x.codigo === '${c.codigo}').map(x => x.id))">🖨 Etiqueta</button><button class="btn" onclick="checkout('${c.id}')">Check-out</button></div>`
+            : `${(() => { const s = ck.filter(x => x.crianca === k.id && x.saida).at(-1); return s ? `<small>Saiu hoje às ${s.saida}${s.retirou ? ' com ' + esc(s.retirou) : ''} (código #${s.codigo})</small>` : ''; })()}
+            <div class="kid-acoes"><button class="btn" onclick="checkin('${k.id}')">Check-in</button>${(() => { const fora = irmaosDe(k).filter(x => !ck.some(y => y.crianca === x.id && !y.saida));
+                return fora.length > 1 ? `<button class="btn sec" onclick="checkinFamilia('${k.id}')" title="${esc(fora.map(x => x.nome).join(', '))}">👨‍👩‍👧 Família (${fora.length})</button>` : ''; })()}</div>`}
         <button class="link" style="text-align:left" onclick="editarCrianca('${k.id}')">Editar cadastro</button></div>`;
     }).join('') : '<div class="vazio">Nenhuma criança cadastrada.</div>';
   };
@@ -1249,26 +1253,50 @@ function quemBusca(k) {
 }
 const presentesNaSala = sala => tabela('checkins').filter(c => c.data === hojeISO() && !c.saida
   && tabela('criancas').find(k => k.id === c.crianca)?.sala === sala).length;
-function checkin(kid) {
-  const k = tabela('criancas').find(x => x.id === kid), s = SALAS_KIDS.find(x => x.nome === k.sala);
-  if (s && presentesNaSala(s.nome) >= s.cap
-      && !confirm(`A sala ${s.nome} está cheia (${presentesNaSala(s.nome)}/${s.cap}).\nSó faça o check-in se houver voluntários suficientes. Continuar?`)) return;
+/* Código de retirada por família: irmãos que entram no mesmo culto recebem o mesmo código,
+   e o responsável leva uma etiqueta só para buscar todos. */
+const dentroHoje = () => tabela('checkins').filter(c => c.data === hojeISO() && !c.saida);
+const irmaosDe = k => k.familia ? tabela('criancas').filter(x => x.familia === k.familia) : [k];
+function codigoDaFamilia(k) {
+  const ids = new Set(irmaosDe(k).map(x => x.id));
+  const ja = dentroHoje().find(c => ids.has(c.crianca));
+  if (ja) return ja.codigo;
   const usados = tabela('checkins').filter(c => c.data === hojeISO()).map(c => c.codigo);
   let cod; do { cod = String(Math.floor(100 + Math.random() * 900)); } while (usados.includes(cod));
-  const c = { id: novoId(), crianca: kid, data: hojeISO(), entrada: new Date().toTimeString().slice(0, 5), codigo: cod };
-  tabela('checkins').push(c);
+  return cod;
+}
+function checkinDe(lista) {
+  // sala cheia: avisa uma vez por sala
+  const porSala = {};
+  lista.forEach(k => { const s = SALAS_KIDS.find(x => x.nome === k.sala); if (s) porSala[s.nome] = (porSala[s.nome] || 0) + 1; });
+  for (const [sala, n] of Object.entries(porSala)) {
+    const s = SALAS_KIDS.find(x => x.nome === sala), atual = presentesNaSala(sala);
+    if (atual + n > s.cap && !confirm(`A sala ${sala} vai passar do limite (${atual + n}/${s.cap}).\nSó faça o check-in se houver voluntários suficientes. Continuar?`)) return;
+  }
+  const cod = codigoDaFamilia(lista[0]), hora = new Date().toTimeString().slice(0, 5);
+  const novos = lista.map(k => ({ id: novoId(), crianca: k.id, data: hojeISO(), entrada: hora, codigo: cod }));
+  tabela('checkins').push(...novos);
   salvar(); rota();
-  etiquetaKids(c.id);
+  etiquetaKids(novos.map(c => c.id));
+}
+function checkin(kid) { checkinDe([tabela('criancas').find(x => x.id === kid)]); }
+function checkinFamilia(kid) {
+  const k = tabela('criancas').find(x => x.id === kid), dentro = new Set(dentroHoje().map(c => c.crianca));
+  checkinDe(irmaosDe(k).filter(x => !dentro.has(x.id)));
 }
 /* Duas etiquetas com o mesmo código (modelo Planning Center): a da criança leva alergias e sala;
    a do responsável leva só o código e o primeiro nome, sem sala nem telefone. */
-function etiquetaKids(cid) {
-  const c = tabela('checkins').find(x => x.id === cid), k = tabela('criancas').find(x => x.id === c.crianca) || {};
-  imprimir('Etiqueta Kids', `
+function etiquetaKids(cids) {
+  const cs = [].concat(cids).map(id => tabela('checkins').find(x => x.id === id)).filter(Boolean);
+  if (!cs.length) return;
+  const kid = c => tabela('criancas').find(x => x.id === c.crianca) || {}, c0 = cs[0];
+  const nomes = cs.map(c => (kid(c).nome || '').split(' ')[0]);
+  const juntos = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes.at(-1) : nomes[0];
+  imprimir('Etiqueta Kids', cs.map(c => { const k = kid(c); return `
     <div class="etq"><div class="cod">${c.codigo}</div><b>${esc(k.nome)}</b><span>${esc(k.sala || '')} · ${dataBR(c.data)} ${c.entrada}</span>
-      ${k.alergias ? `<span class="al">⚠ ${esc(k.alergias)}</span>` : ''}<small>Entregar só a quem apresentar o código ${c.codigo}</small></div>
-    <div class="etq resp"><div class="cod">${c.codigo}</div><b>Responsável por ${esc((k.nome || '').split(' ')[0])}</b><span>${dataBR(c.data)}</span>
-      <small>Apresente esta etiqueta para buscar a criança</small></div>`,
+      ${k.alergias ? `<span class="al">⚠ ${esc(k.alergias)}</span>` : ''}<small>Entregar só a quem apresentar o código ${c.codigo}</small></div>`; }).join('') + `
+    <div class="etq resp"><div class="cod">${c0.codigo}</div><b>Responsável por ${esc(juntos)}</b><span>${dataBR(c0.data)}</span>
+      <small>Apresente esta etiqueta para buscar ${cs.length > 1 ? 'as crianças' : 'a criança'}</small></div>`,
     `.etq{width:62mm;height:38mm;border:1px dashed #999;border-radius:6px;padding:3mm;margin:0 0 4mm;display:flex;flex-direction:column;gap:1mm;page-break-inside:avoid;box-sizing:border-box}
      .etq .cod{font-size:26px;font-weight:800;letter-spacing:3px} .etq b{font-size:14px} .etq span{font-size:11px}
      .etq .al{color:#c00;font-weight:700} .etq small{font-size:9px;color:#555;margin-top:auto} .etq.resp{border-style:solid}`);
@@ -1288,7 +1316,13 @@ function checkout(id) {
   const cod = prompt(`Entrega de ${k.nome || 'criança'}.\nPodem buscar: ${quemBusca(k).join(', ') || 'não informado'}.\n\nDigite o código apresentado pelo responsável:`);
   if (cod === null) return;
   if (cod.trim() !== c.codigo) return alert('Código não confere. Não entregue a criança e chame a liderança.');
-  c.saida = new Date().toTimeString().slice(0, 5); salvar(); rota();
+  // irmãos com o mesmo código, ainda na sala: entrega junto?
+  const irmaos = dentroHoje().filter(x => x.id !== c.id && x.codigo === c.codigo);
+  const juntos = irmaos.length && confirm(`Entregar também ${irmaos.map(x => tabela('criancas').find(k => k.id === x.crianca)?.nome || 'criança').join(', ')} (mesmo código)?`) ? irmaos : [];
+  const quem = prompt('Quem buscou? (nome de quem está levando)', quemBusca(k)[0] || '');
+  const hora = new Date().toTimeString().slice(0, 5);
+  [c, ...juntos].forEach(x => { x.saida = hora; if (quem?.trim()) x.retirou = quem.trim().slice(0, 60); });
+  salvar(); rota();
 }
 
 /* =========================================================
@@ -1365,8 +1399,10 @@ function cadastrarComoPessoa(id) {
 function renderTopoVisitantes(el) {
   const st = estado.visitantes, v = tabela('visitantes');
   const atr = v.filter(x => situacaoPrazo(x).s === 'atrasado').length, hoje = v.filter(x => situacaoPrazo(x).s === 'hoje').length;
+  const doSite = v.filter(x => x.origem === 'Site' && x.data >= addDias(hojeISO(), -2) && (x.etapa || ETAPAS[0]) === ETAPAS[0]).length;
   el.innerHTML = `<div class="modos"><button class="${st.modo !== 'lista' ? 'ativo' : ''}" onclick="modoVisitantes('quadro')">▦ Quadro</button><button class="${st.modo === 'lista' ? 'ativo' : ''}" onclick="modoVisitantes('lista')">☰ Lista</button>
-      <button class="colar" onclick="colarFicha()" title="Cole aqui a mensagem que chegou no WhatsApp pelo site">📥 Colar ficha do site</button></div>
+      <button class="colar" onclick="colarFicha()" title="Os cadastros do site chegam sozinhos. Use isto só quando um cadastro vier pelo WhatsApp (por exemplo, se o site estava sem conexão com o sistema).">📥 Colar ficha do WhatsApp</button></div>
+    ${doSite ? `<div class="alerta" style="background:#e2f0fd;border-color:#bcd9f5">🌐 <b>${doSite}</b> cadastro(s) novo(s) pelo site nos últimos 2 dias, esperando o primeiro contato.</div>` : ''}
     ${atr || hoje ? `<div class="alerta">⏰ ${atr ? `<b>${atr}</b> pessoa(s) com contato atrasado` : ''}${atr && hoje ? ' e ' : ''}${hoje ? `<b>${hoje}</b> para contatar hoje` : ''}. Quem chega precisa sentir que foi visto.</div>` : ''}
     <div class="funil">${ETAPAS.map(e => `<div><b>${v.filter(x => (x.etapa || ETAPAS[0]) === e).length}</b><small>${e}</small></div>`).join('')}</div>`;
 }
@@ -1939,6 +1975,36 @@ function copiarInscritos(eid) {
   const ev = tabela('eventos').find(e => e.id === eid), l = inscritosDe(eid).sort((a, b) => nomeInscrito(a).localeCompare(nomeInscrito(b)));
   const txt = `*${ev.titulo}* · ${dataBR(ev.data)}\nInscritos (${l.length}${ev.vagas ? '/' + ev.vagas : ''}):\n\n${l.map((i, n) => `${n + 1}. ${nomeInscrito(i)}${+ev.valor && i.pago === 'Pago' ? ' ✅' : ''}`).join('\n')}\n\n_Igreja Conectar com Deus_`;
   navigator.clipboard.writeText(txt).then(() => alert('Lista copiada! Cole no grupo do evento.'));
+}
+
+/* ---------- Mensagens do dia (Painel): o que vale mandar hoje, já escrito, um clique por pessoa ----------
+   Respeita quem marcou que não aceita mensagens. Cada envio sai do WhatsApp de quem clica. */
+const zapCom = (tel, txt) => `https://wa.me/55${String(tel).replace(/\D/g, '')}?text=${encodeURIComponent(txt)}`;
+const assinatura = () => { const f = variasFiliais() ? filialPorId(filialAtual()) : null; return 'Igreja Conectar com Deus' + (f?.cidade ? ' · ' + f.cidade : ''); };
+function mensagensDoDia() {
+  const hoje = hojeISO(), amanha = addDias(hoje, 1), md = hoje.slice(5), itens = [];
+  const pode = p => p?.telefone && p.aceitaMsg !== 'Não';
+  tabela('pessoas').filter(p => (p.status === 'Ativo' || !p.status) && (p.nascimento || '').slice(5) === md && pode(p)).forEach(p =>
+    itens.push({ ic: '🎂', nome: p.nome, motivo: 'Aniversário hoje', tel: p.telefone,
+      txt: `Feliz aniversário, ${p.nome.split(' ')[0]}! 🎉 Que Deus te abençoe neste novo ano de vida, com saúde, paz e muita alegria. A igreja celebra com você! – ${assinatura()}` }));
+  tabela('escalas').filter(e => e.data === amanha && e.confirmado !== 'Não pode').forEach(e => {
+    const p = pessoa(e.pessoa); if (!pode(p)) return;
+    itens.push({ ic: '📋', nome: p.nome, motivo: `Escala amanhã · ${nomeDe('ministerios', e.ministerio) || 'serviço'}${e.funcao ? ' (' + e.funcao + ')' : ''}`, tel: p.telefone,
+      txt: `Oi, ${p.nome.split(' ')[0]}! Lembrete: amanhã (${dataBR(amanha)}) você está na escala de ${nomeDe('ministerios', e.ministerio) || 'serviço'}${e.funcao ? ' (' + e.funcao + ')' : ''}${e.culto ? ' no ' + e.culto : ''}. Obrigado por servir! 🙌 – ${assinatura()}` });
+  });
+  tabela('visitantes').filter(v => (v.etapa || ETAPAS[0]) === ETAPAS[0] && v.telefone && v.data >= addDias(hoje, -7)).forEach(v =>
+    itens.push({ ic: '👋', nome: v.nome, motivo: `Novo conectado (${v.origem || 'cadastro'}, ${dataBR(v.data)})`, tel: v.telefone,
+      txt: `Olá, ${v.nome.split(' ')[0]}! 😊 Aqui é da ${assinatura()}. Que alegria ter você com a gente! Queria saber como você está e como podemos caminhar junto com você.` }));
+  return itens;
+}
+function painelMensagensDia() {
+  const l = mensagensDoDia();
+  if (!l.length) return '';
+  return `<div class="painel"><h3>💬 Mensagens para hoje</h3>
+    <ul class="lista-p">${l.slice(0, 12).map(i => `<li><span>${i.ic} ${esc(i.nome)}<br><small style="color:var(--muted)">${esc(i.motivo)}</small></span>
+      <a class="btn peq" target="_blank" rel="noopener" href="${zapCom(i.tel, i.txt)}" title="${esc(i.txt)}" onclick="this.classList.add('enviado')">Enviar</a></li>`).join('')}</ul>
+    ${l.length > 12 ? `<p class="desc-mod" style="margin:.4rem 0 0">E mais ${l.length - 12}.</p>` : ''}
+    <p class="desc-mod" style="margin:.4rem 0 0">A mensagem já vem escrita; dá para mudar antes de enviar. Sai do seu WhatsApp, uma pessoa por vez.</p></div>`;
 }
 
 /* ---------- Listas segmentadas e WhatsApp (sem envio em massa: um clique por pessoa) ---------- */

@@ -293,9 +293,10 @@ function desenharCx() {
         <label class="cx-campo"><span>Seu pedido</span><textarea name="pedido" rows="4" maxlength="800" placeholder="Escreva com liberdade..." autofocus>${esc(cx.pedido)}</textarea></label>
         <label class="cx-campo"><span>Seu nome <small>(opcional)</small></span><input name="nome" value="${esc(cx.nome)}" maxlength="60" autocomplete="given-name"></label>
         <label class="cx-check"><input type="checkbox" name="sigiloso" ${cx.sigiloso ? 'checked' : ''}> Pedido sigiloso: peço que fique só com o pastor</label>
+        <p class="cx-sentido" style="font-size:.82rem">O pedido fica guardado no sistema da igreja e só a equipe de intercessão vê (o sigiloso, só o pastor).</p>
         ${verso(['Lancem sobre ele toda a sua ansiedade, porque ele tem cuidado de vocês.', '1 Pedro 5.7'])}
         <p class="cx-erro" role="alert"></p>
-        <div class="cx-nav"><button type="button" class="btn btn-volta" data-tela="inicio">← Voltar</button><button class="btn">Enviar pelo WhatsApp</button></div>
+        <div class="cx-nav"><button type="button" class="btn btn-volta" data-tela="inicio">← Voltar</button><button class="btn">Enviar pedido</button></div>
       </form>`;
   } else if (cx.tela === 'conectar') {
     const e = ETAPAS_CX[cx.passo];
@@ -322,14 +323,15 @@ function desenharCx() {
         ${verso(e.verso)}
         <p class="cx-erro" role="alert"></p>
         <div class="cx-nav"><button type="button" class="btn btn-volta" data-voltar>← Voltar</button>
-          <button class="btn">${cx.passo === 2 ? 'Enviar pelo WhatsApp' : 'Continuar →'}</button></div>
+          <button class="btn">${cx.passo === 2 ? 'Enviar' : 'Continuar →'}</button></div>
       </form>`;
   } else if (cx.tela === 'fim') {
     const url = cx.url, oracao = cx.so;
     h = `<div class="cx-fim">
         <span class="cx-fim-ic" aria-hidden="true">${oracao ? '🙏' : '🎉'}</span>
         <h2 id="cx-titulo" tabindex="-1">${oracao ? `Estamos orando por você${n ? ', ' + n : ''}!` : `Boas-vindas à família, ${n}!`}</h2>
-        <p class="ok">${avisoZap(url)}</p>
+        <p class="ok">${cx.direto ? (oracao ? `Seu pedido chegou à nossa equipe de intercessão${cx.sigiloso ? ' (sigiloso: só o pastor vê)' : ''}.` : 'Seu cadastro chegou direto à equipe de Novos Conectados.')
+          + ` Quer falar com a gente agora? <a href="${url}" target="_blank" rel="noopener">Abrir o WhatsApp da igreja</a>.` : avisoZap(url)}</p>
         ${oracao ? `<p>Quer que alguém da igreja caminhe com você?</p><button type="button" class="btn" data-tela="conectar">👋 Quero me conectar</button>`
           : `<p>${cx.onde === 'online' ? `Que alegria ter você com a gente${cx.local.trim() ? ' de ' + esc(cx.local.trim()) : ''}. A distância não diminui a comunhão.` : cx.onde === 'ainda' ? 'Vamos te esperar com um abraço na porta.' : 'Que alegria caminhar junto com você.'}
              Uma pessoa da equipe de Novos Conectados vai falar com você.</p>`}
@@ -403,10 +405,35 @@ function mensagemCx() {
   pedido();
   return l.join('\n');
 }
-function enviarCx() {
+/* Grava direto no ERP (Supabase, função site_enviar: o site só consegue criar, nunca ler).
+   Se não der (sem internet, banco fora), cai no WhatsApp, como antes. */
+async function gravarNoErp() {
+  const cfg = window.CONECTAR_NUVEM || {};
+  if (!cfg.url || !cfg.chave) return false;
+  const conecte = cx.tela !== 'oracao', mom = cx.momento, passos = cx.passos.join('; '), min = querServir() ? (cx.ministerio || 'Ainda não sabe, quer conhecer') : '';
+  const interesse = /Entreguei/.test(mom) ? 'Aceitei Jesus e quero acompanhamento' : /voltando/i.test(mom) ? 'Reconciliação'
+    : min ? 'Quero servir em um ministério' : /batizar/i.test(passos) ? 'Quero me batizar' : /GC/.test(passos) ? 'Quero participar de um GC' : 'Quero visitar um culto';
+  const corpo = conecte ? {
+    tipo: 'conecte', nome: cx.nome.trim(), telefone: cx.telefone.trim(), participa: ONDE_TEXTO[cx.onde] || '',
+    bairro: cx.onde === 'online' ? '' : cx.local.trim(), cidade: cx.onde === 'online' ? cx.local.trim() : '',
+    momento: mom, horario: cx.horario || 'Qualquer horário', interesse,
+    obs: [passos && `Próximos passos que marcou no site: ${passos}.`, min && `Quer servir no ministério: ${min}.`].filter(Boolean).join(' '),
+    pedido: cx.pedido.trim(), sigiloso: cx.sigiloso
+  } : { tipo: 'oracao', nome: cx.nome.trim(), pedido: cx.pedido.trim(), sigiloso: cx.sigiloso };
+  if (window.CONECTAR_FILIAL) corpo.filial = window.CONECTAR_FILIAL;
+  try {
+    const r = await fetch(cfg.url + '/rest/v1/rpc/site_enviar', { method: 'POST',
+      headers: { apikey: cfg.chave, 'Content-Type': 'application/json' }, body: JSON.stringify({ p: corpo }) });
+    return r.ok;
+  } catch { return false; }
+}
+async function enviarCx() {
   cx.url = linkZap(mensagemCx());
   cx.so = cx.tela === 'oracao';
-  window.open(cx.url, '_blank', 'noopener');
+  const b = corpo().querySelector('form button:not([type=button])');
+  if (b) { b.disabled = true; b.textContent = 'Enviando…'; }
+  cx.direto = await gravarNoErp();
+  if (!cx.direto) window.open(cx.url, '_blank', 'noopener');
   cx.tela = 'fim';
   desenharCx(); focarCx();
 }

@@ -201,6 +201,37 @@ function painelRede() {
     </tbody></table></div></div>`;
 }
 
+/* ---------- Finanças da rede (pastor presidente, em "Toda a rede") ----------
+   Cada congregação com finanças próprias lança no seu caixa. O repasse aparece duas vezes
+   (saída "Repasse à sede" na congregação, entrada "Repasse de congregação" na sede):
+   no total da rede ele não conta, porque o dinheiro só mudou de caixa. */
+const REPASSES = ['Repasse à sede', 'Repasse de congregação'];
+const painelFinRede = () => ehRede() && !visaoDe && variasFiliais() ? `<div class="painel"><h3>🏛️ Consolidado da rede</h3>
+  <p class="desc-mod">Entradas, saídas e repasses de cada congregação no mês, lado a lado, com o total da rede (sem contar os repasses duas vezes).</p>
+  <button class="btn" onclick="prestacaoRede()">Gerar consolidado</button></div>` : '';
+function prestacaoRede() {
+  dialogo('Consolidado da rede', [{ k: 'mes', l: 'Mês', t: 'month', req: 1 }], { mes: mesAtual() }, o => {
+    const mes = o.mes, todos = (dbTodo.financeiro || []).filter(f => realizado(f) && (f.data || '').startsWith(mes));
+    const linhas = listaFiliais().map(f => {
+      const l = todos.filter(x => filialDe(x) === f.id), sem = l.filter(x => !REPASSES.includes(x.categoria));
+      const cat = c => l.filter(x => x.categoria === c).reduce((s, x) => s + (+x.valor || 0), 0);
+      return { f, ent: somaTipo(l, 'Entrada'), sai: somaTipo(l, 'Saída'), entR: somaTipo(sem, 'Entrada'), saiR: somaTipo(sem, 'Saída'),
+        diz: cat('Dízimo'), ofe: l.filter(x => x.tipo === 'Entrada' && /^Oferta/.test(x.categoria || '')).reduce((s, x) => s + (+x.valor || 0), 0),
+        envia: cat('Repasse à sede'), recebe: cat('Repasse de congregação') };
+    });
+    const t = k => linhas.reduce((s, l) => s + l[k], 0);
+    const nomeMes = new Date(mes + '-01T12:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    imprimir('Consolidado da rede ' + mes, cabecalho('Consolidado financeiro da rede', nomeMes) + `
+      <table><thead><tr><th>Congregação</th><th>Finanças</th><th class="v">Dízimos</th><th class="v">Ofertas</th><th class="v">Entradas</th><th class="v">Saídas</th><th class="v">Repasse enviado</th><th class="v">Repasse recebido</th><th class="v">Resultado do mês</th></tr></thead><tbody>
+      ${linhas.map(l => `<tr><td>${esc(nomeFilial(l.f.id))}</td><td>${esc(l.f.financas || 'Próprias')}</td><td class="v">${brl(l.diz)}</td><td class="v">${brl(l.ofe)}</td>
+        <td class="v">${brl(l.ent)}</td><td class="v">${brl(l.sai)}</td><td class="v">${brl(l.envia)}</td><td class="v">${brl(l.recebe)}</td><td class="v">${brl(l.ent - l.sai)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td colspan="2">Total da rede (sem repasses)</td><td class="v">${brl(t('diz'))}</td><td class="v">${brl(t('ofe'))}</td><td class="v">${brl(t('entR'))}</td><td class="v">${brl(t('saiR'))}</td><td></td><td></td><td class="v">${brl(t('entR') - t('saiR'))}</td></tr></tfoot></table>
+      ${Math.abs(t('envia') - t('recebe')) > 0.004 ? `<p class="sub" style="color:#b00">Atenção: os repasses enviados (${brl(t('envia'))}) e recebidos (${brl(t('recebe'))}) não batem. Confira se cada repasse foi lançado nos dois caixas.</p>` : ''}
+      <p class="sub" style="margin-top:14px">Congregações com finanças "Pela sede" lançam tudo no caixa da sede. Os dízimos aparecem somados, sem identificar contribuintes.</p>
+      <div class="ass"><div>Tesoureiro(a)</div><div>Pastor Presidente</div><div>Conselho Fiscal</div></div>`);
+  });
+}
+
 /* ---------- Transferência de membro entre congregações (pastor presidente) ---------- */
 const botaoTransferir = r => ehRede() && variasFiliais() ? `<button class="btn peq sec" onclick="transferirPessoa('${r.id}')">↪ Transferir</button>` : '';
 function transferirPessoa(pid) {
@@ -252,7 +283,7 @@ async function renderHistorico() {
   const cor = { criou: 'verde', alterou: 'azul', excluiu: 'vermelho' };
   el.innerHTML = `<table><thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Módulo</th><th>Registro</th>${!visaoDe && variasFiliais() ? '<th>Congregação</th>' : ''}<th></th></tr></thead><tbody>
     ${historico.map((h, i) => `<tr><td>${new Date(h.quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</td>
-      <td>${esc(quem[h.quem] || (h.quem ? 'usuário removido' : 'sistema'))}</td>
+      <td>${esc(quem[h.quem] || (h.quem ? 'usuário removido' : (h.depois || h.antes)?.origem === 'Site' ? '🌐 visitante do site' : 'sistema'))}</td>
       <td><span class="tag ${cor[h.acao] || ''}">${esc(h.acao)}</span></td>
       <td>${esc(MOD[h.tabela]?.nome || (h.tabela === 'filiais' ? 'Congregações' : h.tabela))}</td>
       <td class="quebra">${esc(rotuloRegistro(h.tabela, h.depois || h.antes))}</td>
