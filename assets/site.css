@@ -791,3 +791,10 @@ table.esp tr:nth-child(even) td{background:#f8fcfb}
 .cid-abas button[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#fff}
 .cid-conecte .cx-nav{position:static;background:none}
 .cid-conecte .cx-fim{outline:none}
+.cid-redes{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.4rem}
+.cid-doar{max-width:640px}
+.cid-doar .pix{margin:0 0 1rem}
+/* Página da rede: lista de congregações */
+.cong-grade{margin-top:1.4rem}
+.tag-sede{display:inline-block;margin-left:.35rem;padding:.1rem .5rem;border-radius:999px;background:var(--teal);color:#fff;font-size:.68rem;font-weight:700;letter-spacing:.04em;vertical-align:middle}
+.ancora{display:block;position:relative;top:-80px;visibility:hidden}

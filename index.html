@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Igreja Conectar com Deus · Eldorado do Sul</title>
-<meta name="description" content="Igreja Conectar com Deus em Eldorado do Sul - RS. Cultos, ministérios, Grupos de Conexão e Escola Fundamentados no Propósito.">
+<title>Igreja Conectar com Deus</title>
+<meta name="description" content="Igreja Conectar com Deus, com sede em Eldorado do Sul - RS. Encontre uma congregação perto de você, conheça os ministérios, os Grupos de Conexão e a Escola Fundamentados no Propósito.">
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=202612111744">
+<link rel="stylesheet" href="assets/site.css?v=202612111756">
 </head>
 <body>
 
@@ -33,7 +33,7 @@
       <li class="nav-grupo">
         <button type="button" class="nav-link" aria-expanded="false" aria-controls="sub-1">Cultos<span class="seta" aria-hidden="true"></span></button>
         <ul class="nav-sub" id="sub-1">
-          <li><a href="#cultos"><b>Dias e horários</b><small>Domingo 19h · Quarta 20h</small></a></li>
+          <li><a href="#congregacoes"><b>Onde estamos</b><small>Cultos em cada cidade</small></a></li>
           <li><a href="#visita"><b>Primeira vez</b><small>Queremos te conhecer</small></a></li>
           <li><a href="#assista"><b>Assista ao vivo</b><small>Mensagens no YouTube</small></a></li>
           <li><a href="#oracao"><b>Pedido de oração</b><small>Nossa equipe ora por você</small></a></li>
@@ -66,7 +66,6 @@
       <li><a class="nav-link" href="#contribua">Contribua</a></li>
       <li><a class="nav-link" href="#contato">Contato</a></li>
       </ul>
-      <a href="erp/index.html" class="btn btn-sm nav-membro">Área do Membro</a>
     </nav>
   </div>
 </header>
@@ -77,75 +76,27 @@
 <section class="hero hero-foto" id="inicio">
   <div class="splash s1"></div><div class="splash s2"></div>
   <div class="wrap hero-in">
-    <p class="kicker">Eldorado do Sul · RS</p>
+    <p class="kicker">Igreja Conectar com Deus · RS</p>
     <h1>Coisas boas<br>acontecem <span>aqui</span>.</h1>
     <p class="lead">Somos uma igreja que busca, com espírito de gratidão, retribuir tudo o que Deus já fez por nós e em nós. Venha se conectar com Deus e com uma família.</p>
     <p class="lema">“Tudo vem d’Ele, tudo é por meio d’Ele, tudo é para Ele.” <span>Romanos 11.36</span></p>
     <div class="hero-cta">
-      <a href="#conecte" class="btn">Conecte-se com a gente</a>
+      <a href="#congregacoes" class="btn">Encontre uma Conectar</a>
       <a href="#assista" class="btn btn-ghost">▶ Assistir cultos</a>
     </div>
   </div>
 </section>
 
-<!-- CULTOS -->
-<section class="sec" id="cultos">
+<!-- CONGREGAÇÕES: lista vinda do ERP (site_filiais); a sede aparece sempre (assets/site.js) -->
+<section class="sec" id="congregacoes">
+  <span id="cultos" class="ancora" aria-hidden="true"></span>
   <div class="wrap">
     <p class="kicker">Nossos encontros</p>
-    <h2>Cultos</h2>
-    <p class="sub">Todos são bem-vindos: venha como está, e traga a família.</p>
-    <div class="cultos">
-      <article class="culto">
-        <div class="culto-foto">
-          <img src="assets/fotos/louvor.jpg" alt="Pessoas adorando a Deus durante o culto" loading="lazy" width="1000" height="625">
-          <time class="culto-quando"><small>Domingo</small><b>19h</b></time>
-          <span class="culto-selo">📺 Ao vivo</span>
-        </div>
-        <div class="culto-corpo">
-          <p class="culto-freq">Todo domingo</p>
-          <h3>Culto Céus e Terra</h3>
-          <p>Culto da família, com louvor, Palavra e ministração.</p>
-          <ul class="culto-info">
-            <li><span aria-hidden="true">📍</span> No templo, no bairro Itaí</li>
-            <li><span aria-hidden="true">🧸</span> Kids durante o culto</li>
-          </ul>
-          <a class="culto-link" href="#conecte">Quero visitar <span aria-hidden="true">→</span></a>
-        </div>
-      </article>
-      <article class="culto">
-        <div class="culto-foto">
-          <img src="assets/fotos/oracao.jpg" alt="Mulher orando no culto" loading="lazy" width="1000" height="625">
-          <time class="culto-quando"><small>Quarta</small><b>20h</b></time>
-          <span class="culto-selo">📺 Ao vivo</span>
-        </div>
-        <div class="culto-corpo">
-          <p class="culto-freq">Toda quarta-feira</p>
-          <h3>Culto Aviva-nos</h3>
-          <p>Noite de oração, avivamento e ensino da Palavra.</p>
-          <ul class="culto-info">
-            <li><span aria-hidden="true">📍</span> No templo, no bairro Itaí</li>
-            <li><span aria-hidden="true">🙏</span> Traga os seus pedidos de oração</li>
-          </ul>
-          <a class="culto-link" href="#pedir-oracao">Enviar um pedido de oração <span aria-hidden="true">→</span></a>
-        </div>
-      </article>
-      <article class="culto destaque">
-        <div class="culto-foto">
-          <img src="assets/fotos/ceia.jpg" alt="Irmãos participando da Santa Ceia" loading="lazy" width="1000" height="625">
-          <time class="culto-quando"><small>1º domingo</small><b>19h</b></time>
-          <span class="culto-selo">Uma vez por mês</span>
-        </div>
-        <div class="culto-corpo">
-          <p class="culto-freq">1º domingo do mês</p>
-          <h3>Santa Ceia</h3>
-          <p>Celebramos juntos a Ceia do Senhor, no Culto Céus e Terra.</p>
-          <ul class="culto-info">
-            <li><span aria-hidden="true">📍</span> Av. Alvício Heller, 265 – Itaí</li>
-            <li><span aria-hidden="true">🍞</span> Um momento de comunhão como família</li>
-          </ul>
-          <a class="culto-link" href="#contato">Como chegar <span aria-hidden="true">→</span></a>
-        </div>
-      </article>
+    <h2>Encontre uma Conectar perto de você</h2>
+    <p class="sub">Cada congregação tem a sua página, com os dias e horários dos cultos, a agenda, os ministérios e os GCs da cidade. Todos são bem-vindos: venha como está, e traga a família.</p>
+    <div class="ev-grade cong-grade" id="lista-congregacoes">
+      <a class="ev-card" href="eldoradodosul"><span class="ev-data"><b>⛪</b></span>
+        <span class="ev-txt"><b>Eldorado do Sul – RS <span class="tag-sede">Sede</span></b><small>Av. Alvício Heller, 265 – Itaí · Dom 19h · Qua 20h</small></span><span class="ev-mais" aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
@@ -160,7 +111,7 @@
       <ul class="check">
         <li>Ambiente acolhedor para toda a família</li>
         <li>Ministério infantil durante o culto</li>
-        <li>Fácil acesso no bairro Itaí, em Eldorado do Sul</li>
+        <li>Uma Conectar perto de você: <a href="#congregacoes">veja as cidades</a></li>
       </ul>
       <div class="duo">
         <img src="assets/fotos/boas-vindas.jpg" alt="Duas irmãs se abraçando na chegada ao culto" loading="lazy">
@@ -208,7 +159,7 @@
       <div>
         <p class="kicker">Quem somos</p>
         <h2>Uma igreja para se conectar com Deus e com pessoas</h2>
-        <p class="qs-lead">Somos a Igreja Conectar com Deus, no bairro Itaí, em Eldorado do Sul. Cremos que cada pessoa foi criada para ter uma vida habitual de oração e intimidade com Deus, e para servir ao próximo com os dons que recebeu.</p>
+        <p class="qs-lead">Somos a Igreja Conectar com Deus, com sede no bairro Itaí, em Eldorado do Sul. Cremos que cada pessoa foi criada para ter uma vida habitual de oração e intimidade com Deus, e para servir ao próximo com os dons que recebeu.</p>
         <ul class="qs-pilares">
           <li><span aria-hidden="true">🙏</span><div><b>Conectados com Deus</b><p>Oração, Palavra e intimidade com Ele no dia a dia.</p></div></li>
           <li><span aria-hidden="true">🤝</span><div><b>Conectados com pessoas</b><p>Comunhão nos cultos e nos Grupos de Conexão, nas casas.</p></div></li>
@@ -219,7 +170,7 @@
 
     <ul class="qs-numeros">
       <li><b>2019</b><span>ano de fundação</span></li>
-      <li><b>2</b><span>cultos por semana</span></li>
+      <li><b id="n-congregacoes">1</b><span id="n-congregacoes-rot">congregação</span></li>
       <li><b>13</b><span>ministérios para servir</span></li>
       <li><b>5</b><span>módulos na Escola</span></li>
     </ul>
@@ -279,7 +230,7 @@
       <div>
         <p class="kicker">GC's – Grupos de Conexão</p>
         <h2>A igreja também acontece nas casas</h2>
-        <p class="sub">Os Grupos de Conexão se reúnem durante a semana nos bairros de Eldorado do Sul para comunhão, oração e Palavra. É o melhor jeito de fazer amigos e ser cuidado de perto.</p>
+        <p class="sub">Os Grupos de Conexão se reúnem durante a semana nos bairros das cidades onde a Conectar está, para comunhão, oração e Palavra. É o melhor jeito de fazer amigos e ser cuidado de perto.</p>
         <ul class="gc-porque">
           <li><span aria-hidden="true">🤝</span><div><b>Amizades de verdade</b><small>Gente que sabe o seu nome e caminha com você.</small></div></li>
           <li><span aria-hidden="true">💛</span><div><b>Cuidado de perto</b><small>Um líder que ora por você e acompanha a sua vida.</small></div></li>
@@ -292,7 +243,7 @@
       </div>
       <figure class="gc-foto">
         <img src="assets/fotos/gc.jpg" alt="Grupo de amigos reunidos ao redor da mesa em uma casa" loading="lazy" width="1000" height="750">
-        <figcaption><b>Toda semana</b>Em casas dos bairros de Eldorado do Sul</figcaption>
+        <figcaption><b>Toda semana</b>Em casas, nos bairros de cada cidade</figcaption>
         <p class="gc-verso">“Onde dois ou três estiverem reunidos em meu nome, ali estou no meio deles.” <cite>Mateus 18.20</cite></p>
       </figure>
     </div>
@@ -311,11 +262,9 @@
       <div class="gc-lista-topo">
         <div>
           <h3>Encontre um GC perto de você</h3>
-          <p class="muted" id="gc-resumo">Diga o seu bairro e a gente te apresenta ao grupo mais próximo, com o líder te esperando.</p>
+          <p class="muted">Os GCs de cada cidade estão na página da congregação. <a href="#congregacoes">Escolha a sua cidade →</a></p>
         </div>
-        <div class="gc-filtros" id="gc-filtros" hidden></div>
       </div>
-      <div class="gc-grade" id="lista-gcs"></div>
       <div class="gc-vazio">
         <div>
           <h3>Não achou um no seu bairro?</h3>
@@ -449,9 +398,9 @@
 <section class="sec sec-alt" id="contato">
   <div class="wrap">
     <div class="contato-topo">
-      <p class="kicker">Venha nos visitar</p>
+      <p class="kicker">Sede da Igreja Conectar com Deus</p>
       <h2>Contato</h2>
-      <p class="sub">Será uma alegria receber você. Fale com a gente ou venha a um culto.</p>
+      <p class="sub">Será uma alegria receber você. Fale com a gente ou venha a um culto. O contato de cada congregação está na <a href="#congregacoes">página da cidade</a>.</p>
     </div>
     <div class="contato-grid">
       <ul class="contato-lista">
@@ -462,7 +411,7 @@
         </li>
         <li>
           <span class="contato-ic" aria-hidden="true">⛪</span>
-          <div><b>Cultos</b><p>Domingo, 19h · Culto Céus e Terra<br>Quarta, 20h · Culto Aviva-nos</p></div>
+          <div><b>Cultos</b><p>Os dias e horários de cada cidade estão na página da congregação.<br><a href="#congregacoes">Encontre uma Conectar →</a></p></div>
         </li>
         <li>
           <span class="contato-ic" aria-hidden="true">💬</span>
@@ -490,7 +439,7 @@
 <footer class="rodape">
   <div class="wrap">
     <p class="lema-rodape">Tudo vem d’Ele, por Ele e para Ele · Rm 11.36</p>
-    <p><b>Igreja Conectar com Deus</b> · Eldorado do Sul – RS</p>
+    <p><b>Igreja Conectar com Deus</b> · Rio Grande do Sul</p>
     <p class="muted">Todos os direitos reservados à Igreja Conectar com Deus.</p>
   </div>
 </footer>
@@ -503,9 +452,9 @@
   <div id="cx-corpo"></div>
 </dialog>
 
-<script src="erp/config.js?v=202612111744"></script>
-<script src="assets/dados.js?v=202612111744"></script>
-<script src="assets/site.js?v=202612111744"></script>
-<script src="assets/menu.js?v=202612111744"></script>
+<script src="erp/config.js?v=202612111756"></script>
+<script src="assets/dados.js?v=202612111756"></script>
+<script src="assets/site.js?v=202612111756"></script>
+<script src="assets/menu.js?v=202612111756"></script>
 </body>
 </html>

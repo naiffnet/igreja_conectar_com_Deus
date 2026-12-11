@@ -37,6 +37,7 @@ language sql stable security definer set search_path = public as $$
     'filial', (select jsonb_build_object('id', f.id) || jsonb_strip_nulls(jsonb_build_object(
         'nome', d->>'nome', 'cidade', d->>'cidade', 'uf', d->>'uf', 'endereco', d->>'endereco', 'bairro', d->>'bairro',
         'whatsapp', d->>'whatsapp', 'email', d->>'email', 'instagram', d->>'instagram', 'youtube', d->>'youtube',
+        'facebook', d->>'facebook', 'pix', d->>'pix',
         'cultos', d->>'cultos', 'ceia', d->>'ceia', 'pastorNome', d->>'pastorNome', 'sede', d->>'sede',
         'boasVindas', d->>'boasVindas', 'sobre', d->>'sobre', 'capa', d->>'capa', 'mostrar', d->'mostrar')) from f),
     'eventos', coalesce((select jsonb_agg(e order by e->>'data') from (
@@ -73,7 +74,8 @@ create or replace function public.site_filiais() returns jsonb
 language sql stable security definer set search_path = public as $$
   select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
            'id', id, 'nome', dados->>'nome', 'cidade', dados->>'cidade', 'uf', dados->>'uf',
-           'bairro', dados->>'bairro', 'endereco', dados->>'endereco', 'sede', dados->>'sede'))
+           'bairro', dados->>'bairro', 'endereco', dados->>'endereco', 'sede', dados->>'sede',
+           'cultos', dados->>'cultos', 'capa', dados->>'capa'))
          order by dados->>'sede' desc, dados->>'cidade'), '[]'::jsonb)
   from public.erp_registros
   where tabela = 'filiais' and dados->>'pagina' = 'Publicada' and coalesce(dados->>'status', '') <> 'Inativa'

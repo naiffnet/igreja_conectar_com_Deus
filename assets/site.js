@@ -55,6 +55,32 @@ if (minDlg) {
   rotaMin();
 }
 
+/* "Encontre uma Conectar": congregações com página publicada no ERP (função site_filiais).
+   A sede (Eldorado do Sul) já vem escrita no HTML e continua lá mesmo sem conexão. */
+(async function () {
+  const cfg = window.CONECTAR_NUVEM || {}, el = document.getElementById('lista-congregacoes');
+  if (!el || !cfg.url || !cfg.chave) return;
+  let lista = [];
+  try {
+    const r = await fetch(cfg.url + '/rest/v1/rpc/site_filiais', { method: 'POST',
+      headers: { apikey: cfg.chave, 'Content-Type': 'application/json' }, body: '{}' });
+    if (!r.ok) return;
+    lista = await r.json();
+  } catch { return; }
+  if (!lista.length) return;
+  const DIAS = { domingo: 'Dom', segunda: 'Seg', terca: 'Ter', 'terça': 'Ter', quarta: 'Qua', quinta: 'Qui', sexta: 'Sex', sabado: 'Sáb', 'sábado': 'Sáb' };
+  const cultos = t => String(t || '').split('\n').map(l => l.match(/^\s*(\S+?)(?:-feira)?\s+(\d{1,2})\s*[:h]\s*(\d{2})?/i)).filter(m => m && DIAS[m[1].toLowerCase()])
+    .map(m => `${DIAS[m[1].toLowerCase()]} ${+m[2]}h${m[3] && m[3] !== '00' ? m[3] : ''}`).join(' · ');
+  if (!lista.some(c => c.sede === 'Sim')) lista.unshift(null);   // mantém o cartão fixo da sede
+  const fixo = el.firstElementChild?.outerHTML || '';
+  el.innerHTML = lista.map(c => !c ? fixo : `<a class="ev-card" href="${esc(c.id)}"><span class="ev-data"><b>⛪</b></span>
+    <span class="ev-txt"><b>${esc(c.cidade || c.nome)}${c.uf ? ' – ' + esc(c.uf) : ''}${c.sede === 'Sim' ? ' <span class="tag-sede">Sede</span>' : ''}</b>
+      <small>${esc([[c.endereco, c.bairro].filter(Boolean).join(' – '), cultos(c.cultos)].filter(Boolean).join(' · '))}</small></span>
+    <span class="ev-mais" aria-hidden="true">→</span></a>`).join('');
+  const n = el.children.length, nb = document.getElementById('n-congregacoes');
+  if (nb) { nb.textContent = n; document.getElementById('n-congregacoes-rot').textContent = n > 1 ? 'congregações' : 'congregação'; }
+})();
+
 /* GCs vindos do ERP (Supabase). O banco só entrega nome, público, bairro, dia,
    horário e o primeiro nome do líder: o endereço da casa não vai para o site. */
 (async function () {

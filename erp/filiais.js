@@ -12,13 +12,24 @@ const FILIAL_PADRAO = {
   id: 'eldoradodosul', nome: 'Conectar com Deus · Eldorado do Sul', cidade: 'Eldorado do Sul', uf: 'RS',
   endereco: 'Av. Alvício Heller, 265', bairro: 'Itaí', whatsapp: '51986110176',   // os mesmos dados que o site já mostra
   sede: 'Sim', status: 'Ativa', financas: 'Próprias', ceia: '1º domingo do mês', pagina: 'Rascunho', capa: 'hero.jpg',
-  cultos: 'Domingo 19:00 Culto Céus e Terra\nQuarta 20:00 Culto Aviva-nos'
+  cultos: 'Domingo 19:00 Culto Céus e Terra\nQuarta 20:00 Culto Aviva-nos',
+  email: 'conectar.igrejas@gmail.com', youtube: 'https://www.youtube.com/@igrejaconectarcomdeus-eldo3079',
+  facebook: 'https://www.facebook.com/conectar.oficial'
 };
 /* Tabelas da rede inteira (não pertencem a uma congregação) */
 const GLOBAIS = ['filiais', 'acervo', 'acervoAnexos'];
 
 let visaoDe = '';   // congregação que a tela está mostrando ('' = rede inteira)
 let verFilial = sessionStorage.getItem('conectar_ver_filial') || '';
+/* Entrou pela "Área do Membro" da página de uma cidade (erp/?c=guaiba): o pastor presidente já abre
+   naquela congregação. Para os demais nada muda: cada um só vê a própria congregação (regras do banco). */
+(() => {
+  const c = new URLSearchParams(location.search).get('c');
+  if (!c) return;
+  verFilial = c.toLowerCase().replace(/[^a-z0-9]/g, '');
+  sessionStorage.setItem('conectar_ver_filial', verFilial);
+  history.replaceState(null, '', location.pathname + location.hash);
+})();
 
 const listaFiliais = () => (dbTodo.filiais && dbTodo.filiais.length) ? dbTodo.filiais : [FILIAL_PADRAO];
 const filialPorId = id => listaFiliais().find(f => f.id === id);
@@ -66,8 +77,9 @@ function migrarFiliais() {
   // Sede criada antes de o cadastro ter endereço e contato: completa com o que o site já mostra
   const sede = (dbTodo.filiais || []).find(f => f.id === FILIAL_PADRAO.id);
   if (sede) {
-    const falta = ['endereco', 'bairro', 'whatsapp', 'capa', 'pagina'].filter(k => !sede[k]);
-    if (falta.length) { falta.forEach(k => sede[k] = FILIAL_PADRAO[k]); salvar(); }
+    // contatos (e-mail, YouTube, Facebook) só uma vez: se o pastor apagar depois, não voltam
+    const falta = ['endereco', 'bairro', 'whatsapp', 'capa', 'pagina', ...(sede.contatosV2 ? [] : ['email', 'youtube', 'facebook'])].filter(k => !sede[k]);
+    if (falta.length || !sede.contatosV2) { falta.forEach(k => sede[k] = FILIAL_PADRAO[k]); sede.contatosV2 = 1; salvar(); }
     return;
   }
   if ((dbTodo.filiais || []).length) return;
@@ -326,7 +338,7 @@ function dadosPublicos(fid) {
   const pick = (r, ks) => limpo(Object.fromEntries(ks.map(k => [k, r[k]])));
   const pessoas = de('pessoas'), nome1 = id => { const p = pessoas.find(x => x.id === id); return p ? String(p.nome || '').split(' ')[0] : ''; };
   return {
-    filial: { id: fid, ...pick(f, ['nome', 'cidade', 'uf', 'endereco', 'bairro', 'whatsapp', 'email', 'instagram', 'youtube', 'cultos', 'ceia', 'pastorNome', 'sede', 'boasVindas', 'sobre', 'capa', 'mostrar']) },
+    filial: { id: fid, ...pick(f, ['nome', 'cidade', 'uf', 'endereco', 'bairro', 'whatsapp', 'email', 'instagram', 'youtube', 'facebook', 'pix', 'cultos', 'ceia', 'pastorNome', 'sede', 'boasVindas', 'sobre', 'capa', 'mostrar']) },
     eventos: de('eventos').filter(e => e.site === 'Sim' && e.status !== 'Cancelado' && (e.data || '9999') >= hoje)
       .sort((a, b) => (a.data || '').localeCompare(b.data || '')).slice(0, 30)
       .map(e => pick(e, ['id', 'titulo', 'data', 'hora', 'local', 'desc', 'valor', 'vagas', 'status'])),

@@ -13,7 +13,13 @@
   const el = document.getElementById('cidade');
   const ZAP_IGREJA = '51986110176';
   const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-  const FOTOS_CULTO = ['louvor.jpg', 'oracao.jpg', 'culto-2020-11-22.jpg', 'boas-vindas.jpg'];
+  const SEDE_PADRAO = {   // os mesmos dados do cadastro inicial da sede no ERP (erp/filiais.js, FILIAL_PADRAO)
+    id: 'eldoradodosul', nome: 'Conectar com Deus · Eldorado do Sul', cidade: 'Eldorado do Sul', uf: 'RS', sede: 'Sim',
+    endereco: 'Av. Alvício Heller, 265', bairro: 'Itaí', whatsapp: '51986110176', capa: 'hero.jpg', ceia: '1º domingo do mês',
+    cultos: 'Domingo 19:00 Culto Céus e Terra\nQuarta 20:00 Culto Aviva-nos', email: 'conectar.igrejas@gmail.com',
+    youtube: 'https://www.youtube.com/@igrejaconectarcomdeus-eldo3079', facebook: 'https://www.facebook.com/conectar.oficial'
+  };
+  const FOTOS_CULTO =['louvor.jpg', 'oracao.jpg', 'culto-2020-11-22.jpg', 'boas-vindas.jpg'];
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const par = t => String(t || '').split(/\n{2,}|\r\n\r\n/).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
@@ -116,15 +122,30 @@
         </article>`).join('')}</div>
       </div></section>` : '';
 
-    const vids = (D.mensagens || []).map(m => ({ ...m, yt: idYoutube(m.video) })).filter(m => m.yt);
-    const secVid = ver('Mensagens') && vids.length ? `
+    const vids = ver('Mensagens') ? (D.mensagens || []).map(m => ({ ...m, yt: idYoutube(m.video) })).filter(m => m.yt) : [];
+    const secVid = vids.length || f.youtube || f.facebook ? `
       <section class="sec sec-dark" id="assista"><div class="wrap">
-        <p class="kicker">Assista</p><h2>Mensagens recentes</h2>
-        <div class="cid-videos">${vids.map(v => `<a class="cid-video" href="https://www.youtube.com/watch?v=${v.yt}" target="_blank" rel="noopener">
+        <p class="kicker">Mensagens · ao vivo</p><h2>Assista aos cultos</h2>
+        <p class="sub">Onde você estiver, você faz parte.${f.youtube || f.facebook ? ' Os cultos são transmitidos ao vivo' + (f.youtube && f.facebook ? ' no YouTube e no Facebook.' : f.youtube ? ' no YouTube.' : ' no Facebook.') : ''}</p>
+        ${vids.length ? `<div class="cid-videos">${vids.map(v => `<a class="cid-video" href="https://www.youtube.com/watch?v=${v.yt}" target="_blank" rel="noopener">
           <span class="mini" style="background-image:url(https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg)"><i aria-hidden="true">▶</i></span>
-          <b>${esc(v.tema || v.tipo || 'Culto')}</b><small>${[v.data ? dataLonga(v.data) : '', v.pregador].filter(Boolean).map(esc).join(' · ')}</small></a>`).join('')}</div>
-        ${f.youtube ? `<p><a class="btn btn-linha" href="${esc(f.youtube)}" target="_blank" rel="noopener">Ver o canal no YouTube</a></p>` : ''}
+          <b>${esc(v.tema || v.tipo || 'Culto')}</b><small>${[v.data ? dataLonga(v.data) : '', v.pregador].filter(Boolean).map(esc).join(' · ')}</small></a>`).join('')}</div>` : ''}
+        <p class="cid-redes">${f.youtube ? `<a class="btn btn-ghost" href="${esc(f.youtube)}" target="_blank" rel="noopener">▶ Canal no YouTube</a>` : ''}
+          ${f.facebook ? `<a class="btn btn-ghost" href="${esc(f.facebook)}" target="_blank" rel="noopener">Facebook</a>` : ''}
+          <a class="btn btn-ghost" href="${aqui('#conecte')}">📱 Estou online, quero me conectar</a></p>
       </div></section>` : '';
+
+    const secDoar = `
+      <section class="sec" id="contribua"><div class="wrap cid-doar">
+        <p class="kicker">Generosidade</p><h2>Dízimos e ofertas</h2>
+        <p class="sub">Contribuir é adorar a Deus e fazer a obra acontecer em ${esc(f.cidade)}: os cultos, os ministérios, as novas gerações e o cuidado com quem precisa.</p>
+        <div class="duo-card duo-doar">
+          ${f.pix ? `<div class="pix"><span class="pix-rot">Chave PIX</span><b class="pix-chave">${esc(f.pix)}</b>
+            <button type="button" class="pix-copiar" data-pix="${esc(f.pix)}">Copiar chave</button></div>` : ''}
+          <p class="duo-obs">Você também pode contribuir presencialmente, durante os cultos.</p>
+          <blockquote class="duo-verso"><p>“Deus ama quem dá com alegria.”</p><cite>2 Coríntios 9.7</cite></blockquote>
+        </div>
+      </div></section>`;
 
     const avisos = D.avisos || [];
     const secAvisos = ver('Avisos') && avisos.length ? `
@@ -153,7 +174,7 @@
         ${f.pastorNome ? `<p class="muted">Pastor responsável: <b>${esc(f.pastorNome)}</b></p>` : ''}
         <p><a href="index.html#sobre">Conheça a visão da Conectar com Deus →</a> · <a href="credo.html">No que cremos →</a></p>
       </div></section>` : ''}
-      ${secCultos}${secAgenda}${secMin}${secGcs}${secVid}${secAvisos}
+      ${secCultos}${secAgenda}${secMin}${secGcs}${secVid}${secAvisos}${secDoar}
       <section class="sec" id="conecte"><div class="wrap cid-conecte">
         <p class="kicker">Queremos te conhecer</p><h2>Conecte-se com a Conectar ${esc(f.cidade)}</h2>
         <div class="cid-abas" role="tablist">
@@ -169,12 +190,22 @@
           <p>💬 <a href="${zap(`Olá! Vim pela página da Conectar em ${f.cidade}.`)}" target="_blank" rel="noopener">WhatsApp</a>
             ${f.email ? ` · ✉️ <a href="mailto:${esc(f.email)}">${esc(f.email)}</a>` : ''}
             ${insta ? ` · 📷 <a href="${esc(insta)}" target="_blank" rel="noopener">Instagram</a>` : ''}
-            ${f.youtube ? ` · ▶ <a href="${esc(f.youtube)}" target="_blank" rel="noopener">YouTube</a>` : ''}</p>
+            ${f.youtube ? ` · ▶ <a href="${esc(f.youtube)}" target="_blank" rel="noopener">YouTube</a>` : ''}
+            ${f.facebook ? ` · <a href="${esc(f.facebook)}" target="_blank" rel="noopener">Facebook</a>` : ''}</p>
           <p class="muted">A Conectar em ${esc(f.cidade)} faz parte da Igreja Conectar com Deus. <a href="index.html">Conheça a igreja →</a></p>
         </div>
       </div></section>`;
     $rodape(local);
     montarConecte(f, zap);
+    const pix = el.querySelector('[data-pix]');
+    if (pix) pix.onclick = () => navigator.clipboard.writeText(pix.dataset.pix).then(() => { pix.textContent = 'Copiada ✓'; setTimeout(() => pix.textContent = 'Copiar chave', 2000); });
+    // Área do Membro: abre o ERP desta congregação
+    document.querySelectorAll('a.nav-membro').forEach(a => a.setAttribute('href', 'erp/index.html?c=' + encodeURIComponent(f.id)));
+    // menu: "Dias e horários" leva para os cultos desta cidade
+    document.querySelectorAll('a[href="index.html#cultos"]').forEach(a => {
+      a.setAttribute('href', aqui('#cultos'));
+      const s = a.querySelector('small'); if (s) s.textContent = cultos.map(c => `${DIAS[c.dia].slice(0, 3)} ${hora(c.hora)}`).join(' · ') || 'Nesta cidade';
+    });
 
     // Página de cada evento: .../cidade#evento-ID abre os detalhes
     const dlg = document.getElementById('ev-dlg');
@@ -328,7 +359,11 @@
     if (!s || !cfg.url || !cfg.chave) return naoEncontrada();
     let d = null;
     try { d = await rpc('site_filial', { p_slug: s }); } catch { /* cai na página de não encontrada */ }
-    if (d && d.filial) desenhar(d); else naoEncontrada();
+    if (d && d.filial) desenhar(d);
+    // A sede nunca fica fora do ar: enquanto a página dela não for publicada no ERP (ou sem conexão),
+    // mostra os dados fixos que o site sempre mostrou.
+    else if (s === SEDE_PADRAO.id) desenhar({ filial: SEDE_PADRAO });
+    else naoEncontrada();
   }
   iniciar();
 })();

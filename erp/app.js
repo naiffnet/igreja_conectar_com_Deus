@@ -563,6 +563,8 @@ const MODULOS = [
       { k: 'email', l: 'E-mail', t: 'email' },
       { k: 'instagram', l: 'Instagram', ph: '@conectar...' },
       { k: 'youtube', l: 'Canal do YouTube', t: 'url' },
+      { k: 'facebook', l: 'Página no Facebook', t: 'url' },
+      { k: 'pix', l: 'Chave PIX para dízimos e ofertas (vai aparecer no site)', largo: 1, ph: 'Só a chave da conta da igreja, conferida com a tesouraria' },
       { k: 'cultos', l: 'Cultos fixos (um por linha: dia, hora e nome)', t: 'textarea', largo: 1, ph: 'Domingo 19:00 Culto Céus e Terra\nQuarta 20:00 Culto Aviva-nos' },
       { k: 'ceia', l: 'Santa Ceia', t: 'select', op: ['1º domingo do mês', 'A definir'], padrao: () => '1º domingo do mês' },
       { k: 'financas', l: 'Finanças', t: 'select', op: ['Próprias', 'Pela sede'], padrao: () => 'Pela sede' },
