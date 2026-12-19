@@ -14,7 +14,7 @@
 
 -- Dia de hoje no horário de Brasília (o banco trabalha em UTC)
 create or replace function public.site_hoje() returns text
-language sql stable as $$
+language sql stable set search_path = public as $$
   select to_char((now() at time zone 'America/Sao_Paulo')::date, 'YYYY-MM-DD')
 $$;
 

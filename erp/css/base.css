@@ -1,0 +1,54 @@
+/* Base do ERP, tela de login e banner de boas-vindas. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: Poppins, system-ui, sans-serif; color: var(--texto); background: var(--fundo); font-size: 14px; }
+button { font: inherit; cursor: pointer; }
+input, select, textarea { accent-color: var(--teal); }
+[hidden] { display: none !important; }
+
+/* Login */
+.login {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: var(--grafite);
+  padding: 1rem;
+  background-image: linear-gradient(rgba(31, 36, 39, .72), rgba(31, 36, 39, .82)), url(../../assets/fotos/gc.jpg);
+  background-size: cover;
+  background-position: center;
+}
+.boas-vindas {
+  border-radius: 16px;
+  margin-bottom: 1.2rem;
+  padding: 1.6rem 1.8rem;
+  color: #fff;
+  min-height: 130px;
+  display: flex;
+  align-items: flex-end;
+  background: linear-gradient(90deg, rgba(15, 127, 120, .95) 0%, rgba(15, 127, 120, .75) 45%, rgba(15, 127, 120, .1) 100%), url(../../assets/fotos/abraco.jpg) center 30%/cover;
+}
+.boas-vindas b { font-size: 1.4rem; }
+.boas-vindas p { margin: .2rem 0 0; max-width: 520px; opacity: .95; }
+.login-card { background: #fff; border-radius: 20px; padding: 2.2rem; max-width: 520px; width: 100%; text-align: center; }
+.login-card img { max-width: 200px; height: auto; }
+.login-card h1 { font-size: 1.2rem; font-weight: 500; margin: .4rem 0 0; }
+.login-card h1 b { font-family: Caveat, cursive; font-size: 2.4rem; color: var(--teal-d); }
+.login-card > p { color: var(--muted); margin: .2rem 0 1rem; }
+.aviso { background: #fff6dd; color: #7a5200; border-radius: 10px; padding: .6rem .8rem; font-size: .8rem; margin-bottom: 1rem; }
+.perfis { display: grid; gap: .6rem; }
+.perfis button { display: flex; align-items: center; gap: .8rem; text-align: left; background: var(--fundo); border: 1.5px solid transparent; border-radius: 12px; padding: .8rem 1rem; }
+.perfis button:hover { border-color: var(--teal); background: #fff; }
+.perfis button span { font-size: 1.4rem; }
+.perfis button small { display: block; color: var(--muted); }
+.login-form { display: grid; gap: .7rem; text-align: left; }
+.login-form label { display: grid; gap: .25rem; font-size: .82rem; font-weight: 600; color: var(--muted); }
+.login-form input { padding: .65rem .8rem; border: 1.5px solid var(--borda); border-radius: 9px; font: inherit; color: var(--texto); }
+.login-form input:focus { outline: none; border-color: var(--teal); }
+.login-form input:user-invalid { border-color: var(--vermelho); }
+.login-form .btn { padding: .75rem; font-size: .95rem; }
+.lg-msg { margin: 0; font-size: .82rem; min-height: 1.1em; color: var(--vermelho); }
+.lg-msg.ok { color: var(--verde); }
+.lg-links { display: flex; justify-content: space-between; gap: .5rem; margin: 0; font-size: .82rem; flex-wrap: wrap; }
+#nuvem-status { font-size: .75rem; white-space: nowrap; }
+.voltar { display: inline-block; margin-top: 1.2rem; color: var(--teal-d); font-size: .85rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

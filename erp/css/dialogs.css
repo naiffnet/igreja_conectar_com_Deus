@@ -1,0 +1,61 @@
+/* Diálogos nativos (<dialog>) do ERP com contenção de rolagem e transições top-layer. */
+.dlg {
+  border: 0;
+  border-radius: 16px;
+  padding: 0;
+  width: min(640px, 94vw);
+  max-height: 92dvh;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: .22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+.dlg:modal { overscroll-behavior: contain; }
+
+.dlg::backdrop {
+  background: rgba(15, 25, 28, 0);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition-property: background-color, display, overlay;
+  transition-duration: .22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+.dlg[open] { opacity: 1; }
+@starting-style { .dlg[open] { opacity: 0; } }
+
+.dlg[open]::backdrop { background: rgba(15, 25, 28, .55); }
+@starting-style { .dlg[open]::backdrop { background: rgba(15, 25, 28, 0); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .dlg { transform: translateY(10px); }
+  .dlg[open] { transform: none; }
+  @starting-style { .dlg[open] { transform: translateY(10px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dlg, .dlg::backdrop { transition-duration: .08s; }
+}
+
+.dlg form { padding: 1.4rem; }
+.dlg h3 { margin: 0 0 1rem; }
+.campos { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.campos label { display: flex; flex-direction: column; gap: .25rem; font-size: .78rem; font-weight: 600; color: var(--muted); }
+.campos label.largo { grid-column: 1/-1; }
+.campos input, .campos select, .campos textarea { font: inherit; color: var(--texto); padding: .55rem .7rem; border: 1.5px solid var(--borda); border-radius: 9px; }
+.campos input:focus, .campos select:focus, .campos textarea:focus { outline: 2px solid var(--teal); border-color: transparent; }
+.campos :is(input, select, textarea):user-invalid { border-color: var(--vermelho); }
+.multi { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-weight: 400; color: var(--texto); }
+.multi label { flex-direction: row; align-items: center; font-weight: 400; color: var(--texto); gap: .3rem; }
+.campos .extra { grid-column: 1/-1; font-size: .85rem; color: var(--texto); }
+.dlg-acoes { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1.2rem; }
+
+.dlg-ficha { width: min(760px, 95vw); padding: 1.4rem; }
+.dlg-ficha h3 { margin: 0 0 .3rem; }
+.dlg-ficha h4 { margin: 1.1rem 0 .5rem; font-size: .9rem; }
+
+@media (max-width: 860px) {
+  .campos { grid-template-columns: 1fr; }
+}

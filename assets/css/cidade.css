@@ -1,0 +1,128 @@
+/* Página de cada congregação (cidade.html / 404.html) e seções livres do ERP. */
+.ev-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; margin-top: 1.4rem; }
+.ev-card { display: flex; align-items: center; gap: 1rem; background: #fff; border-radius: 18px; padding: 1rem 1.1rem; box-shadow: var(--sombra); text-decoration: none; color: var(--texto); transition: transform .2s, box-shadow .2s; }
+.ev-card:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(15, 40, 45, .14); }
+.ev-data { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; background: var(--claro); border-radius: 12px; min-width: 62px; min-height: 62px; padding: .4rem; }
+.ev-data b { font-size: 1.5rem; font-weight: 800; color: var(--grafite); }
+.ev-data small { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--teal-d); margin-top: .2rem; text-align: center; }
+.ev-txt { flex: 1; min-width: 0; }
+.ev-txt b { display: block; font-size: 1.02rem; line-height: 1.3; }
+.ev-txt small { display: block; color: var(--muted); font-size: .84rem; margin-top: .2rem; }
+.ev-mais { font-weight: 700; color: var(--teal-d); font-size: 1.2rem; }
+
+.cid-min { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-top: 1.4rem; }
+.cid-min .card { display: flex; flex-direction: column; gap: .2rem; }
+.cid-min h3 { margin: 0 0 .3rem; font-size: 1.15rem; }
+.cid-min p { margin: 0 0 .6rem; }
+.cid-min .btn { margin-top: auto; align-self: flex-start; }
+
+.cid-videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; margin: 1.4rem 0; }
+.cid-video { display: flex; flex-direction: column; gap: .25rem; color: #fff; text-decoration: none; }
+.cid-video .mini { aspect-ratio: 16/9; border-radius: 12px; background-size: cover; background-position: center; display: grid; place-items: center; margin-bottom: .4rem; transition: transform .2s; }
+.cid-video:hover .mini { transform: scale(1.02); }
+.cid-video .mini i { font-style: normal; width: 52px; height: 52px; border-radius: 50%; background: rgba(24, 163, 155, .94); display: grid; place-items: center; }
+.cid-video small { color: #9fb2b5; font-size: .82rem; }
+
+.cid-avisos { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin-top: 1.4rem; }
+.cid-avisos h3 { margin: .3rem 0 .5rem; }
+.cid-avisos p { margin: 0 0 .5rem; }
+.cid-sobre { max-width: 820px; }
+.cid-sobre p { line-height: 1.75; }
+.cid-contato { max-width: 760px; margin-top: 1.2rem; }
+.cid-contato p { margin: .3rem 0 .7rem; line-height: 1.7; }
+.previa-faixa { background: #fff3d4; color: #6b4c00; text-align: center; font-weight: 600; padding: .55rem 1rem; font-size: .9rem; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); }
+
+.cid-conecte { max-width: 640px; }
+.cid-abas { display: flex; gap: .5rem; margin: 1.2rem 0 .8rem; flex-wrap: wrap; }
+.cid-abas button { font: inherit; font-weight: 600; padding: .6rem 1rem; border-radius: 999px; border: 1.5px solid #d6e3e2; background: #fff; color: var(--texto); cursor: pointer; }
+.cid-abas button[aria-selected=true] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.cid-conecte .cx-nav { position: static; background: none; }
+.cid-conecte .cx-fim { outline: none; }
+.cid-redes { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.4rem; }
+.cid-doar { max-width: 640px; }
+.cid-doar .pix { margin: 0 0 1rem; }
+
+.cong-grade { margin-top: 1.4rem; }
+.tag-sede { display: inline-block; margin-left: .35rem; padding: .1rem .5rem; border-radius: 999px; background: var(--teal); color: #fff; font-size: .68rem; font-weight: 700; letter-spacing: .04em; vertical-align: middle; }
+.ancora { display: block; position: relative; top: -80px; visibility: hidden; }
+.cid-assunto { display: flex; align-items: center; gap: .5rem; justify-content: space-between; }
+.cid-tirar { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: .9rem; padding: .2rem .4rem; }
+
+.contato-grid.sem-mapa { grid-template-columns: minmax(0, 640px); }
+.cid-rede-nota { margin: 1.6rem 0 0; color: var(--muted); font-size: .92rem; }
+.cid-rede-nota a { color: var(--teal-d); font-weight: 600; }
+.assista-redes .rede { padding: .55rem 1rem; font-size: .88rem; }
+#cidade .assista-redes { display: flex; }
+
+/* Seções próprias da página da congregação */
+.sec-verde { background: linear-gradient(135deg, var(--teal-d), var(--teal)); color: #fff; }
+.sec-verde .kicker, .sec-verde .sub { color: #d8f5f1; }
+.sec-verde .btn { background: #fff; color: var(--teal-d); }
+.sec-acoes { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1.4rem 0 0; }
+.sec-rasc { display: inline-block; margin: 0 0 .8rem; padding: .3rem .8rem; border-radius: 999px; background: #fff3cd; color: #7a5a00; font-size: .82rem; font-weight: 700; }
+.cid-destaque { position: relative; color: #fff; background: linear-gradient(120deg, #1f2427 0%, #173f3d 60%, var(--teal-d) 100%); padding: 3.6rem 0; }
+.cid-destaque.com-foto { background: linear-gradient(90deg, rgba(20, 26, 28, .92) 0%, rgba(20, 26, 28, .72) 55%, rgba(20, 26, 28, .4) 100%), var(--foto) center/cover; }
+.cid-destaque-in { max-width: var(--largura, 1120px); }
+.cid-destaque h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); margin: .2rem 0 .6rem; max-width: 22ch; }
+.cid-destaque .kicker { color: var(--menta); }
+.cid-destaque p { max-width: 60ch; color: #e3ecee; line-height: 1.6; }
+.contagem { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1.3rem 0 0; }
+.contagem span { min-width: 76px; padding: .7rem .6rem; border-radius: 16px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .18); text-align: center; backdrop-filter: blur(4px); }
+.contagem b { display: block; font-size: 1.9rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.contagem small { display: block; margin-top: .3rem; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.sec:not(.sec-dark):not(.sec-verde) .contagem span { background: var(--claro); border-color: #d3ece8; color: var(--texto); }
+.contagem-hoje { margin: 0; font-size: 1.4rem; font-weight: 800; }
+.cid-bloco { display: grid; gap: 2rem; align-items: center; }
+.cid-bloco.com-img { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.cid-bloco.img-esq .cid-bloco-txt { order: 2; }
+.cid-bloco-txt h2 { margin: .2rem 0 .7rem; }
+.cid-bloco-txt p { line-height: 1.7; }
+.cid-bloco-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 22px; box-shadow: var(--sombra); }
+.cid-video-bloco { border-radius: 22px; overflow: hidden; box-shadow: var(--sombra); aspect-ratio: 16/9; background: #000; }
+.cid-video-bloco .capa, .cid-video-bloco iframe { display: block; width: 100%; height: 100%; border: 0; }
+.cid-video-bloco .capa { position: relative; cursor: pointer; background: center/cover; }
+.cid-video-bloco .capa i { position: absolute; inset: 0; margin: auto; width: 72px; height: 72px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-style: normal; font-size: 1.6rem; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+
+/* FAQ accordion progressivo */
+.cid-faq { display: grid; gap: .6rem; max-width: 820px; margin-top: 1.2rem; }
+.cid-faq details { background: #fff; border-radius: 16px; box-shadow: var(--sombra); padding: 0 1.2rem; color: var(--texto); }
+.cid-faq summary { cursor: pointer; list-style: none; padding: 1rem 2rem 1rem 0; font-weight: 700; position: relative; }
+.cid-faq summary::-webkit-details-marker { display: none; }
+.cid-faq summary::after { content: '+'; content: '+' / ''; position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-size: 1.4rem; color: var(--teal); }
+.cid-faq details[open] summary::after { content: '–'; content: '–' / ''; }
+.cid-faq details p { margin: 0 0 1rem; line-height: 1.65; color: var(--muted); }
+.cid-faq details::details-content { interpolate-size: allow-keywords; overflow: clip; contain: layout; }
+.cid-faq details:not([open])::details-content { block-size: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .cid-faq details::details-content {
+    transition-property: block-size, content-visibility;
+    transition-duration: .25s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+.cid-galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .7rem; margin-top: 1.2rem; }
+.cid-gal-item { padding: 0; border: 0; border-radius: 16px; overflow: hidden; cursor: zoom-in; background: #ddd; }
+.cid-gal-item img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; transition: transform .35s; }
+.cid-gal-item:hover img { transform: scale(1.05); }
+.ev-foto { display: block; width: 100%; aspect-ratio: 16/8; object-fit: cover; }
+.ev-insc .cx-campo { margin-top: .8rem; }
+.ev-ok { text-align: center; }
+.ev-ok-ic { font-size: 2.6rem; margin: 0; }
+.ev-ok .min-dlg-acoes { justify-content: center; }
+.ev-pagar { margin-top: 1rem; text-align: left; background: var(--claro); border-radius: 14px; padding: 1rem 1.1rem; }
+.ev-pagar .pix { background: #fff; flex-direction: row; align-items: center; gap: .6rem; flex-wrap: wrap; padding: .7rem; }
+.ev-pagar p { margin: 0 0 .5rem; }
+
+@media (max-width: 820px) {
+  .cid-bloco.com-img { grid-template-columns: 1fr; }
+  .cid-bloco.img-esq .cid-bloco-txt { order: 0; }
+  .cid-destaque { padding: 2.6rem 0; }
+  .contagem span { min-width: 64px; }
+  .contagem b { font-size: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ev-card, .cid-gal-item img, .cid-video .mini { transition: none; }
+  .ev-card:hover, .cid-gal-item:hover img, .cid-video:hover .mini { transform: none; }
+}

@@ -1,0 +1,10 @@
+/* Tokens semânticos específicos do ERP (estendem assets/css/tokens.css). */
+:root {
+  --muted: #6a777b;
+  --fundo: #f2f6f6;
+  --borda: #e1e9e9;
+  --raio: 14px;
+  --verde: #1c9a5a;
+  --vermelho: #d0463b;
+  --amarelo: #e0a100;
+}

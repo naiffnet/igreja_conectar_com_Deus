@@ -1,0 +1,20 @@
+/* Estilos da página interna de QR Code para as lives (qr-live.html). */
+body { background: var(--claro); }
+.qr-wrap { max-width: 1000px; margin: 0 auto; padding: 2rem 1.2rem 3rem; }
+.qr-wrap h1 { font-size: 1.7rem; margin: .2rem 0 .4rem; }
+.qr-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.2rem; margin-top: 1.4rem; }
+.qr-card { background: #fff; border-radius: var(--raio); box-shadow: var(--sombra); padding: 1.4rem; display: flex; flex-direction: column; gap: .7rem; align-items: center; text-align: center; }
+.qr-card h2 { margin: 0; font-size: 1.15rem; }
+.qr-card canvas { width: 220px; height: 220px; image-rendering: pixelated; border-radius: 8px; }
+.qr-card code { font-size: .75rem; color: var(--muted); word-break: break-all; }
+.qr-card .acoes { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; }
+.qr-faixa-rot { margin: .4rem 0 0; font-size: .85rem; color: var(--muted); }
+.qr-cfg { background: #fff; border-radius: var(--raio); padding: 1rem 1.2rem; margin-top: 1rem; display: flex; gap: .6rem; flex-wrap: wrap; align-items: end; }
+.qr-cfg label { display: flex; flex-direction: column; gap: .3rem; font-size: .85rem; font-weight: 600; flex: 1; min-width: 240px; }
+.qr-cfg input { font: inherit; padding: .65rem .8rem; border: 1.5px solid #d6e3e2; border-radius: 10px; }
+.aviso { background: #fff6dc; color: #7a5a00; border-radius: 12px; padding: .8rem 1rem; margin-top: 1rem; }
+.dicas { background: #fff; border-radius: var(--raio); padding: 1.2rem 1.4rem; margin-top: 1.4rem; line-height: 1.7; }
+.dicas h2 { font-size: 1.05rem; margin: 0 0 .3rem; }
+.faixa { max-width: 100%; height: auto; border-radius: 10px; box-shadow: var(--sombra); }
+.btn-volta { background: transparent; color: var(--teal-d); border: 1.5px solid #cfe3e1; }
+.qr-voltar { margin-top: 1.4rem; }

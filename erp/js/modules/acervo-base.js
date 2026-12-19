@@ -1,13 +1,8 @@
-/* =========================================================
-   Documentos-base do Acervo: um "Propósito e processo" para cada setor.
-   São RASCUNHOS para a liderança revisar, completar e aprovar.
-   Onde a igreja ainda não definiu algo, o texto diz "a definir".
-   Base bíblica: referências para conferir na Bíblia usada pela igreja.
-   ========================================================= */
+/* Documentos-base do Acervo: rascunhos de "Propósito e processo" para cada setor. */
+import { MINISTERIOS_BASE } from '../../../assets/js/shared/dados.js';
 
 const ACERVO_BASE_AVISO = 'Documento-base criado automaticamente para a liderança revisar, completar e aprovar.';
 
-/* Modelo de conteúdo de cada área: o roteiro do manual a ser preenchido */
 const ACERVO_BASE_MODELO = {
   escola: {
     processo: `1. Abertura da turma: o coordenador da Escola define professor, datas e local.
@@ -30,7 +25,8 @@ const ACERVO_BASE_MODELO = {
 (Critério de aprovação e presença mínima: a definir.)
 
 # Bibliografia de apoio
-- (a preencher)` },
+- (a preencher)`
+  },
   faixas: {
     processo: `1. Equipe: líder da faixa e voluntários com cadastro e treinamento em dia.
 2. Planejamento: plano de encontros do trimestre aprovado pela coordenação de Novas Gerações.
@@ -57,7 +53,8 @@ const ACERVO_BASE_MODELO = {
 (Regras de proteção: a preencher. Ver o documento "Ética, cuidado e proteção".)
 
 # Parceria com a família
-(Como os pais participam: a preencher.)` },
+(Como os pais participam: a preencher.)`
+  },
   ministerios: {
     processo: `1. Chamado e entrada: a pessoa demonstra interesse (pelo site ou pelo líder) e conversa com o líder do ministério.
 2. Pré-requisitos: frequentar a igreja e um GC e ter feito o Módulo 1 da Escola (a confirmar pela liderança).
@@ -85,7 +82,8 @@ const ACERVO_BASE_MODELO = {
 - Depois:
 
 # Como medimos se está dando certo
-(a preencher)` },
+(a preencher)`
+  },
   gcs: {
     processo: `1. Abertura: o pastor aprova o líder, o anfitrião e o bairro do novo GC.
 2. Encontro semanal: acolhida, louvor, Palavra (roteiro do acervo), oração e comunhão.
@@ -110,7 +108,8 @@ const ACERVO_BASE_MODELO = {
 
 # Regras de cuidado
 - O endereço da casa nunca é divulgado publicamente.
-- (outras: a preencher)` },
+- (outras: a preencher)`
+  },
   processos: {
     processo: `1. Pedido ou necessidade: quem pede, por onde chega (secretaria, site, líder).
 2. Conversa ou preparo com o responsável.
@@ -133,7 +132,8 @@ const ACERVO_BASE_MODELO = {
 (Certificado, ata, ficha: a preencher.)
 
 # Perguntas frequentes
-- (a preencher)` },
+- (a preencher)`
+  },
   lideranca: {
     processo: `1. Identificação: líderes indicam pessoas com fidelidade, caráter e disponibilidade.
 2. Formação: a pessoa completa a Escola e os treinamentos deste acervo.
@@ -149,10 +149,10 @@ const ACERVO_BASE_MODELO = {
 # Perguntas para conversa com a equipe
 1.
 2.
-3.` }
+3.`
+  }
 };
 
-/* Propósito e base bíblica de cada coleção */
 const ACERVO_BASE_COL = {
   escola: {
     'Módulo 1': ['Firmar as bases da fé: quem é Jesus, a salvação, a Palavra, a oração e a vida na igreja. É o alicerce para quem acabou de chegar ou quer recomeçar.', 'Colossenses 2.6-7; 1 Coríntios 3.11'],
@@ -198,17 +198,19 @@ const ACERVO_BASE_COL = {
   }
 };
 
-function acervoDocumentosBase() {
+export function acervoDocumentosBase(areas) {
   const lista = [];
   const add = (area, colecao, proposito, base) => {
     const mod = ACERVO_BASE_MODELO[area];
-    lista.push({ area, colecao, tipo: 'Propósito e processo', titulo: `Propósito e processo – ${colecao}`,
+    lista.push({
+      area, colecao, tipo: 'Propósito e processo', titulo: `Propósito e processo – ${colecao}`,
       resumo: ACERVO_BASE_AVISO, proposito, base_biblica: base, processo: mod.processo, conteudo: mod.conteudo,
-      publico: 'Líderes', ordem: 0, status: 'Rascunho' });
+      publico: 'Líderes', ordem: 0, status: 'Rascunho'
+    });
   };
-  for (const a of ACERVO_AREAS) {
+  for (const a of areas) {
     for (const col of a.colecoes) {
-      if (/ – Ano \d+$/.test(col)) continue;   // coleções de ano de GC vêm por importação, com o próprio guia
+      if (/ – Ano \d+$/.test(col)) continue;
       if (a.k === 'ministerios') {
         const m = MINISTERIOS_BASE.find(x => x.nome === col) || {};
         const prop = [m.desc, m.pensamos, m.atua ? `**Onde atua:** ${m.atua}` : ''].filter(Boolean).join('\n\n');

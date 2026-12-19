@@ -1,0 +1,15 @@
+/* Tokens de design compartilhados entre o site público e o ERP. */
+:root {
+  --teal: #18a39b;
+  --teal-d: #0f7f78;
+  --menta: #5fd6c8;
+  --azul: #1f8fe5;
+  --grafite: #1f2427;
+  --grafite-2: #2b3236;
+  --texto: #1d2528;
+  --muted: #5d6b70;
+  --claro: #f3faf9;
+  --branco: #fff;
+  --raio: 16px;
+  --sombra: 0 10px 30px rgba(15, 40, 45, .10);
+}

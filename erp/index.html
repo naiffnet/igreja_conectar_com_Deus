@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com https://*.supabase.co; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self' https://www.youtube-nocookie.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com https://*.supabase.co; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self' https://www.youtube-nocookie.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Conectar · Sistema de Gestão</title>
 <link rel="icon" href="../assets/favicon.png">
-<link rel="stylesheet" href="../assets/fontes/fontes.css?v=202612111952">
-<link rel="stylesheet" href="erp.css?v=202612111952">
+<link rel="stylesheet" href="../assets/fontes/fontes.css?v=20261218">
+<link rel="stylesheet" href="erp.css?v=20261218">
 </head>
 <body>
 
@@ -35,7 +35,7 @@
     </form>
     <div id="login-espera" hidden>
       <div class="aviso">Sua conta foi criada, mas ainda não tem acesso. Peça ao pastor para liberar o seu perfil em <b>Configurações → Usuários</b>.</div>
-      <button class="btn sec" type="button" onclick="sair()">Sair</button>
+      <button class="btn sec" type="button" data-acao="sair">Sair</button>
     </div>
     <a href="../index.html" class="voltar">← Voltar ao site</a>
   </div>
@@ -51,39 +51,31 @@
     <header class="barra">
       <button class="icone" id="btn-menu" aria-label="Menu">☰</button>
       <h2 id="titulo">Painel</h2>
-      <div class="usuario"><span id="filial-sel" class="filial-sel" hidden></span><small id="nuvem-status"></small><span id="perfil-atual"></span><button class="link" onclick="sair()">Sair</button></div>
+      <div class="usuario"><span id="filial-sel" class="filial-sel" hidden></span><small id="nuvem-status"></small><span id="perfil-atual"></span><button type="button" class="link" data-acao="sair">Sair</button></div>
     </header>
     <nav id="relacionados" class="relacionados" hidden></nav>
     <main id="conteudo" class="conteudo"></main>
   </div>
 </div>
 
-<dialog id="dlg" class="dlg">
+<dialog id="dlg" class="dlg" closedby="closerequest" aria-labelledby="dlg-titulo">
   <form method="dialog" id="dlg-form">
     <h3 id="dlg-titulo"></h3>
     <div id="dlg-campos" class="campos"></div>
     <div class="dlg-acoes">
-      <button type="button" class="btn sec" onclick="document.getElementById('dlg').close()">Cancelar</button>
+      <button type="button" class="btn sec" data-acao="fechar-dlg" data-alvo="dlg">Cancelar</button>
       <button type="submit" class="btn" value="ok">Salvar</button>
     </div>
   </form>
 </dialog>
 
-<dialog id="ficha" class="dlg dlg-ficha">
+<dialog id="ficha" class="dlg dlg-ficha" closedby="any" aria-label="Ficha">
   <div id="ficha-conteudo"></div>
-  <div class="dlg-acoes"><button type="button" class="btn sec" onclick="document.getElementById('ficha').close()">Fechar</button></div>
+  <div class="dlg-acoes"><button type="button" class="btn sec" data-acao="fechar-dlg" data-alvo="ficha">Fechar</button></div>
 </dialog>
 
-<script src="vendor/supabase-2.49.4.min.js?v=202612111952"></script>
-<script src="config.js?v=202612111952"></script>
-<script src="../assets/dados.js?v=202612111952"></script>
-<script src="nuvem.js?v=202612111952"></script>
-<script src="agenda.js?v=202612111952"></script>
-<script src="filiais.js?v=202612111952"></script>
-<script src="paginas.js?v=202612111952"></script>
-<script src="acervo-base.js?v=202612111952"></script>
-<script src="acervo.js?v=202612111952"></script>
-<script src="app.js?v=202612111952"></script>
-<script src="lgpd.js?v=202612111952"></script>
+<script src="vendor/supabase-2.49.4.min.js?v=20261218" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil"></script>
+<script src="config.js?v=20261218"></script>
+<script type="module" src="js/main.js?v=20261218"></script>
 </body>
 </html>

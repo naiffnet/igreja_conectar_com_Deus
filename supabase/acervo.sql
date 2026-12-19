@@ -49,7 +49,7 @@ create table if not exists public.acervo_anexos (
   nome       text not null,
   tipo       text not null check (tipo in ('arquivo','link')),
   caminho    text,          -- arquivo: caminho no Storage (bucket "acervo")
-  url        text,          -- link: endereço (YouTube, Drive...)
+  url        text check (url is null or url ~* '^https?://'),   -- link: endereço seguro (YouTube, Drive...)
   tamanho    bigint,
   criado_em  timestamptz not null default now(),
   criado_por uuid default auth.uid()
@@ -84,6 +84,23 @@ language sql stable security definer set search_path = public as $$
     select 1 from public.acervo_itens
     where id = i and autor = auth.uid() and status in ('Rascunho','Em revisão') and public.acervo_escritor())
 $$;
+
+-- O usuário pode ler este item? (aprovado, autor ou pastor)
+create or replace function public.acervo_pode_ler_item(i uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.erp_papel() is not null and exists (
+    select 1 from public.acervo_itens
+    where id = i and (status = 'Aprovado' or autor = auth.uid() or public.acervo_pastor()))
+$$;
+
+revoke all on function public.acervo_escritor() from public;
+revoke all on function public.acervo_pastor() from public;
+revoke all on function public.acervo_pode_editar_item(uuid) from public;
+revoke all on function public.acervo_pode_ler_item(uuid) from public;
+grant execute on function public.acervo_escritor() to authenticated;
+grant execute on function public.acervo_pastor() to authenticated;
+grant execute on function public.acervo_pode_editar_item(uuid) to authenticated;
+grant execute on function public.acervo_pode_ler_item(uuid) to authenticated;
 
 -- ---------- Gatilhos ----------
 create or replace function public.acervo_antes() returns trigger
@@ -172,15 +189,23 @@ grant select on public.acervo_versoes to authenticated;
 -- ---------- Arquivos (PDF, slides, áudio) ----------
 -- Pasta privada "acervo": só quem tem perfil no ERP baixa, por link temporário.
 -- Limite de 50 MB por arquivo (o plano gratuito tem 1 GB no total).
-insert into storage.buckets (id, name, public, file_size_limit)
-values ('acervo', 'acervo', false, 52428800)
-on conflict (id) do update set public = false, file_size_limit = 52428800;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('acervo', 'acervo', false, 52428800, array[
+  'application/pdf', 'image/jpeg', 'image/png', 'image/webp',
+  'audio/mpeg', 'audio/mp4', 'audio/ogg', 'audio/wav',
+  'text/plain', 'text/markdown',
+  'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-powerpoint', 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.oasis.opendocument.text', 'application/vnd.oasis.opendocument.presentation', 'application/vnd.oasis.opendocument.spreadsheet'
+])
+on conflict (id) do update set public = false, file_size_limit = 52428800, allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "acervo arquivos: ler"     on storage.objects;
 drop policy if exists "acervo arquivos: enviar"  on storage.objects;
 drop policy if exists "acervo arquivos: excluir" on storage.objects;
 create policy "acervo arquivos: ler" on storage.objects for select to authenticated
-  using (bucket_id = 'acervo' and public.erp_papel() is not null);
+  using (bucket_id = 'acervo' and public.acervo_pode_ler_item(((storage.foldername(name))[1])::uuid));
 -- O arquivo vai para a pasta com o id do item: acervo/<item>/<arquivo>
 create policy "acervo arquivos: enviar" on storage.objects for insert to authenticated
   with check (bucket_id = 'acervo' and public.acervo_pode_editar_item(((storage.foldername(name))[1])::uuid));

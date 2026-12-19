@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com https://*.supabase.co; font-src 'self'; connect-src 'self' https://*.supabase.co; frame-src https://www.youtube-nocookie.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com https://*.supabase.co; font-src 'self'; connect-src 'self' https://*.supabase.co; frame-src https://www.youtube-nocookie.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Igreja Conectar com Deus</title>
 <meta name="description" content="Igreja Conectar com Deus, com sede em Eldorado do Sul - RS. Encontre uma congregação perto de você, conheça os ministérios, os Grupos de Conexão e a Escola Fundamentados no Propósito.">
 <link rel="icon" href="assets/favicon.png">
-<link rel="stylesheet" href="assets/fontes/fontes.css?v=202612111952">
-<link rel="stylesheet" href="assets/site.css?v=202612111952">
+<link rel="preload" as="image" href="assets/fotos/hero.jpg" fetchpriority="high">
+<link rel="stylesheet" href="assets/fontes/fontes.css?v=20261218">
+<link rel="stylesheet" href="assets/site.css?v=20261218">
 </head>
 <body>
 
@@ -88,7 +89,7 @@
   </div>
 </section>
 
-<!-- CONGREGAÇÕES: lista vinda do ERP (site_filiais); a sede aparece sempre (assets/site.js) -->
+<!-- CONGREGAÇÕES: lista vinda do ERP (site_filiais); a sede aparece sempre (assets/js/site/home.js) -->
 <section class="sec" id="congregacoes">
   <span id="cultos" class="ancora" aria-hidden="true"></span>
   <div class="wrap">
@@ -119,7 +120,7 @@
         <img src="assets/fotos/abraco.jpg" alt="Dois irmãos se cumprimentando com um abraço" loading="lazy">
       </div>
     </div>
-    <!-- Pergunta a cidade e leva para o formulário da página da congregação (assets/escolha.js).
+    <!-- Pergunta a cidade e leva para o formulário da página da congregação (assets/js/site/escolha.js).
          Links diretos: #conecte, #conecte-online, #pedir-oracao, #pedir-oracao-online, #conecte-gc, #servir-louvor... -->
     <div class="card conecte-cta">
       <span class="conecte-ic" aria-hidden="true">👋</span>
@@ -201,7 +202,7 @@
 </section>
 
 <!-- MINISTÉRIOS -->
-<section class="sec sec-min" id="ministerios">
+<section class="sec sec-min sec-defer" id="ministerios">
   <div class="wrap">
     <p class="kicker">Servir é se conectar</p>
     <h2>Ministérios</h2>
@@ -211,7 +212,7 @@
 </section>
 
 <!-- NOVAS GERAÇÕES -->
-<section class="sec" id="novas-geracoes">
+<section class="sec sec-defer" id="novas-geracoes">
   <div class="wrap">
     <p class="kicker">Novas Gerações</p>
     <h2>Crianças, adolescentes e jovens</h2>
@@ -226,7 +227,7 @@
 </section>
 
 <!-- GCs -->
-<section class="sec sec-alt" id="gcs">
+<section class="sec sec-alt sec-defer" id="gcs">
   <div class="wrap">
     <div class="gc-topo">
       <div>
@@ -287,7 +288,7 @@
 </section>
 
 <!-- ESCOLA -->
-<section class="sec" id="escola">
+<section class="sec sec-defer" id="escola">
   <div class="wrap">
     <div class="grid g2 center-y">
       <div>
@@ -328,7 +329,7 @@
 </section>
 
 <!-- ASSISTA -->
-<section class="sec sec-dark" id="assista">
+<section class="sec sec-dark sec-defer" id="assista">
   <div class="wrap">
     <div class="assista-topo">
       <div>
@@ -363,7 +364,7 @@
 </section>
 
 <!-- ORAÇÃO + CONTRIBUA -->
-<section class="sec" id="contribua">
+<section class="sec sec-defer" id="contribua">
   <div class="wrap grid g2 duo">
     <article class="duo-card duo-oracao" id="oracao">
       <span class="duo-ic" aria-hidden="true">🙏</span>
@@ -396,7 +397,7 @@
 </section>
 
 <!-- CONTATO -->
-<section class="sec sec-alt" id="contato">
+<section class="sec sec-alt sec-defer" id="contato">
   <div class="wrap">
     <div class="contato-topo">
       <p class="kicker">Sede da Igreja Conectar com Deus</p>
@@ -447,13 +448,12 @@
 </footer>
 
 
-<!-- Pop-up de cada ministério (o "Quero participar" pergunta a cidade: assets/escolha.js) -->
-<dialog id="min-dlg" class="min-dlg" aria-labelledby="min-dlg-titulo"><button type="button" class="cx-x" data-fechar-min aria-label="Fechar">✕</button><div class="min-dlg-corpo"></div></dialog>
+<!-- Pop-up de cada ministério (o "Quero participar" pergunta a cidade: assets/js/site/escolha.js) -->
+<dialog id="min-dlg" class="min-dlg" closedby="any" aria-labelledby="min-dlg-titulo"><button type="button" class="cx-x" data-fechar-min aria-label="Fechar">✕</button><div class="min-dlg-corpo"></div></dialog>
 
-<script src="erp/config.js?v=202612111952"></script>
-<script src="assets/dados.js?v=202612111952"></script>
-<script src="assets/site.js?v=202612111952"></script>
-<script src="assets/escolha.js?v=202612111952"></script>
-<script src="assets/menu.js?v=202612111952"></script>
+<script src="erp/config.js?v=20261218"></script>
+<script type="module" src="assets/js/site/home.js?v=20261218"></script>
+<script type="module" src="assets/js/site/escolha.js?v=20261218"></script>
+<script type="module" src="assets/js/site/menu.js?v=20261218"></script>
 </body>
 </html>

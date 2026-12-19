@@ -49,6 +49,7 @@ declare
   n      int;
   novo   text;
 begin
+  if coalesce(btrim(p->>'website'), '') <> '' then raise exception 'Envio inválido.'; end if;
   select id, dados d into ev from public.erp_registros
    where tabela = 'eventos' and id = left(coalesce(p->>'evento', ''), 80);
   if ev.id is null or coalesce(ev.d->>'site', '') <> 'Sim' or coalesce(ev.d->>'inscSite', '') <> 'Sim'
