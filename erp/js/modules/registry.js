@@ -1,7 +1,7 @@
 /* Registro central de módulos (MODULOS, MOD, MENU, RELACIONADOS, EXPEDICAO, ACERVO_ROTULO). */
 import { MODULOS_ESCOLA, hojeISO } from '../../../assets/js/shared/dados.js';
 import { esc, brl, dataBR, addDias } from '../../../assets/js/shared/utils.js';
-import { store, DIAS, ETAPAS, PARENTESCO, tabela, nomeDe, linkZap, saldoConta, idadeDe } from '../core/state.js';
+import { store, DIAS, ETAPAS, ETAPA_CONVERSAO, faseCrmDe, PARENTESCO, tabela, nomeDe, linkZap, saldoConta, idadeDe } from '../core/state.js';
 import { filialDe } from '../core/filiais-state.js';
 
 import { renderPainel } from './painel.js';
@@ -9,7 +9,7 @@ import { renderAcervo } from './acervo.js';
 import { responsaveisDa, membrosDa } from './familias.js';
 import { renderAlertasGc } from './gcs.js';
 import { renderTrilha, tagProximoPasso, validarMatricula } from './trilha.js';
-import { renderTopoVisitantes, renderVisitantes, tagPrazo, situacaoPrazo } from './visitantes.js';
+import { renderTopoVisitantes, renderVisitantes, tagPrazo, tagFaseCrm, situacaoPrazo, emRiscoPosConversao } from './visitantes.js';
 import { renderKids, CAMPOS_KID } from './kids.js';
 import {
   EXP_NIVEIS, EXP_ESP_OPS, EXP_PRESENCA_MIN,
@@ -51,6 +51,7 @@ export function initRegistry() {
         { k: 'familia', l: 'Família', t: 'select', ref: 'familias', vazio: 1 },
         { k: 'parentesco', l: 'Na família é', t: 'select', op: PARENTESCO, vazio: 1 },
         { k: 'estadoCivil', l: 'Estado civil', t: 'select', op: ['Solteiro(a)', 'Casado(a)', 'Divorciado(a)', 'Viúvo(a)'] },
+        { k: 'dataConversao', l: 'Decisão por Cristo (conversão)', t: 'date' },
         { k: 'batizado', l: 'Batizado nas águas', t: 'select', op: ['Não', 'Sim'] },
         { k: 'dataBatismo', l: 'Data do batismo', t: 'date' },
         { k: 'membroDesde', l: 'Membro desde', t: 'date' },
@@ -87,30 +88,44 @@ export function initRegistry() {
     },
 
     {
-      id: 'visitantes', nome: 'Novos Conectados', icone: '✨',
-      desc: 'Visitantes e novos convertidos. Cada pessoa tem um consolidador e um prazo para o próximo contato: 48h depois da visita e, a partir daí, o prazo combinado em cada contato.',
+      id: 'visitantes', nome: 'CRM · Pré e Pós-Conversão', icone: '✨',
+      desc: 'CRM pastoral de vidas: a Pré-Conversão acompanha visitantes e contatos evangelísticos (1º contato em até 48h); a Conversão marca a decisão por Cristo; e o Pós-Conversão cuida da consolidação, integração no GC, Escola, Batismo e Membresia para que ninguém se perca.',
       filtro: 'etapa', topo: renderTopoVisitantes, custom: renderVisitantes,
-      aoSalvar: n => { if (!n.prazo) n.prazo = addDias(n.data || hojeISO(), 2); },
+      aoSalvar: n => {
+        if (!n.prazo) n.prazo = addDias(n.data || hojeISO(), 2);
+        if (/Aceitei Jesus|Reconciliação/i.test(n.interesse || '') || /Entreguei|voltando/i.test(n.momento || '')) {
+          n.convertido = 'Sim';
+          if (!n.dataConversao) n.dataConversao = n.data || hojeISO();
+          if (!n.etapa || n.etapa === 'Novo contato') n.etapa = ETAPA_CONVERSAO;
+        }
+      },
       campos: [
         { k: 'nome', l: 'Nome', req: 1, largo: 1 },
         { k: 'telefone', l: 'WhatsApp', t: 'tel' },
         { k: 'bairro', l: 'Bairro' },
-        { k: 'data', l: 'Data da 1ª visita', t: 'date', padrao: hojeISO },
-        { k: 'origem', l: 'Como chegou', t: 'select', op: ['Culto', 'Site', 'GC', 'Evangelismo', 'Convite de membro', 'Redes sociais'] },
+        { k: 'data', l: 'Data da 1ª visita / entrada', t: 'date', padrao: hojeISO },
+        { k: 'origem', l: 'Canal de entrada (origem)', t: 'select', op: ['Culto', 'Site', 'GC', 'Evangelismo', 'Convite de membro', 'Redes sociais', 'Transmissão Online'] },
         { k: 'interesse', l: 'Interesse', t: 'select', op: ['Quero visitar um culto', 'Aceitei Jesus e quero acompanhamento', 'Quero participar de um GC', 'Quero me batizar', 'Reconciliação', 'Quero servir em um ministério'] },
         { k: 'participa', l: 'Participa', t: 'select', op: ['No templo, em Eldorado do Sul', 'Online, pelo YouTube ou Facebook', 'Em um GC, numa casa', 'Ainda não vim, quero conhecer'], vazio: 1 },
         { k: 'cidade', l: 'Cidade (se online)' },
         { k: 'momento', l: 'Momento da caminhada', t: 'select', op: ['É a minha primeira vez', 'Entreguei minha vida a Jesus', 'Estou voltando para Deus', 'Já venho há algum tempo', 'Sou de outra igreja, estou visitando'], vazio: 1 },
         { k: 'horario', l: 'Melhor horário para contato', t: 'select', op: ['Qualquer horário', 'Manhã', 'Tarde', 'Noite'], vazio: 1 },
+        { k: 'convertido', l: 'Já tomou decisão por Cristo (Conversão)?', t: 'select', op: ['Não', 'Sim'] },
+        { k: 'dataConversao', l: 'Data da conversão / decisão', t: 'date' },
+        { k: 'tipoConversao', l: 'Tipo de decisão', t: 'select', op: ['Conversão (entregou a vida a Jesus)', 'Reconciliação (voltou para Jesus)'], vazio: 1 },
+        { k: 'localConversao', l: 'Onde aconteceu a decisão', t: 'select', op: ['No Culto', 'No Grupo de Conexão (GC)', 'Transmissão Online / Live', 'Visita / Evangelismo pessoal', 'Evento / Retiro', 'Aconselhamento pastoral'], vazio: 1 },
         { k: 'consolidador', l: 'Consolidador responsável', t: 'select', ref: 'pessoas', vazio: 1 },
-        { k: 'prazo', l: 'Próximo contato até', t: 'date', padrao: () => addDias(hojeISO(), 2) },
-        { k: 'etapa', l: 'Etapa', t: 'select', op: ETAPAS },
+        { k: 'prazo', l: 'Próximo follow-up até', t: 'date', padrao: () => addDias(hojeISO(), 2) },
+        { k: 'etapa', l: 'Etapa do Funil CRM', t: 'select', op: ETAPAS },
         { k: 'obs', l: 'Anotações do acompanhamento', t: 'textarea', largo: 1 }
       ],
-      colunas: ['data', 'nome', 'telefone', 'origem', 'consolidador', '_prazo', 'etapa'],
-      calc: { _prazo: r => tagPrazo(r) },
-      rotulos: { _prazo: 'Próximo contato' },
-      acoesExtra: r => `<button type="button" class="btn peq" data-acao="registrar-contato" data-id="${esc(r.id)}">📞 Contato</button>` + linkZap(r.telefone)
+      colunas: ['data', 'nome', '_fase', 'telefone', 'origem', 'consolidador', '_prazo', 'etapa'],
+      calc: { _fase: r => tagFaseCrm(r), _prazo: r => tagPrazo(r) },
+      rotulos: { _fase: 'Fase CRM', _prazo: 'Próximo follow-up' },
+      acoesExtra: r => `<button type="button" class="btn peq sec" data-acao="crm-timeline" data-id="${esc(r.id)}">Timeline</button> `
+        + `<button type="button" class="btn peq" data-acao="registrar-contato" data-id="${esc(r.id)}">📞 Contato</button> `
+        + (faseCrmDe(r) === 'pre' ? `<button type="button" class="btn peq sec" data-acao="registrar-conversao" data-id="${esc(r.id)}">✝️ Conversão</button> ` : '')
+        + linkZap(r.telefone)
     },
 
     {
@@ -167,7 +182,7 @@ export function initRegistry() {
       colunas: ['pessoa', 'de', 'ate', 'motivo']
     },
 
-    { id: 'kids', nome: 'Kids – Check-in', icone: '🧸', custom: renderKids },
+    { id: 'kids', nome: 'Cultinho · Entrega e Busca', icone: '🧸', custom: renderKids },
 
     {
       id: 'expedicionarios', nome: 'Expedicionários', icone: '🧭',
@@ -406,9 +421,10 @@ export function initRegistry() {
 
     {
       id: 'oracao', nome: 'Pedidos de Oração', icone: '🙏',
-      desc: 'Pedidos recebidos pelo site e nos cultos. Pedidos sigilosos só aparecem para o pastor.', filtro: 'status', ordem: 'data',
+      desc: 'Pedidos recebidos pelo pop-up do site e nos cultos. Pedidos sigilosos só aparecem para o pastor.', filtro: 'status', ordem: 'data',
       campos: [
         { k: 'nome', l: 'Nome' },
+        { k: 'telefone', l: 'WhatsApp (opcional)', t: 'tel' },
         { k: 'data', l: 'Data', t: 'date', padrao: hojeISO },
         { k: 'pedido', l: 'Pedido', t: 'textarea', req: 1, largo: 1 },
         { k: 'sigiloso', l: 'Sigiloso', t: 'select', op: ['Não', 'Sim'] },
@@ -416,6 +432,7 @@ export function initRegistry() {
         { k: 'status', l: 'Status', t: 'select', op: ['Aberto', 'Em oração', 'Respondido'] }
       ],
       colunas: ['data', 'nome', 'pedido', 'responsavel', 'status'],
+      acoesExtra: r => (!r.sigiloso || r.sigiloso === 'Não' || store.perfil === 'pastor' ? linkZap(r.telefone) : ''),
       oculta: r => r.sigiloso === 'Sim' && store.perfil !== 'pastor'
     },
 
@@ -656,7 +673,8 @@ export function initRegistry() {
   ];
 
   const MOD = Object.fromEntries(MODULOS.filter(m => m.id).map(m => [m.id, m]));
-  MOD._kid = { id: 'criancas', nome: 'Criança (Kids)', campos: CAMPOS_KID };
+  MOD._kid = { id: 'criancas', nome: 'Criança (Cultinho)', campos: CAMPOS_KID };
+  MOD.criancas = MOD._kid;
 
   const EXPEDICAO = {
     abas: ['expedicionarios', 'expEquipes', 'expEncontros', 'expPontos'],
@@ -679,7 +697,7 @@ export function initRegistry() {
       secao: 'Ministérios', icone: '🎯', itens: [
         { sub: 'Gestão dos ministérios' }, 'ministerios', 'escalas', 'bloqueios',
         { sub: 'Pastoral e Intercessão' }, 'pastoral', 'oracao',
-        { sub: 'Evangelismo e Consolidação' }, 'visitantes',
+        { sub: 'CRM · Pré e Pós-Conversão' }, 'visitantes',
         { sub: 'Grupos de Conexão' }, 'gcs', 'relatoriosGc',
         { sub: 'Novas Gerações' }, 'kids', EXPEDICAO,
         { sub: 'Missões e Ação Social' }, 'missoes'
@@ -726,6 +744,6 @@ export function initRegistry() {
   store.MENU = MENU;
   store.RELACIONADOS = RELACIONADOS;
   store.ACERVO_ROTULO = ACERVO_ROTULO;
-  store.contadorExtras.visitantes = () => tabela('visitantes').filter(v => ['atrasado', 'hoje'].includes(situacaoPrazo(v).s)).length;
+  store.contadorExtras.visitantes = () => tabela('visitantes').filter(v => ['atrasado', 'hoje'].includes(situacaoPrazo(v).s) || emRiscoPosConversao(v)).length;
   store.contadorExtras.escalas = () => tabela('escalas').filter(e => e.data >= hojeISO() && problemasEscala(e).length).length;
 }

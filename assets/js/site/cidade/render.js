@@ -120,7 +120,7 @@ export function renderPaginaCidade(el, D, { previa }) {
         <p><b>📱 Está assistindo de casa?</b> Você também faz parte. Conte de onde está participando e como podemos orar por você.</p>
         <div class="online-acoes">
           <a class="btn" href="${aqui('#conecte-online')}">Estou online, quero me conectar</a>
-          <a class="btn btn-ghost" href="${aqui('#pedir-oracao-online')}">🙏 Pedir oração</a>
+          <a class="btn btn-ghost" href="#pedir-oracao-online" data-pedir-oracao="online">🙏 Pedir oração</a>
         </div>
       </div>
     </div></section>` : '';
@@ -232,9 +232,9 @@ export function renderPaginaCidade(el, D, { previa }) {
     ${em('sobre')}${secCultos}${em('cultos')}${secAgenda}${em('agenda')}${secMin}${em('ministerios')}${secGcs}${em('gcs')}${secVid}${em('assista')}${secAvisos}${em('avisos')}${secDoar}${em('conecte')}
     <section class="sec" id="conecte"><div class="wrap cid-conecte">
       <p class="kicker">Queremos te conhecer</p><h2>Conecte-se com a Conectar ${esc(f.cidade)}</h2>
-      <div class="cid-abas" role="tablist">
-        <button type="button" role="tab" data-aba="conecte" aria-selected="true">👋 Quero me conectar</button>
-        <button type="button" role="tab" data-aba="oracao" aria-selected="false">🙏 Pedido de oração</button>
+      <div class="cid-abas">
+        <button type="button" data-aba="conecte" aria-selected="true">👋 Quero me conectar</button>
+        <button type="button" data-pedir-oracao>🙏 Pedido de oração</button>
       </div>
       <div class="card" id="cid-form"></div>
     </div></section>

@@ -9,6 +9,8 @@
 .kid small { color: var(--muted); }
 .kid-acoes { display: flex; gap: .4rem; }
 .kid-acoes .btn { flex: 1; }
+.kids-cod-box { display: flex; gap: .35rem; align-items: center; }
+.kids-cod-box input { max-width: 130px; min-width: 0; font-weight: 700; letter-spacing: .08em; }
 
 /* Secretaria e listas */
 .paineis.docs { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
@@ -24,9 +26,24 @@ tr.apagada td { color: #9aa7aa; }
 a.btn.enviado { background: #cfe9e6; color: var(--verde); }
 a.btn.enviado::after { content: " ✓"; content: " ✓" / ""; }
 
-/* Consolidação: quadro Kanban */
-.quadro { display: grid; grid-template-columns: repeat(7, minmax(210px, 1fr)); gap: .7rem; overflow-x: auto; padding-bottom: .6rem; align-items: start; }
-.coluna { background: #e9f0f0; border-radius: var(--raio); padding: .6rem; min-height: 140px; display: flex; flex-direction: column; gap: .5rem; transition: background-color .15s; }
+/* CRM / Consolidação: quadro Kanban Pré e Pós-Conversão */
+.quadro { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(215px, 1fr); gap: .7rem; overflow-x: auto; padding-bottom: .6rem; align-items: start; }
+.coluna { background: #e9f0f0; border-radius: var(--raio); padding: .6rem; min-height: 140px; display: flex; flex-direction: column; gap: .5rem; transition: background-color .15s; border-top: 3px solid #9ab4b8; }
+.coluna.col-pre { border-top-color: var(--azul); background: #edf3f8; }
+.coluna.col-conv { border-top-color: #d97706; background: #fdf6e7; }
+.coluna.col-pos { border-top-color: var(--teal); background: #e8f4f2; }
+.coluna .col-fase { font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 .2rem -.25rem; }
+.crm-fases { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0; }
+.crm-fase-btn { border: 1px solid var(--borda); background: #fff; color: var(--texto); border-radius: 999px; padding: .35rem .85rem; font: 600 .8rem Poppins, sans-serif; cursor: pointer; }
+.crm-fase-btn.ativo { background: var(--teal); border-color: var(--teal); color: #fff; }
+.cartao .crm-badge { font-size: .68rem; font-weight: 700; border-radius: 999px; padding: .1rem .5rem; align-self: flex-start; }
+.cartao .crm-badge.pre { background: #e2effc; color: #175ea8; }
+.cartao .crm-badge.pos { background: #def5ec; color: #0e7a52; }
+.cartao .crm-badge.conv { background: #fef0c7; color: #9a5b00; }
+.cartao-titulo-btn { background: none; border: 0; padding: 0; text-align: left; font: 700 .9rem Poppins, sans-serif; color: var(--texto); cursor: pointer; }
+.cartao-titulo-btn:hover { color: var(--teal-d); text-decoration: underline; }
+.btn-conv { background: #fef0c7 !important; color: #8a5000 !important; font-weight: 700; }
+.btn-conv:hover { background: #fde29b !important; }
 .coluna.alvo { background: #d4ecea; outline: 2px dashed var(--teal); }
 .coluna h4 { margin: .1rem .2rem .2rem; font-size: .8rem; display: flex; justify-content: space-between; color: var(--texto); }
 .coluna h4 span { background: #fff; border-radius: 999px; padding: 0 .5rem; color: var(--muted); }

@@ -4,7 +4,7 @@ import { esc, brl, dataBR, mesAtual, addDias } from '../../../assets/js/shared/u
 import { $, store, ETAPAS, tabela, pode, nomeDe, pessoa, realizado } from '../core/state.js';
 import { variasFiliais, filialPorId, filialAtual } from '../core/filiais-state.js';
 import { corTag } from '../core/ui.js';
-import { situacaoPrazo, prazoDe, tagPrazo } from './visitantes.js';
+import { situacaoPrazo, prazoDe, tagPrazo, resumoCrm } from './visitantes.js';
 import { alertasGc } from './gcs.js';
 import { AGENDA_TIPOS, agendaItens } from './agenda.js';
 import { painelRede, painelRedes } from './filiais.js';
@@ -103,6 +103,17 @@ export function renderPainel() {
     </div>
     <div class="paineis">
       ${painelCuidado()}
+      ${pode('visitantes') ? (() => {
+        const crm = resumoCrm();
+        return `<div class="painel"><h3>🎯 CRM de Vidas (Pré e Pós-Conversão)</h3>
+          <ul class="lista-p">
+            <li><span>🌱 Pré-Conversão (Visitantes / Evangelismo)</span><b style="color:var(--azul)">${crm.pre}</b></li>
+            <li><span>✝️ Conversões (Decisões por Cristo)</span><b style="color:var(--verde)">${crm.pos} (${crm.taxa}%)</b></li>
+            <li><span>🔥 Pós-Conversão (Em consolidação / GC / Escola)</span><b>${crm.emPosAtivo}</b></li>
+            <li><span>🛡️ Retenção Pós-Conversão</span><b style="color:${crm.risco ? 'var(--vermelho)' : 'var(--verde)'}">${crm.risco ? crm.risco + ' precisam de contato' : 'Em dia'}</b></li>
+          </ul>
+          <p class="desc-mod" style="margin:.6rem 0 0"><a href="#visitantes">Abrir funil CRM completo</a></p></div>`;
+      })() : ''}
       ${painelMensagensDia()}
       ${painelRedes()}
       <div class="painel"><h3>Presença nos cultos</h3>

@@ -6,7 +6,7 @@ import { $, store, tabela, salvar, nomeDe, opsDe, textoCampo, registrarAcoes } f
 import { mostrarColunaFilial, camposComFilial, filialDe, nomeFilial, sedeId } from './filiais-state.js';
 
 export function corTag(v) {
-  if (['Ativo', 'Confirmado', 'Concluído', 'Respondido', 'Membro', 'Batizado', 'Entrada', 'Realizado'].includes(v)) return 'verde';
+  if (['Ativo', 'Confirmado', 'Concluído', 'Respondido', 'Membro', 'Batizado', 'Decisão por Cristo', 'Entrada', 'Realizado'].includes(v)) return 'verde';
   if (['Inativo', 'Não pode', 'Desistente', 'Saída', 'Cancelado', 'Falecido'].includes(v)) return 'vermelho';
   if (['Pendente', 'Aberto', 'Novo contato', 'Em formação', 'Inscrições abertas'].includes(v)) return 'amarelo';
   return 'azul';

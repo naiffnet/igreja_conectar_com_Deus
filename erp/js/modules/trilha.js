@@ -91,7 +91,7 @@ export function ficha(pid) {
   abrirFicha(`
     <div class="ficha-topo"><div class="avatar">${esc(p.nome.split(' ').filter(Boolean).slice(0, 2).map(x => x[0]).join(''))}</div>
       <div><h3>${esc(p.nome)}</h3><span class="tag ${corTag(p.tipo)}">${esc(p.tipo || '')}</span> <span class="tag ${corTag(p.status)}">${esc(p.status || '')}</span>
-      <p class="desc-mod" style="margin:.3rem 0 0">${[idade != null ? idade + ' anos' : '', p.bairro, p.telefone].filter(Boolean).map(esc).join(' · ')}${linkZap(p.telefone)}</p></div></div>
+      <p class="desc-mod" style="margin:.3rem 0 0">${[idade != null ? idade + ' anos' : '', p.bairro, p.telefone, p.dataConversao ? '✝️ Conversão: ' + dataBR(p.dataConversao) : ''].filter(Boolean).map(esc).join(' · ')}${linkZap(p.telefone)}</p></div></div>
     <h4>🧭 Trilha de discipulado</h4>
     <div class="passos-ficha">${PASSOS.map(s => { const v = s.ok(p); return `<span class="${v === 1 ? 'ok' : v ? 'meio' : ''} ${prox === s ? 'prox' : ''}" title="${esc(s.titulo)}">${v === 1 ? '✓' : v ? '◐' : '○'} ${s.l}</span>`; }).join('')}</div>
     <p class="desc-mod">${prox ? `Próximo passo: <b>${prox.titulo}</b>.` : 'Trilha completa! 🎉'}</p>

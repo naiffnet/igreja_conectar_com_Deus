@@ -12,9 +12,7 @@ const quero = t => '#quero-' + encodeURIComponent(t);
 
 const TITULOS = {
   '#conecte': ['👋', 'Em qual cidade você quer se conectar?'],
-  '#conecte-online': ['📱', 'De qual congregação você quer fazer parte?'],
-  '#pedir-oracao': ['🙏', 'Qual congregação vai orar por você?'],
-  '#pedir-oracao-online': ['🙏', 'Qual congregação vai orar por você?']
+  '#conecte-online': ['📱', 'De qual congregação você quer fazer parte?']
 };
 
 let listaCache = null;

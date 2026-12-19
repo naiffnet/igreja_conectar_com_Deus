@@ -1,5 +1,10 @@
-/* Menu principal com submenus e carregamento sob clique do Google Maps (todas as páginas). */
+/* Menu principal com submenus, mapa sob clique e pop-ups diretos de Oração e Cultinho (todas as páginas). */
+import { initOracao } from './oracao.js';
+import { initCultinho } from './cultinho.js';
+
 export function initMenu() {
+  initOracao();
+  initCultinho();
   const nav = document.getElementById('nav');
   const btn = document.querySelector('.menu-btn');
   if (nav && btn) {

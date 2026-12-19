@@ -10,7 +10,17 @@ export const $$ = s => [...document.querySelectorAll(s)];
 export const FILIAL_PADRAO = SEDE_PADRAO;
 export const GLOBAIS = ['filiais', 'acervo', 'acervoAnexos'];
 export const DIAS = DIAS_SEMANA;
-export const ETAPAS = ['Novo contato', 'Contatado', 'Voltou ao culto', 'No GC', 'Na Escola', 'Batizado', 'Membro'];
+export const ETAPAS_PRE = ['Novo contato', 'Contatado', 'Voltou ao culto'];
+export const ETAPA_CONVERSAO = 'Decisão por Cristo';
+export const ETAPAS_POS = ['Decisão por Cristo', 'No GC', 'Na Escola', 'Batizado', 'Membro'];
+export const ETAPAS = [...ETAPAS_PRE, ...ETAPAS_POS];
+
+export function faseCrmDe(v) {
+  if (!v) return 'pre';
+  if (v.convertido === 'Sim' || v.dataConversao || ETAPAS_POS.includes(v.etapa)) return 'pos';
+  if (/Aceitei Jesus|Reconciliação/i.test(v.interesse || '') || /Entreguei|voltando/i.test(v.momento || '')) return 'pos';
+  return 'pre';
+}
 export const PARENTESCO = ['Responsável', 'Cônjuge', 'Filho(a)', 'Outro'];
 
 export const PERFIS = {

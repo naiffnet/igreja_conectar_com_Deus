@@ -138,12 +138,12 @@ export function montarConecte(f, zap, { previa }) {
     t.addEventListener('click', () => { aba = t.dataset.aba; marcarAba(); form(); });
   });
 
-  roteadorAtual = () => {
+  const roteador = () => {
     const h = location.hash;
-    const m = h.match(/^#(conecte|pedir-oracao)(-online|-gc)?$/) || h.match(/^#quero-(.+)$/);
+    const m = h.match(/^#(conecte)(-online|-gc)?$/) || h.match(/^#quero-(.+)$/);
     if (!m) return false;
     online = /-online$/.test(h);
-    aba = m[1] === 'pedir-oracao' ? 'oracao' : 'conecte';
+    aba = 'conecte';
     assunto = h.startsWith('#quero-') ? decodeURIComponent(m[1]).slice(0, 120) : m[2] === '-gc' ? 'Participar de um GC' : '';
     history.replaceState(null, '', location.pathname + location.search);
     marcarAba();
@@ -153,5 +153,6 @@ export function montarConecte(f, zap, { previa }) {
     return true;
   };
 
+  roteadorAtual = roteador;
   if (!roteadorAtual()) form();
 }
